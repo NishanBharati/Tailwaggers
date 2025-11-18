@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tail Waggers - Checkout</title>
+  <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <script src="https://js.stripe.com/v3/"></script>
+  <!-- Server-side Khalti integration - no client-side script needed -->
+  <style>
+    :root {
+      --primary-color: #8A2BE2; /* Vibrant purple */
+      --secondary-color: #00BFFF; /* Deep sky blue */
+      --accent-color: #FF69B4; /* Hot pink */
+      --text-color: #F8F8FF; /* Ghost white */
+      --dark-bg: #0B0B21; /* Deep space blue */
+      --card-bg: rgba(25, 25, 65, 0.9); /* Semi-transparent dark blue */
+      --light-accent: rgba(138, 43, 226, 0.3); /* Transparent purple */
+      --success-color: #00FA9A; /* Medium spring green */
+      --warning-color: #FFD700; /* Gold */
+      --danger-color: #FF6347; /* Tomato */
+      --info-color: #1E90FF; /* Dodger blue */
+      --border-glow: 0 0 10px var(--secondary-color);
+      --cosmic-gradient: linear-gradient(135deg, #09203F 0%, #537895 100%);
+      --cosmic-gradient-hover: linear-gradient(135deg, #537895 0%, #09203F 100%);
+      --nebula-gradient: linear-gradient(to right, #663399, #5B2C6F, #76448A);
+      --stardust: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="%230B0B21"/><g fill="%23ffffff"><circle r="0.5" cx="10" cy="10" opacity="0.4"/><circle r="0.3" cx="30" cy="16" opacity="0.3"/><circle r="0.2" cx="57" cy="24" opacity="0.5"/><circle r="0.4" cx="82" cy="42" opacity="0.4"/><circle r="0.3" cx="16" cy="64" opacity="0.6"/><circle r="0.5" cx="31" cy="78" opacity="0.4"/><circle r="0.2" cx="56" cy="82" opacity="0.3"/><circle r="0.4" cx="71" cy="12" opacity="0.5"/><circle r="0.3" cx="92" cy="28" opacity="0.4"/><circle r="0.2" cx="7" cy="35" opacity="0.3"/><circle r="0.5" cx="45" cy="52" opacity="0.6"/><circle r="0.3" cx="68" cy="69" opacity="0.4"/><circle r="0.4" cx="86" cy="86" opacity="0.5"/></g></svg>');
+    }
+    
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(138, 43, 226, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(138, 43, 226, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(138, 43, 226, 0); }
+    }
+    
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 0.8; }
+    }
+    
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background-color: white;
+      pointer-events: none;
+      animation: twinkle 3s infinite ease-in-out;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text-color);
+      background-color: var(--dark-bg);
+      background-image: var(--stardust);
+      overflow-x: hidden;
+      margin: 0;
+      position: relative;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--cosmic-gradient);
+      opacity: 0.5;
+      z-index: -1;
+    }
+    
+    .checkout-container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+    }
+    
+    .header h2 {
+      color: var(--secondary-color);
+      font-weight: 600;
+      animation: float 6s ease-in-out infinite;
+      text-shadow: 0 0 10px var(--secondary-color);
+    }
+    
+    .header h2 i {
+      background: var(--nebula-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-right: 10px;
+      font-size: 1.2em;
+    }
+    
+    .order-summary, .payment-container {
+      background-color: var(--card-bg);
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 25px;
+      margin-bottom: 30px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .order-summary:hover, .payment-container:hover {
+      box-shadow: 0 12px 40px rgba(138, 43, 226, 0.3);
+      transform: translateY(-5px);
+    }
+    
+    /* Create the cosmic effect with pseudo-elements */
+    .order-summary::before, .payment-container::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(138, 43, 226, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+      z-index: -1;
+      animation: pulse 15s infinite ease-in-out;
+    }
+    
+    .summary-header, .payment-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .summary-header h4, .payment-header h4 {
+      color: var(--accent-color);
+      font-weight: 600;
+      margin-bottom: 5px;
+      text-shadow: 0 0 5px var(--accent-color);
+    }
+    
+    .order-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      position: relative;
+      z-index: 1;
+      transition: transform 0.3s ease;
+    }
+    
+    .order-item:hover {
+      transform: translateX(5px);
+    }
+    
+    .item-img {
+      width: 70px;
+      height: 70px;
+      border-radius: 10px;
+      margin-right: 15px;
+      object-fit: cover;
+      border: 2px solid var(--secondary-color);
+      box-shadow: 0 0 10px var(--secondary-color);
+      transition: all 0.3s ease;
+    }
+    
+    .order-item:hover .item-img {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px var(--accent-color);
+      border-color: var(--accent-color);
+    }
+    
+    .item-details {
+      flex-grow: 1;
+    }
+    
+    .item-quantity {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    
+    .item-price {
+      font-weight: 600;
+      color: var(--secondary-color);
+      text-shadow: 0 0 5px var(--secondary-color);
+    }
+    
+    .summary-totals {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 15px;
+      margin-top: 15px;
+    }
+    
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    
+    .summary-total {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--accent-color);
+      text-shadow: 0 0 10px var(--accent-color);
+    }
+    
+    .btn-home {
+      background: var(--nebula-gradient);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-home:hover {
+      background: var(--cosmic-gradient-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    .payment-method {
+      margin-bottom: 25px;
+    }
+    
+    .form-check {
+      margin-bottom: 10px;
+    }
+    
+    .form-check-input {
+      margin-top: 0.25rem;
+      border-color: var(--secondary-color);
+    }
+    
+    .form-check-input:checked {
+      background-color: var(--secondary-color);
+      border-color: var(--secondary-color);
+      box-shadow: 0 0 10px var(--secondary-color);
+    }
+    
+    .form-check-label {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    
+    .form-check-label i {
+      margin-left: 8px;
+      color: var(--secondary-color);
+      font-size: 1.2em;
+    }
+    
+    #card-element {
+      padding: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      background-color: rgba(0, 0, 0, 0.3);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+      color: var(--text-color);
+    }
+    
+    #card-element:focus-within {
+      border-color: var(--secondary-color);
+      box-shadow: 0 0 10px var(--secondary-color);
+    }
+    
+    #card-error {
+      color: var(--danger-color);
+      font-size: 0.85rem;
+      margin-top: 10px;
+      text-shadow: 0 0 5px var(--danger-color);
+    }
+    
+    .btn-primary {
+      background: var(--nebula-gradient);
+      border: none;
+      padding: 15px 20px;
+      font-weight: 600;
+      border-radius: 30px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-primary:before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, rgba(0, 0, 0, 0) 70%);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    
+    .btn-primary:hover {
+      background: var(--cosmic-gradient-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(138, 43, 226, 0.4);
+    }
+    
+    .btn-primary:hover:before {
+      opacity: 1;
+    }
+    
+    .shipping-address {
+      padding: 15px;
+      background-color: var(--light-accent);
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .payment-success {
+      text-align: center;
+      padding: 50px 20px;
+      display: none;
+    }
+    
+    .success-icon {
+      color: var(--success-color);
+      font-size: 80px;
+      margin-bottom: 20px;
+      text-shadow: 0 0 20px var(--success-color);
+      animation: float 4s infinite ease-in-out;
+    }
+    
+    .success-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--success-color);
+      text-shadow: 0 0 10px var(--success-color);
+    }
+    
+    .order-number {
+      font-weight: 700;
+      color: var(--accent-color);
+      text-shadow: 0 0 10px var(--accent-color);
+    }
+    
+    .form-label {
+      color: var(--accent-color);
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    
+    /* Animation for loading spinner */
+    .animation-spin {
+      animation: spin 2s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Add cosmic elements */
+    .cosmic-planet {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.3;
+      background: radial-gradient(circle at 30% 30%, var(--secondary-color), transparent);
+      filter: blur(5px);
+      z-index: -1;
+    }
+    
+    .planet-1 {
+      width: 150px;
+      height: 150px;
+      top: 10%;
+      right: -50px;
+      background: radial-gradient(circle at 30% 30%, #FF1493, #4B0082);
+    }
+    
+    .planet-2 {
+      width: 100px;
+      height: 100px;
+      bottom: 20%;
+      left: -30px;
+      background: radial-gradient(circle at 30% 30%, #00BFFF, #1E90FF);
+    }
+    
+    .comet {
+      position: absolute;
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(to right, transparent, white, transparent);
+      transform: rotate(-45deg);
+      z-index: -1;
+      opacity: 0.7;
+      animation: float 8s infinite ease-in-out;
+    }
+    
+    .comet-1 {
+      top: 15%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+    
+    .comet-2 {
+      bottom: 30%;
+      right: 15%;
+      animation-delay: 2s;
+    }
+    
+    /* Additional glowing borders */
+    .glow-border {
+      position: relative;
+    }
+    
+    .glow-border::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      right: -1px;
+      bottom: -1px;
+      border-radius: 16px;
+      background: linear-gradient(45deg, var(--secondary-color), var(--accent-color), var(--primary-color));
+      z-index: -1;
+      animation: glow 10s infinite linear;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .glow-border:hover::after {
+      opacity: 1;
+    }
+    
+    @keyframes glow {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Cosmic background elements -->
+  <div class="cosmic-planet planet-1"></div>
+  <div class="cosmic-planet planet-2"></div>
+  <div class="comet comet-1"></div>
+  <div class="comet comet-2"></div>
+  
+  <div class="checkout-container">
+    <div class="header">
+      <h2><i class="bi bi-bag-check"></i> Tail Waggers Checkout</h2>
+      <a href="index.html" class="btn btn-home"><i class="bi bi-house"></i> Back to Home</a>
+    </div>
+    
+    <div class="row">
+      <!-- Order Summary -->
+      <div class="col-lg-5 mb-4">
+        <div class="order-summary glow-border">
+          <div class="summary-header">
+            <h4>Order Summary</h4>
+            <div id="orderNumber" class="text-muted"></div>
+          </div>
+          
+          <div id="orderItems">
+            <!-- Order items will be loaded here -->
+          </div>
+          
+          <div class="summary-totals">
+            <div class="summary-line">
+              <span>Subtotal:</span>
+              <span id="subtotal"></span>
+            </div>
+            <div class="summary-line total-amount">
+              <strong><span>Total Payable:</span></strong>
+              <strong><span id="paymentAmount"></span></strong>
+            </div>
+            <div class="summary-line">
+              <span>Shipping:</span>
+              <span id="shipping">Free</span>
+            </div>
+            <div class="summary-line summary-total">
+              <span>Total:</span>
+              <span id="total"></span>
+            </div>
+          </div>
+          
+          <div class="shipping-address mt-4">
+            <h5>Shipping Address</h5>
+            <div id="shippingAddressDisplay"></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Payment Form -->
+      <div class="col-lg-7">
+        <div class="payment-container glow-border">
+          <div id="paymentForm">
+            <div class="payment-header">
+              <h4>Payment Information</h4>
+              <p class="text-muted">Complete your order by providing your payment details</p>
+            </div>
+            
+            <div class="payment-info">
+              <div class="payment-method mb-4">
+                <h5>Payment Method</h5>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="khalti" value="khalti" checked>
+                  <label class="form-check-label" for="khalti">
+                    Khalti <i class="bi bi-phone-fill ms-1"></i>
+                  </label>
+                </div>
+              </div>
+              
+            </div>
+            
+            <!-- Khalti Payment Button Area -->
+            <div class="text-center mt-4 mb-3">
+              <button id="khalti-pay-button" class="btn btn-primary w-100 btn-lg" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); border: none; box-shadow: 0 0 15px var(--accent-color); padding: 12px; font-size: 1.1rem;">
+                Pay <span id="paymentAmountKhalti"> <!-- Amount will be updated by JS --> </span> with Khalti <i class="bi bi-shield-check-fill ms-1"></i>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Payment Success -->
+          <div id="paymentSuccess" class="payment-success">
+            <div class="success-icon">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="success-title">Payment Successful!</div>
+            <p>Thank you for your purchase. Your order <span id="successOrderNumber" class="order-number"></span> has been placed.</p>
+            <p class="mb-4">You'll receive a confirmation email shortly with your order details.</p>
+
+            <!-- Receipt Display Area -->
+            <div id="receipt-container" class="mt-4 p-3" style="border: 1px solid var(--secondary-color); border-radius: 12px; background-color: rgba(var(--card-bg), 0.8); box-shadow: 0 0 20px rgba(var(--accent-color),0.3);">
+              <h5 class="text-center mb-3" style="color: var(--accent-color); text-shadow: 0 0 8px var(--accent-color);">🧾 Payment Receipt</h5>
+              <div id="receipt-details" style="white-space: pre-wrap; color: var(--text-color); font-size: 0.95rem; line-height: 1.6;">
+                <!-- Receipt details will be injected here by JavaScript -->
+              </div>
+              <div class="mt-4 text-center">
+                <button id="download-pdf-button" class="btn btn-sm btn-outline-light me-2" style="border-color: var(--secondary-color); color: var(--secondary-color); --bs-btn-hover-bg: var(--secondary-color); --bs-btn-hover-color: var(--dark-bg);"><i class="bi bi-download"></i> Download PDF</button>
+                <button id="print-receipt-button" class="btn btn-sm btn-outline-light" style="border-color: var(--accent-color); color: var(--accent-color); --bs-btn-hover-bg: var(--accent-color); --bs-btn-hover-color: var(--dark-bg);"><i class="bi bi-printer"></i> Print Receipt</button>
+              </div>
+            </div>
+            <div class="mt-4">
+              <a href="index.html" class="btn btn-outline-primary me-2">Continue Shopping</a>
+              <a href="user.html" class="btn btn-primary">View Your Orders</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="client.js"></script>
+  <!-- jsPDF and html2pdf for PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script>
+    // Create dynamic stars in the background
+    function createStars() {
+      const body = document.body;
+      const maxStars = 100;
+      
+      for (let i = 0; i < maxStars; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        // Random size between 1-3px
+        const size = Math.random() * 2 + 1;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        
+        // Random position
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        
+        // Random twinkle animation delay
+        star.style.animationDelay = `${Math.random() * 5}s`;
+        
+        body.appendChild(star);
+      }
+    }
+    
+    // Call the function when the page loads
+    window.addEventListener('DOMContentLoaded', createStars);
+
+    // Helper to update Khalti payment button text with amount
+    // This function is now redundant since we have a more comprehensive version below
+    // Keeping it for backward compatibility but it's not used
+    function updateKhaltiButtonAmount(amount) {
+      const paymentAmountSpan = document.getElementById('paymentAmountKhalti');
+      if (paymentAmountSpan) {
+        paymentAmountSpan.textContent = 'Rs.' + parseFloat(amount).toFixed(2);
+      }
+    }
+    
+    // Function to load order details from localStorage and display them
+    function loadOrderDetails(orderId) {
+      try {
+        console.log('Loading order details for:', orderId);
+        
+        // Get cart items from localStorage
+        let orderItems = [];
+        const cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+        
+        if (cartItems.length > 0) {
+          orderItems = cartItems;
+          console.log('Using cart items:', orderItems);
+        } else {
+          // Try to get items from current_order_items if cart is empty
+          const storedItems = localStorage.getItem('current_order_items');
+          if (storedItems) {
+            orderItems = JSON.parse(storedItems);
+            console.log('Using stored order items:', orderItems);
+          }
+        }
+        
+        if (orderItems.length === 0) {
+          console.error('No items found for order');
+          return;
+        }
+        
+        // Calculate totals
+        let subtotal = 0;
+        let itemCount = 0;
+        
+        // Get the order items container
+        const orderItemsContainer = document.getElementById('orderItems');
+        if (orderItemsContainer) {
+          orderItemsContainer.innerHTML = ''; // Clear existing items
+          
+          // Add each item to the display
+          orderItems.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            subtotal += itemTotal;
+            itemCount += item.quantity;
+            
+            // Ensure we have a name, fallback to 'Product' if missing
+            const itemName = item.name || 'Product';
+            const itemImage = item.image || 'images/placeholder.jpg';
+            
+            // Create item element
+            const itemElement = document.createElement('div');
+            itemElement.className = 'order-item';
+            itemElement.innerHTML = `
+              <img src="${itemImage}" alt="${itemName}" class="item-img" onerror="this.src='images/placeholder.jpg'">
+              <div class="item-details">
+                <h5>${itemName}</h5>
+                <div class="item-quantity">Quantity: ${item.quantity}</div>
+              </div>
+              <div class="item-price">Rs.${itemTotal.toFixed(2)}</div>
+            `;
+            
+            orderItemsContainer.appendChild(itemElement);
+          });
+        }
+        
+        // Update summary totals
+        document.getElementById('subtotal').textContent = `Rs.${subtotal.toFixed(2)}`;
+        document.getElementById('shipping').textContent = 'Free';
+        document.getElementById('tax').textContent = `Rs.0.00`;
+        document.getElementById('total').textContent = `Rs.${subtotal.toFixed(2)}`;
+        
+        // Update payment amount display
+        const paymentAmountSpan = document.getElementById('paymentAmount');
+        if (paymentAmountSpan) {
+          paymentAmountSpan.textContent = `Rs.${subtotal.toFixed(2)}`;
+        }
+        
+        // Set shipping address display
+        document.getElementById('shippingAddressDisplay').textContent = 'Address will be collected during payment';
+        
+        // Update Khalti button with amount and order ID
+        updateKhaltiButtonAmount(subtotal, orderId);
+        
+        return subtotal; // Return the subtotal for potential use elsewhere
+      } catch (error) {
+        console.error('Error loading order details:', error);
+        return 0;
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // Get order ID from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        let orderId = urlParams.get('orderId');
+        
+        // If no orderId in URL, check localStorage
+        if (!orderId) {
+          orderId = localStorage.getItem('current_order_id');
+        }
+        
+        if (!orderId) {
+          // No order ID found, see if we have cart items directly
+          const cart = JSON.parse(localStorage.getItem('cart')) || [];
+          
+          if (cart.length > 0) {
+            // We have items in cart, create a temporary order
+            orderId = "order_" + Math.random().toString(36).substring(2, 10);
+            localStorage.setItem('current_order_items', JSON.stringify(cart));
+            localStorage.setItem('current_order_id', orderId);
+            console.log('Created temporary order from cart:', orderId);
+          } else {
+            // No items in cart, redirect back to cart
+            console.error('No order ID or cart items found');
+            
+            // Show notification if AppState is available
+            if (typeof AppState !== 'undefined') {
+              AppState.showNotification('Your cart is empty', 'warning');
+            } else {
+              alert('Your cart is empty');
+            }
+            
+            setTimeout(() => {
+              window.location.href = 'cart.html';
+            }, 1000);
+            return;
+          }
+        }
+        
+        // Load order details
+        loadOrderDetails(orderId);
+        
+        // Khalti Pay Button Event Listener is now added in the check for URL parameters
+        // No need to add it here again
+        // Setup listeners for receipt actions
+        const downloadPdfBtn = document.getElementById('download-pdf-button');
+        if (downloadPdfBtn) {
+            downloadPdfBtn.addEventListener('click', handleDownloadPdfClick);
+        } else {
+            console.error('Download PDF button not found');
+        }
+        const printReceiptBtn = document.getElementById('print-receipt-button');
+        if (printReceiptBtn) {
+            printReceiptBtn.addEventListener('click', handlePrintReceiptClick);
+        } else {
+            console.error('Print receipt button not found');
+        }
+      } catch (error) {
+        console.error('Error during DOMContentLoaded initialization:', error);
+        // Optionally, display a user-friendly error message on the page
+        const pageErrorDisplay = document.getElementById('page-error-display'); // Assuming such an element exists or can be added
+        if (pageErrorDisplay) {
+          pageErrorDisplay.textContent = 'Could not initialize the checkout page. Please refresh or contact support.';
+          pageErrorDisplay.style.display = 'block';
+        }
+      }
+    }); // End of DOMContentLoaded
+
+    // Function to update Khalti payment button with amount and store order details
+    function updateKhaltiButtonAmount(amount, orderId) {
+        if (!orderId) {
+            console.error("Order ID is missing, cannot update payment button.");
+            return;
+        }
+        if (typeof amount !== 'number' || amount <= 0) {
+            console.error("Invalid amount, cannot update payment button.");
+            return;
+        }
+
+        // Store order details in window object for later use
+        window.orderDetails = {
+            orderNumber: orderId,
+            amount: amount
+        };
+        
+        // Update the payment button text
+        const paymentAmountSpan = document.getElementById('paymentAmountKhalti');
+        if (paymentAmountSpan) {
+            paymentAmountSpan.textContent = 'Rs.' + parseFloat(amount).toFixed(2);
+        }
+        
+        // Also update the payment amount display in the summary
+        const paymentAmountDisplay = document.getElementById('paymentAmount');
+        if (paymentAmountDisplay) {
+            paymentAmountDisplay.textContent = 'Rs.' + parseFloat(amount).toFixed(2);
+        }
+        
+        console.log(`Payment button updated with amount: Rs.${amount.toFixed(2)} for order: ${orderId}`);
+    }
+
+
+    
+    // Function to load order details
+    function loadOrderDetails(orderId) {
+      console.log('Loading order details for:', orderId);
+      
+      try {
+        let orderItems = [];
+        let orderTotal = 0;
+        
+        // Check if this is a temporary order from localStorage
+        const tempOrderId = localStorage.getItem('current_order_id');
+        
+        if (tempOrderId === orderId) {
+          // This is a temporary order, use items from localStorage
+          orderItems = JSON.parse(localStorage.getItem('current_order_items')) || [];
+          console.log('Loaded items from localStorage:', orderItems);
+        } else {
+          // Would normally fetch order details from server
+          // For demo, try to find order in AppState
+          if (typeof AppState !== 'undefined' && AppState.user && AppState.user.orders) {
+            const userOrder = AppState.user.orders.find(o => o.id === orderId);
+            if (userOrder) {
+              orderItems = userOrder.products;
+              console.log('Found order in user history:', userOrder);
+            }
+          }
+        }
+        
+        if (orderItems.length === 0) {
+          console.error('No items found for order');
+          return;
+        }
+        
+        // Display order ID
+        document.getElementById('orderNumber').textContent = 'Order #' + orderId.slice(-6);
+        
+        // Calculate total and render items
+        const orderItemsContainer = document.getElementById('orderItems');
+        orderItemsContainer.innerHTML = '';
+        
+        let subtotal = 0;
+        
+        orderItems.forEach(item => {
+          const itemPrice = parseFloat(item.price);
+          const itemQuantity = parseInt(item.quantity) || 1;
+          const itemTotal = itemPrice * itemQuantity;
+          subtotal += itemTotal;
+          
+          // Create item element
+          const itemElement = document.createElement('div');
+          itemElement.className = 'order-item';
+          itemElement.innerHTML = `
+            <img src="${item.image || 'images/product-placeholder.jpg'}" alt="${item.name}" class="item-img">
+            <div class="item-details">
+              <div><strong>${item.name}</strong></div>
+              <div class="item-quantity">Qty: ${itemQuantity}</div>
+            </div>
+            <div class="item-price">Rs.${itemTotal.toFixed(2)}</div>
+          `;
+          
+          orderItemsContainer.appendChild(itemElement);
+        });
+        
+        // Update totals
+        document.getElementById('subtotal').textContent = 'Rs.' + subtotal.toFixed(2);
+        document.getElementById('total').textContent = 'Rs.' + subtotal.toFixed(2);
+        document.getElementById('paymentAmount').textContent = 'Rs.' + subtotal.toFixed(2);
+        
+        // Set shipping address display
+        document.getElementById('shippingAddressDisplay').textContent = 'Address will be collected during payment';
+        updateKhaltiButtonAmount(subtotal, orderId); // Update Khalti button with amount and orderId
+        
+      } catch (error) {
+        console.error('Error loading order details:', error);
+      }
+    }
+
+    // Khalti Web Checkout integration - server-side approach
+    // No client-side configuration needed as we'll use the server's /api/initiate-khalti-web-payment endpoint
+
+    // Function to handle successful payment (will be called after redirect back from Khalti)
+    function handlePaymentSuccess(txnId, orderId, amount) {
+        document.getElementById('paymentForm').style.display = 'none';
+        document.getElementById('paymentSuccess').style.display = 'block';
+        const successOrderNumberEl = document.getElementById('successOrderNumber');
+        if (successOrderNumberEl) successOrderNumberEl.textContent = orderId ? orderId.slice(-6) : 'N/A'; // Display last 6 chars of order ID
+        
+        document.getElementById('payment-status').innerHTML = 
+            `Payment Verified! Khalti Transaction ID: ${txnId || 'N/A'}`;
+            
+        // Trigger celebration animation if it exists
+        if (typeof createCelebrationStars === 'function') {
+            createCelebrationStars();
+        }
+        const successContainer = document.getElementById('paymentSuccess');
+        if(successContainer) successContainer.style.animation = 'float 4s infinite ease-in-out';
+
+        // Generate receipt with transaction details
+        const receiptData = {
+            orderId: orderId,
+            txnId: txnId,
+            amount: amount ? (parseInt(amount) / 100).toFixed(2) : 'N/A',
+            date: new Date().toLocaleString()
+        };
+        generateReceipt(receiptData);
+    }
+
+    // Check URL parameters on page load to see if we're returning from Khalti
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const txnId = urlParams.get('txnId');
+        const orderId = urlParams.get('orderId');
+        const amount = urlParams.get('amount');
+        const status = urlParams.get('status');
+        
+        if (txnId && status === 'Completed') {
+            handlePaymentSuccess(txnId, orderId, amount);
+        } else if (status && status !== 'Completed') {
+            alert(`Payment was not successful. Status: ${status}`);
+            document.getElementById('payment-status').innerHTML = 
+                `Payment Failed: ${status}. Please try again.`;
+        }
+        
+        // Add event listener for the Khalti payment button
+        const khaltiPayBtn = document.getElementById('khalti-pay-button');
+        if (khaltiPayBtn) {
+            console.log('Khalti payment button found, adding event listener');
+            khaltiPayBtn.addEventListener('click', handleKhaltiPayButtonClick);
+        } else {
+            console.error('Khalti payment button not found in DOMContentLoaded');
+        }
+    });
+
+    // This comment replaces old Khalti client-side code that was removed
+
+    // Function to handle Khalti Pay button click
+    function initiateServerSideKhaltiPayment(amountInPaisa, orderId, orderName) {
+            // Get user info from AppState or localStorage
+            let userInfo = { name: 'Customer', email: 'customer@example.com' };
+            let cartItems = [];
+            
+            // Try to get from AppState (if available)
+            if (typeof AppState !== 'undefined') {
+                // Get user info
+                if (AppState.user) {
+                    userInfo = {
+                        name: AppState.user.name || 'Customer',
+                        email: AppState.user.email || 'customer@example.com',
+                        phone: AppState.user.phone || '',
+                        userId: AppState.user.id || AppState.user._id || ''
+                    };
+                }
+                // Get cart items
+                if (AppState.cart && Array.isArray(AppState.cart)) {
+                    cartItems = AppState.cart.map(item => ({
+                        id: item.id || item._id || '',
+                        name: item.name || 'Product',
+                        price: item.price || 0,
+                        quantity: item.quantity || 1,
+                        image: item.image || ''
+                    }));
+                }
+            } 
+            // Fallback to localStorage
+            else {
+                try {
+                    const storedUser = localStorage.getItem('user');
+                    const storedCart = localStorage.getItem('cart');
+                    
+                    if (storedUser) {
+                        const parsedUser = JSON.parse(storedUser);
+                        userInfo = {
+                            name: parsedUser.name || 'Customer',
+                            email: parsedUser.email || 'customer@example.com',
+                            phone: parsedUser.phone || '',
+                            userId: parsedUser.id || parsedUser._id || ''
+                        };
+                    }
+                    
+                    if (storedCart) {
+                        const parsedCart = JSON.parse(storedCart);
+                        if (Array.isArray(parsedCart)) {
+                            cartItems = parsedCart.map(item => ({
+                                id: item.id || item._id || '',
+                                name: item.name || 'Product',
+                                price: item.price || 0,
+                                quantity: item.quantity || 1,
+                                image: item.image || ''
+                            }));
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error parsing user/cart from localStorage:', e);
+                }
+            }
+            
+            const paymentDetails = {
+                amount: amountInPaisa,
+                purchase_order_id: orderId,
+                purchase_order_name: orderName,
+                customer_info: userInfo,  // Include user info in the payment details
+                cart_items: cartItems,    // Include cart items in the payment details
+                product_details: cartItems.map(item => ({
+                    identity: item.id,
+                    name: item.name,
+                    total_price: Math.round((item.price * item.quantity) * 100), // Convert to paisa
+                    quantity: item.quantity,
+                    unit_price: Math.round(item.price * 100) // Convert to paisa
+                }))
+            };
+
+            // Show loading state (optional)
+            // document.getElementById('payment-status').innerHTML = 'Initiating payment...';
+
+            fetch('/api/initiate-khalti-web-payment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(paymentDetails)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.payment_url) {
+                    window.location.href = data.payment_url; // Redirect to Khalti
+                } else {
+                    console.error('Failed to initiate Khalti payment:', data);
+                    alert('Error: Could not start Khalti payment. ' + (data.message || 'Please try again.'));
+                    document.getElementById('payment-status').innerHTML = 
+                        `Failed to initiate payment: ${data.message || 'Unknown error.'}`;
+                }
+            })
+            .catch(error => {
+                console.error('Error calling backend to initiate Khalti payment:', error);
+                alert('Error: Could not connect to the server to start payment. Please try again.');
+                document.getElementById('payment-status').innerHTML = 
+                    `Connection error during payment initiation.`;
+            });
+        }
+
+        function handleKhaltiPayButtonClick() {
+        const khaltiPayBtn = document.getElementById('khalti-pay-button');
+        if (!khaltiPayBtn) {
+            console.error('Khalti pay button not found in handler.');
+            return;
+        }
+
+        // Disable button to prevent multiple clicks
+        khaltiPayBtn.disabled = true;
+
+        // Get amount from the payment summary
+        const amountSpan = document.getElementById('paymentAmount');
+        if (!amountSpan) {
+            console.error('Payment amount element not found.');
+            alert('Error: Payment amount not found.');
+            khaltiPayBtn.disabled = false;
+            return;
+        }
+        
+        const amountString = amountSpan.textContent.replace('Rs.', '').trim();
+        const amountFloat = parseFloat(amountString);
+
+        if (isNaN(amountFloat) || amountFloat <= 0) {
+            console.error('Invalid payment amount:', amountString);
+            alert('Error: Invalid payment amount.');
+            khaltiPayBtn.disabled = false;
+            return;
+        }
+
+        const amountInPaisa = Math.round(amountFloat * 100);
+
+        // Get or generate a unique order ID
+        let orderId = '';
+        if (window.orderDetails && window.orderDetails.orderNumber) {
+            orderId = window.orderDetails.orderNumber;
+        } else {
+            // Generate a fallback order ID if not available
+            orderId = 'ORD-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+            console.warn('Generated fallback order ID:', orderId);
+        }
+
+        // Call our server-side initiation function
+        initiateServerSideKhaltiPayment(amountInPaisa, orderId, "Tail Waggers Pet Supplies Order");
+    }
+
+
+    // Function to generate and display receipt
+    function generateReceipt(receiptData) {
+        const receiptDetailsDiv = document.getElementById('receipt-details');
+        const customerName = (typeof AppState !== 'undefined' && AppState.user && AppState.user.name) ? AppState.user.name : 'N/A';
+        
+        // Format the receipt content with the data from the server-side flow
+        const receiptContent = `
+Payment Method: Khalti
+Transaction ID: ${receiptData.txnId || 'N/A'}
+Amount        : Rs. ${receiptData.amount || 'N/A'}
+Date          : ${receiptData.date || new Date().toLocaleString()}
+Customer Name : ${customerName}
+Order ID      : ${receiptData.orderId || 'N/A'}
+Status        : Successful
+        `;
+        
+        if (receiptDetailsDiv) {
+            receiptDetailsDiv.textContent = receiptContent;
+        }
+    }
+
+    // Event listener for Print button
+    function handlePrintReceiptClick() {
+        const receiptElementForPrint = document.getElementById('receipt-container').cloneNode(true);
+        // Optional: Add specific print styles or modify for printing if needed
+        // Example: receiptElementForPrint.classList.add('print-friendly-styles');
+        
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write('<html><head><title>Payment Receipt</title>');
+        // It's good practice to link stylesheets or embed critical styles for printing
+        printWindow.document.write('<style>');
+        printWindow.document.write(`
+          body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; color: #333; }
+          #receipt-container { border: 1px solid #ccc; padding: 15px; border-radius: 8px; }
+          #receipt-container h5 { color: #5e2ab8; text-align: center; margin-bottom: 15px; }
+          #receipt-details { white-space: pre-wrap; font-size: 0.9rem; line-height: 1.5; }
+          .print-only { display: block !important; } /* for elements only visible in print */
+          .no-print { display: none !important; } /* for elements to hide during print */
+        `);
+        printWindow.document.write('</style></head><body>');
+        printWindow.document.write(receiptElementForPrint.innerHTML);
+        printWindow.document.write('</body></html>');
+        printWindow.document.close(); // Necessary for some browsers
+        printWindow.focus(); // Necessary for some browsers
+        printWindow.print();
+        // printWindow.close(); // Close after print dialog is handled - can be too fast sometimes
+    }
+
+    // Event listener for Download PDF button
+    function handleDownloadPdfClick() {
+        const receiptElement = document.getElementById('receipt-container');
+        const orderId = khaltiConfig.productIdentity || 'receipt';
+        var opt = {
+            margin:       0.5,
+            filename:     `Khalti_Receipt_${orderId.slice(-6)}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, backgroundColor: '#0B0B21', useCORS: true, 
+                            onclone: (doc) => {
+                                // Ensure styles are applied for PDF rendering, especially dark theme
+                                const style = doc.createElement('style');
+                                style.innerHTML = `
+                                    body { background-color: #0B0B21 !important; color: #F8F8FF !important; }
+                                    #receipt-container { 
+                                        border: 1px solid #00BFFF !important; 
+                                        background-color: rgba(25, 25, 65, 0.9) !important; 
+                                        color: #F8F8FF !important;
+                                        padding: 15px !important;
+                                        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                                    }
+                                    #receipt-container h5 { color: #FF69B4 !important; text-shadow: 0 0 8px #FF69B4 !important; }
+                                    #receipt-details { color: #F8F8FF !important; white-space: pre-wrap !important; }
+                                `;
+                                doc.head.appendChild(style);
+                                // You might need to re-apply specific class styles here if they don't carry over
+                            }
+                          },
+            jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+        html2pdf().from(receiptElement).set(opt).save();
+    }
+    // Note: The event listener for download PDF is now set up within DOMContentLoaded
+    
+    // Celebration animation when payment is successful
+    function createCelebrationStars() {
+      const container = document.querySelector('.payment-success');
+      const numStars = 30;
+      
+      for (let i = 0; i < numStars; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        // Random size between 2-4px
+        const size = Math.random() * 2 + 2;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        
+        // Starting position at the top
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = '-5px';
+        
+        // Random colors
+        const colors = ['#FFD700', '#00BFFF', '#FF69B4', '#00FA9A'];
+        star.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        
+        // Animation
+        star.style.animation = `fall ${Math.random() * 3 + 2}s ease-in forwards`;
+        
+        // Add to container
+        container.appendChild(star);
+      }
+      
+      // Define the fall animation
+      const style = document.createElement('style');
+      style.innerHTML = `
+        @keyframes fall {
+          0% { 
+            transform: translateY(0) rotate(0deg); 
+            opacity: 1;
+          }
+          100% { 
+            transform: translateY(500px) rotate(360deg); 
+            opacity: 0;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+  </script>
+</body>
+</html> 

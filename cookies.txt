@@ -1,0 +1,4 @@
+REMOVED: cookies.txt
+This file was a local exported cookie file used for debugging and has been neutralized.
+It contained session data and is not required in the repository.
+If you need session test data, recreate it locally or restore from history.

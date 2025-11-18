@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetEssence - Tail Waggers</title>
+    <link rel="icon" type="image/png" href="images/heading.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('images/pet-essence-hero.jpg') no-repeat center center;
+            background-size: cover;
+            color: white;
+            padding: 180px 0 120px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 60px;
+        }
+        
+        /* 3D Animated Text Styling */
+        .animated-container-3d {
+            perspective: 1000px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .pet-essence-3d-text {
+            position: relative;
+            text-align: center;
+            color: #2C5E1A;
+        }
+        
+        .rotating-text {
+            transform-style: preserve-3d;
+            animation: rotate3d 6s ease-in-out infinite;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            position: relative;
+            text-shadow: 0 1px 0 #ccc, 
+                0 2px 0 #c9c9c9,
+                0 3px 0 #bbb,
+                0 4px 0 #b9b9b9,
+                0 5px 0 #aaa,
+                0 6px 1px rgba(0,0,0,.1),
+                0 0 5px rgba(0,0,0,.1),
+                0 1px 3px rgba(0,0,0,.3),
+                0 3px 5px rgba(0,0,0,.2),
+                0 5px 10px rgba(0,0,0,.25);
+        }
+        
+        .rotating-text span {
+            background: linear-gradient(135deg, #4A9D5C 0%, #2C5E1A 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .tagline {
+            margin-top: 5px;
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+        }
+        
+        @keyframes rotate3d {
+            0%, 100% {
+                transform: rotateY(0deg) translateZ(0px);
+            }
+            25% {
+                transform: rotateY(5deg) translateZ(10px);
+            }
+            50% {
+                transform: rotateY(0deg) translateZ(20px);
+            }
+            75% {
+                transform: rotateY(-5deg) translateZ(10px);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .rotating-text {
+                font-size: 1.2rem;
+            }
+            .tagline {
+                font-size: 0.8rem;
+            }
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            bottom: -50px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(transparent, rgba(255, 255, 255, 0.1), white);
+            z-index: 1;
+        }
+        
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 2;
+            animation: fadeInDown 1s ease-out;
+        }
+        
+        .hero-section p {
+            font-size: 1.35rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            line-height: 1.8;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
+            position: relative;
+            z-index: 2;
+            animation: fadeIn 1.2s ease-out;
+        }
+        
+        .hero-cta {
+            position: relative;
+            z-index: 2;
+            animation: fadeInUp 1.4s ease-out;
+        }
+        
+        .hero-btn {
+            background-color: #4A9D5C;
+            border: none;
+            color: white;
+            padding: 0.8rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(74, 157, 92, 0.4);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .hero-btn:hover {
+            background-color: #2C5E1A;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(44, 94, 26, 0.5);
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .hero-icons {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .hero-icon {
+            position: absolute;
+            opacity: 0.15;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .hero-icon:nth-child(1) {
+            top: 15%;
+            left: 15%;
+            font-size: 2.5rem;
+            animation-delay: 0.5s;
+        }
+        
+        .hero-icon:nth-child(2) {
+            top: 25%;
+            right: 20%;
+            font-size: 3rem;
+            animation-delay: 1.8s;
+        }
+        
+        .hero-icon:nth-child(3) {
+            bottom: 30%;
+            left: 25%;
+            font-size: 2rem;
+            animation-delay: 1.2s;
+        }
+        
+        .hero-icon:nth-child(4) {
+            bottom: 25%;
+            right: 15%;
+            font-size: 2.2rem;
+            animation-delay: 0.3s;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .product-card {
+            transition: all 0.3s ease;
+            border: none;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        .product-img {
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+        .card-body {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-title {
+            font-weight: 600;
+            color: #2C5E1A;
+            margin-bottom: 0.75rem;
+        }
+        .card-text {
+            color: #666;
+            font-size: 0.9rem;
+            flex-grow: 1;
+        }
+        .price-tag {
+            font-weight: 700;
+            color: #4A9D5C;
+            font-size: 1.2rem;
+            display: block;
+            margin: 0.5rem 0;
+        }
+        .rating {
+            color: #FFD700;
+            margin-bottom: 0.75rem;
+        }
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 30px;
+        }
+        .badge-bestseller {
+            background-color: #FF5722;
+            color: white;
+        }
+        .badge-new {
+            background-color: #4A9D5C;
+            color: white;
+        }
+        .badge-sale {
+            background-color: #E91E63;
+            color: white;
+        }
+        .product-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+        .btn-add-cart {
+            flex-grow: 1;
+            background-color: #4A9D5C;
+            border-color: #4A9D5C;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-add-cart:hover {
+            background-color: #2C5E1A;
+            border-color: #2C5E1A;
+        }
+        .btn-wishlist {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4A9D5C;
+            border-color: #4A9D5C;
+            background-color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-wishlist:hover {
+            background-color: #4A9D5C;
+            color: white;
+        }
+        .btn-wishlist.active {
+            background-color: #E91E63;
+            border-color: #E91E63;
+            color: white;
+        }
+        .product-quantity {
+            display: flex;
+            align-items: stretch;
+            margin-bottom: 1rem;
+            height: 40px;
+        }
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            border: 1px solid #ced4da;
+            border-radius: 0;
+        }
+        .quantity-btn {
+            width: 40px;
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quantity-btn:hover {
+            background-color: #e9ecef;
+        }
+        .quantity-btn:first-child {
+            border-radius: 4px 0 0 4px;
+        }
+        .quantity-btn:last-child {
+            border-radius: 0 4px 4px 0;
+        }
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2rem;
+            font-weight: 700;
+            color: #2C5E1A;
+        }
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background-color: #4A9D5C;
+        }
+        .category-nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .category-btn {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            color: #495057;
+            border-radius: 30px;
+            padding: 0.5rem 1.5rem;
+            transition: all 0.3s;
+        }
+        .category-btn:hover, .category-btn.active {
+            background-color: #4A9D5C;
+            color: white;
+            border-color: #4A9D5C;
+        }
+        :root {
+            --primary-color: #ff7e2e;
+            --secondary-color: #4a9d5c;
+            --dark-color: #333333;
+            --light-color: #f8f9fa;
+            --accent-color: #6547ff;
+            --bg-gradient: linear-gradient(135deg, #f9f9f9 0%, #f0f0f0 100%);
+            --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--dark-color);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #333 0%, #222 100%);
+            padding: 0.5rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+        }
+        
+        .brand-text {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: white;
+            margin-left: 12px;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-link {
+            color: #e0e0e0 !important;
+            font-weight: 500;
+            padding: 0.8rem 1.2rem !important;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-link i {
+            font-size: 1.1rem;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary-color);
+            color: white !important;
+        }
+
+        .floating-cart {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background-color: #4A9D5C;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.5rem;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .floating-cart:hover {
+            transform: scale(1.1);
+            background-color: #2C5E1A;
+            color: white;
+        }
+        
+        .floating-cart .cart-icon {
+            position: relative;
+        }
+        
+        .floating-cart .floating-cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #E91E63;
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 0.75rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+        
+        .floating-cart .cart-tooltip {
+            position: absolute;
+            right: 70px;
+            background-color: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .floating-cart .cart-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: -5px;
+            transform: translateY(-50%);
+            border-width: 5px 0 5px 5px;
+            border-style: solid;
+            border-color: transparent transparent transparent #333;
+        }
+        
+        .floating-cart:hover .cart-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        @keyframes cartPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .cart-added-animation {
+            animation: cartPulse 0.5s ease;
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background: linear-gradient(135deg, #333 0%, #222 100%);
+            padding: 30px 0 20px; /* Reduced top padding from 70px to 30px */
+            position: relative;
+            margin-top: 0; /* Changed from 80px to remove the white space */
+        }
+        
+        .footer:before {
+            display: none; /* Hide the default wave to prevent visual conflicts with our transition */
+        }
+        
+        .footer-title {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .footer-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--primary-color);
+        }
+        
+        .footer p {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .footer-link {
+            display: block;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .footer-link:before {
+            content: '\f054';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 12px;
+            color: var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+        
+        .footer-link:hover {
+            padding-left: 25px;
+        }
+        
+        .footer-link:hover:before {
+            transform: translateX(5px);
+        }
+        
+        .animated-link {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .animated-link:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+        
+        .animated-link:hover:after {
+            width: 100%;
+        }
+        
+        .footer-logo {
+            width: 120px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+        
+        .footer-select {
+            background: rgba(255, 255, 255, 0.05);
+            margin-right: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 30px;
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 99;
+            display: none;
+            transition: all 0.3s ease;
+        }
+        
+        .back-to-top a {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .back-to-top a:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .back-to-top i {
+            font-size: 24px;
+        }
+        
+        .animated-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .animated-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+        <symbol id="home" viewBox="0 0 16 16">
+            <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/>
+        </symbol>
+        <symbol id="speedometer2" viewBox="0 0 16 16">
+            <path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4zM3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707zM2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10zm9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5zm.754-4.246a.389.389 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.389.389 0 0 0-.029-.518z"/>
+            <path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A7.988 7.988 0 0 1 0 10zm8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3z"/>
+        </symbol>
+        <symbol id="grid" viewBox="0 0 16 16">
+            <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3z"/>
+        </symbol>
+    </svg>
+
+    <header>
+            <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="images/heading.png" alt="Tail Waggers Logo" width="100" height="80">
+                <span class="brand-text">Tail Waggers</span>
+            </a>
+            
+            <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="bi bi-house-fill"></i>
+                            Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">
+                            <i class="bi bi-info-circle-fill"></i>
+                            About Us
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">
+                            <i class="bi bi-envelope-fill"></i>
+                            Contact
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="shop-by-pet.html">
+                            <i class="bi bi-shop"></i>
+                            Shop by Pet
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">
+                            <i class="bi bi-droplet-fill"></i>
+                            PetEssence
+                        </a>
+                    </li>
+                    <li class="nav-item user-nav-item">
+                        <a class="nav-link" href="user.html">
+                            <i class="bi bi-person-circle"></i>
+                            User
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+        <div class="px-3 py-2 border-bottom mb-3 bg-light">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center">
+                <div class="col-12 col-lg-6 mb-2 mb-lg-0 me-lg-auto animated-container-3d">
+                    <div class="pet-essence-3d-text">
+                        <div class="rotating-text">
+                            <span>Discover Premium Pet Essentials</span>
+                        </div>
+                        <p class="tagline">Quality products for your beloved companions</p>
+                    </div>
+                </div>
+                <div class="text-end auth-buttons">
+                    <a href="cart.html" class="btn btn-outline-dark me-2 position-relative cart-btn" id="cartLink">
+                        <i class="bi bi-cart"></i> Cart 
+                        <span class="badge bg-danger rounded-pill position-absolute top-0 start-100 translate-middle cart-count">0</span>
+                    </a>
+                    <a href="login.html" class="btn btn-outline-dark me-2" id="loginBtn">Login</a>
+                    <a href="signup.html" class="btn btn-primary" id="signupBtn">Sign-up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <div class="hero-icons">
+            <i class="bi bi-droplet-fill hero-icon"></i>
+            <i class="bi bi-heart-fill hero-icon"></i>
+            <i class="bi bi-shield-fill-check hero-icon"></i>
+            <i class="bi bi-star-fill hero-icon"></i>
+        </div>
+        <div class="container">
+            <span class="hero-badge">Premium Pet Care</span>
+            <h1>PetEssence: Elevate Your Pet's Wellness</h1>
+            <p>Discover our premium range of grooming, wellness, and supplement products designed to keep your pets healthy, happy, and radiant.</p>
+            <div class="hero-cta">
+                <a href="#products" class="btn hero-btn">Shop PetEssence</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nature-inspired SVG transition between Hero and Grooming sections -->
+    <div class="section-transition position-relative" style="height: 180px; overflow: hidden; margin-top: -60px; margin-bottom: 30px; z-index: 5;">
+        <!-- Gradient background transition from dark to light -->
+        <div class="position-absolute w-100 h-100" style="background: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, #f5f7fa 100%);"></div>
+        
+        <!-- Nature silhouette pattern overlay -->
+        <div class="position-absolute w-100 h-100" style="top: 0; left: 0; opacity: 0.08; overflow: hidden;">
+            <!-- Botanical silhouettes -->
+            <i class="bi bi-flower1 position-absolute" style="font-size: 42px; color: #2C5E1A; top: 15%; left: 8%; transform: rotate(15deg);"></i>
+            <i class="bi bi-flower2 position-absolute" style="font-size: 36px; color: #2C5E1A; top: 40%; left: 22%; transform: rotate(-10deg);"></i>
+            <i class="bi bi-flower3 position-absolute" style="font-size: 48px; color: #2C5E1A; top: 25%; left: 35%; transform: rotate(5deg);"></i>
+            <i class="bi bi-droplet-fill position-absolute" style="font-size: 38px; color: #2C5E1A; top: 45%; left: 52%; transform: rotate(20deg);"></i>
+            <i class="bi bi-tree-fill position-absolute" style="font-size: 44px; color: #2C5E1A; top: 20%; left: 68%; transform: rotate(-8deg);"></i>
+            <i class="bi bi-flower1 position-absolute" style="font-size: 40px; color: #2C5E1A; top: 50%; left: 85%; transform: rotate(12deg);"></i>
+        </div>
+        
+        <!-- Organic wave pattern -->
+        <svg viewBox="0 0 1440 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position: absolute; bottom: 0; width: 100%; height: 60px; z-index: 1;">
+            <path d="M0,50 C240,70 480,20 720,30 C960,40 1200,60 1440,40 L1440,100 L0,100 Z" fill="#f5f7fa"></path>
+        </svg>
+        
+        <!-- Overlapping curved wave -->
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position: absolute; bottom: 0; width: 100%; height: 40px; z-index: 2;">
+            <path d="M0,30 C240,50 480,10 720,30 C960,50 1200,20 1440,40 L1440,80 L0,80 Z" fill="#f5f7fa" opacity="0.7"></path>
+        </svg>
+        
+        <!-- Droplet elements -->
+        <div class="position-absolute rounded-circle" style="width: 10px; height: 10px; background-color: rgba(74, 157, 92, 0.6); top: 20%; left: 15%; box-shadow: 0 0 10px rgba(74, 157, 92, 0.4); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 8px; height: 8px; background-color: rgba(74, 157, 92, 0.5); top: 35%; left: 30%; box-shadow: 0 0 8px rgba(74, 157, 92, 0.3); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 12px; height: 12px; background-color: rgba(74, 157, 92, 0.7); top: 25%; left: 50%; box-shadow: 0 0 12px rgba(74, 157, 92, 0.5); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 6px; height: 6px; background-color: rgba(74, 157, 92, 0.4); top: 40%; left: 75%; box-shadow: 0 0 6px rgba(74, 157, 92, 0.2); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 9px; height: 9px; background-color: rgba(74, 157, 92, 0.6); top: 30%; left: 90%; box-shadow: 0 0 9px rgba(74, 157, 92, 0.4); z-index: 3;"></div>
+        
+        <!-- Pet icons -->
+        <div class="position-absolute" style="top: 25%; left: 10%; z-index: 3;">
+            <i class="bi bi-droplet-half" style="font-size: 26px; color: rgba(74, 157, 92, 0.6); transform: rotate(-10deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 45%; left: 25%; z-index: 3;">
+            <i class="bi bi-github" style="font-size: 24px; color: rgba(74, 157, 92, 0.5); transform: rotate(15deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 20%; left: 45%; z-index: 3;">
+            <i class="bi bi-heart" style="font-size: 28px; color: rgba(74, 157, 92, 0.7); transform: rotate(-5deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 50%; left: 65%; z-index: 3;">
+            <i class="bi bi-shield-fill" style="font-size: 22px; color: rgba(74, 157, 92, 0.6); transform: rotate(10deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 35%; left: 85%; z-index: 3;">
+            <i class="bi bi-star" style="font-size: 26px; color: rgba(74, 157, 92, 0.5); transform: rotate(-15deg);"></i>
+        </div>
+        
+        <!-- Decorative elements -->
+        <div class="position-absolute" style="width: 30px; height: 30px; border: 2px solid rgba(74, 157, 92, 0.3); border-radius: 50% 0; transform: rotate(45deg); top: 20%; left: 40%; z-index: 3;"></div>
+        <div class="position-absolute" style="width: 20px; height: 20px; border: 2px solid rgba(74, 157, 92, 0.2); border-radius: 50% 0; transform: rotate(45deg); top: 40%; left: 70%; z-index: 3;"></div>
+        <div class="position-absolute" style="width: 35px; height: 15px; border: 2px solid rgba(74, 157, 92, 0.3); border-radius: 50%; top: 30%; left: 20%; z-index: 3;"></div>
+        <div class="position-absolute" style="width: 25px; height: 10px; border: 2px solid rgba(74, 157, 92, 0.2); border-radius: 50%; top: 50%; left: 60%; z-index: 3;"></div>
+    </div>
+
+    <section class="products py-5" id="products">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title">Grooming Essentials</h2>
+                <p class="text-muted">Premium quality grooming products for your beloved pets</p>
+            </div>
+            
+            <!-- Category navigation -->
+            <div class="category-nav">
+                <button class="category-btn active" data-filter="all">All Products</button>
+                <button class="category-btn" data-filter="dog">Dogs</button>
+                <button class="category-btn" data-filter="cat">Cats</button>
+                <button class="category-btn" data-filter="bestseller">Best Sellers</button>
+                <button class="category-btn" data-filter="new">New Arrivals</button>
+            </div>
+            
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="groomingList">
+                <div class="col" data-pet="dog cat" data-tag="bestseller">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <span class="product-badge badge-bestseller">Bestseller</span>
+                            <img src="shoppet/shampoo.avif" class="product-img w-100" alt="PetEssence Shampoo" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Shampoo</h4>
+                            <p class="card-text">Gentle, hypoallergenic shampoo for dogs and cats. Cleanses deeply, promotes shiny coats, and soothes skin.</p>
+                            <span class="price-tag">Rs.12.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-shampoo" 
+                                    data-name="PetEssence Shampoo" 
+                                    data-price="12.99" 
+                                    data-image="shoppet/shampoo.avif">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-shampoo" 
+                                    data-name="PetEssence Shampoo" 
+                                    data-price="12.99" 
+                                    data-image="shoppet/shampoo.avif">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                
+                <div class="col" data-pet="dog cat" data-tag="new">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <span class="product-badge badge-new">New</span>
+                            <img src="shoppet/brush.webp" class="product-img w-100" alt="PetEssence Grooming Brush" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Grooming Brush</h4>
+                            <p class="card-text">Dual-sided brush for detangling and smoothing pet fur. Ideal for all coat types, reduces shedding.</p>
+                            <span class="price-tag">Rs.15.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-brush" 
+                                    data-name="PetEssence Grooming Brush" 
+                                    data-price="15.99" 
+                                    data-image="shoppet/brush.webp">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-brush" 
+                                    data-name="PetEssence Grooming Brush" 
+                                    data-price="15.99" 
+                                    data-image="shoppet/brush.webp">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                
+                <div class="col" data-pet="dog cat">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <img src="shoppet/nail.webp" class="product-img w-100" alt="PetEssence Nail Clipper" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Nail Clipper</h4>
+                            <p class="card-text">Safe, ergonomic clippers for precise nail trimming. Suitable for dogs and cats, with safety guard.</p>
+                            <span class="price-tag">Rs.10.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-clipper" 
+                                    data-name="PetEssence Nail Clipper" 
+                                    data-price="10.99" 
+                                    data-image="shoppet/nail.webp">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-clipper" 
+                                    data-name="PetEssence Nail Clipper" 
+                                    data-price="10.99" 
+                                    data-image="shoppet/nail.webp">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="products py-5 bg-light" id="wellness">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title">Wellness Products</h2>
+                <p class="text-muted">Special formulations to keep your pets healthy and happy</p>
+            </div>
+            
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="wellnessList">
+                <div class="col" data-pet="dog cat" data-tag="sale">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <span class="product-badge badge-sale">Sale</span>
+                            <img src="shoppet/spray.webp" class="product-img w-100" alt="PetEssence Calming Spray" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Calming Spray</h4>
+                            <p class="card-text">Natural lavender and chamomile spray to reduce pet anxiety. Ideal for travel or vet visits.</p>
+                            <span class="price-tag">Rs.18.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                        </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-calming-spray" 
+                                    data-name="PetEssence Calming Spray" 
+                                    data-price="18.99" 
+                                    data-image="shoppet/spray.webp">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-calming-spray" 
+                                    data-name="PetEssence Calming Spray" 
+                                    data-price="18.99" 
+                                    data-image="shoppet/spray.webp">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+                
+                <div class="col" data-pet="dog" data-tag="bestseller">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <span class="product-badge badge-bestseller">Bestseller</span>
+                            <img src="shoppet/dental.webp" class="product-img w-100" alt="PetEssence Dental Chews" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Dental Chews</h4>
+                            <p class="card-text">Tasty chews that clean teeth and freshen breath. Suitable for dogs, available in small and large sizes.</p>
+                            <span class="price-tag">Rs.20.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-dental-chews" 
+                                    data-name="PetEssence Dental Chews" 
+                                    data-price="20.99" 
+                                    data-image="shoppet/dental.webp">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-dental-chews" 
+                                    data-name="PetEssence Dental Chews" 
+                                    data-price="20.99" 
+                                    data-image="shoppet/dental.webp">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                
+                <div class="col" data-pet="dog cat">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <img src="shoppet/swee.jpg" class="product-img w-100" alt="PetEssence Flea & Tick Treatment" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Flea & Tick Treatment</h4>
+                            <p class="card-text">Effective topical treatment for flea and tick prevention. Safe for dogs and cats, lasts up to 30 days.</p>
+                            <span class="price-tag">Rs.25.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-flea-tick" 
+                                    data-name="PetEssence Flea & Tick Treatment" 
+                                    data-price="25.99" 
+                                    data-image="shoppet/swee.jpg">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-flea-tick" 
+                                    data-name="PetEssence Flea & Tick Treatment" 
+                                    data-price="25.99" 
+                                    data-image="images/flea-tick.jpg">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="products py-5" id="supplements">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title">Pet Supplements</h2>
+                <p class="text-muted">Enhance your pet's health with our high-quality supplements</p>
+            </div>
+            
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="supplementList">
+                <div class="col" data-pet="dog cat" data-tag="new">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <span class="product-badge badge-new">New</span>
+                            <img src="shoppet/joint.jpg" class="product-img w-100" alt="PetEssence Joint Supplement" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Joint Supplement</h4>
+                            <p class="card-text">Glucosamine and chondroitin tablets for joint health. Ideal for aging pets, 60-count bottle.</p>
+                            <span class="price-tag">Rs.30.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-joint-supplement" 
+                                    data-name="PetEssence Joint Supplement" 
+                                    data-price="30.99" 
+                                    data-image="shoppet/joint.jpg">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-joint-supplement" 
+                                    data-name="PetEssence Joint Supplement" 
+                                    data-price="30.99" 
+                                    data-image="shoppet/joint.jpg">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                
+                <div class="col" data-pet="dog cat" data-tag="sale">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <span class="product-badge badge-sale">Sale</span>
+                            <img src="shoppet/oil.jpg" class="product-img w-100" alt="PetEssence Omega Oil" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Omega Oil</h4>
+                            <p class="card-text">Fish oil supplement for skin, coat, and heart health. Easy-to-administer pump bottle, 16oz.</p>
+                            <span class="price-tag">Rs.22.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                        </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-omega-oil" 
+                                    data-name="PetEssence Omega Oil" 
+                                    data-price="22.99" 
+                                    data-image="shoppet/oil.jpg">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-omega-oil" 
+                                    data-name="PetEssence Omega Oil" 
+                                    data-price="22.99" 
+                                    data-image="shoppet/oil.jpg">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+                
+                <div class="col" data-pet="dog cat" data-tag="bestseller">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <span class="product-badge badge-bestseller">Bestseller</span>
+                            <img src="shoppet/probiotic.jpg" class="product-img w-100" alt="PetEssence Probiotics" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Probiotics</h4>
+                            <p class="card-text">Daily probiotic chews for digestive health. Supports immunity, 30-count pack.</p>
+                            <span class="price-tag">Rs.20.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-probiotics" 
+                                    data-name="PetEssence Probiotics" 
+                                    data-price="20.99" 
+                                    data-image="shoppet/probiotic.jpg">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-probiotics" 
+                                    data-name="PetEssence Probiotics" 
+                                    data-price="20.99" 
+                                    data-image="shoppet/probiotic.jpg">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <button class="btn btn-outline-success btn-lg px-5" id="showMoreBtn">
+                    <i class="bi bi-plus-circle me-2"></i>Show More Products
+                </button>
+            </div>
+            
+            <!-- Additional products - initially hidden -->
+            <div class="row row-cols-1 row-cols-md-3 g-4 mt-4" id="additionalProducts" style="display: none;">
+                <!-- Salmon Oil Supplement -->
+                <div class="col" data-pet="dog cat" data-tag="new">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <span class="product-badge badge-new">New</span>
+                            <img src="supplement/SalmonOil.webp" class="product-img w-100" alt="PetEssence Salmon Oil" loading="lazy">
+                        </div>
+                        <div class="card-body">
+                            <div class="rating">
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star"></i>
+                                <span class="ms-1 text-muted">(42)</span>
+                            </div>
+                            <h4 class="card-title">PetEssence Salmon Oil</h4>
+                            <p class="card-text">Pure salmon oil supplement for healthy skin and shiny coat. Rich in Omega-3 fatty acids, 8oz pump bottle.</p>
+                            <span class="price-tag">Rs.28.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-salmon-oil" 
+                                    data-name="PetEssence Salmon Oil" 
+                                    data-price="28.99" 
+                                    data-image="supplement/SalmonOil.webp">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-salmon-oil" 
+                                    data-name="PetEssence Salmon Oil" 
+                                    data-price="28.99" 
+                                    data-image="supplement/SalmonOil.webp">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Omega 3 Supplement -->
+                <div class="col" data-pet="dog cat" data-tag="bestseller">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <span class="product-badge badge-bestseller">Bestseller</span>
+                            <img src="supplement/Omega3.jpg" class="product-img w-100" alt="PetEssence Omega-3 Complex" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Omega-3 Complex</h4>
+                            <p class="card-text">Advanced Omega-3 formula with DHA & EPA for optimal brain function and heart health. 90 soft chews.</p>
+                            <span class="price-tag">Rs.35.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-omega3-complex" 
+                                    data-name="PetEssence Omega-3 Complex" 
+                                    data-price="35.99" 
+                                    data-image="supplement/Omega3.jpg">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-omega3-complex" 
+                                    data-name="PetEssence Omega-3 Complex" 
+                                    data-price="35.99" 
+                                    data-image="supplement/Omega3.jpg">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Nutritional Supplement -->
+                <div class="col" data-pet="dog cat" data-tag="sale">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <span class="product-badge badge-sale">Sale</span>
+                            <img src="supplement/Nutritional.jpg" class="product-img w-100" alt="PetEssence Complete Nutrition" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Complete Nutrition</h4>
+                            <p class="card-text">All-in-one nutritional supplement with vitamins, minerals and antioxidants for overall pet health.</p>
+                            <div class="d-flex align-items-center">
+                                <span class="price-tag">Rs.24.99</span>
+                                <span class="text-decoration-line-through text-muted ms-2">Rs.32.99</span>
+                                <span class="badge bg-danger ms-2">-24%</span>
+                            </div>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-complete-nutrition" 
+                                    data-name="PetEssence Complete Nutrition" 
+                                    data-price="24.99" 
+                                    data-image="supplement/Nutritional.jpg">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-complete-nutrition" 
+                                    data-name="PetEssence Complete Nutrition" 
+                                    data-price="24.99" 
+                                    data-image="supplement/Nutritional.jpg">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sinew Pet Joint Support -->
+                <div class="col" data-pet="dog" data-tag="new">
+                    <div class="product-card shadow-lg rounded">
+                        <div class="position-relative">
+                            <span class="product-badge badge-new">New</span>
+                            <img src="supplement/SinewPet.jpg" class="product-img w-100" alt="PetEssence Advanced Joint Formula" loading="lazy">
+                        </div>
+                        <div class="card-body">
+
+                            <h4 class="card-title">PetEssence Advanced Joint Formula</h4>
+                            <p class="card-text">Advanced formula with glucosamine, chondroitin, MSM and turmeric for senior dogs with joint issues. 60 tablets.</p>
+                            <span class="price-tag">Rs.39.99</span>
+                            
+                            <div class="product-quantity">
+                                <div class="quantity-btn" onclick="decrementQuantity(this)">-</div>
+                                <input type="number" class="quantity-input" value="1" min="1" max="10">
+                                <div class="quantity-btn" onclick="incrementQuantity(this)">+</div>
+                            </div>
+                            
+                            <div class="product-actions">
+                                <button class="btn btn-add-cart" 
+                                    data-id="pet-essence-advanced-joint" 
+                                    data-name="PetEssence Advanced Joint Formula" 
+                                    data-price="39.99" 
+                                    data-image="supplement/SinewPet.jpg">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                                <button class="btn btn-wishlist" 
+                                    data-id="pet-essence-advanced-joint" 
+                                    data-name="PetEssence Advanced Joint Formula" 
+                                    data-price="39.99" 
+                                    data-image="supplement/SinewPet.jpg">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nature-inspired SVG transition between Supplements and Contact section -->
+    <div class="section-transition position-relative" style="height: 180px; overflow: hidden; margin-top: -1px; margin-bottom: -1px;">
+        <!-- Gradient background transition from light to green -->
+        <div class="position-absolute w-100 h-100" style="background: linear-gradient(to bottom, #f5f7fa 0%, #2C5E1A 100%);"></div>
+        
+        <!-- Nature silhouette pattern overlay -->
+        <div class="position-absolute w-100 h-100" style="top: 0; left: 0; opacity: 0.05; overflow: hidden;">
+            <!-- Leaf silhouettes -->
+            <i class="bi bi-flower1 position-absolute" style="font-size: 42px; color: white; top: 15%; left: 8%; transform: rotate(15deg);"></i>
+            <i class="bi bi-flower2 position-absolute" style="font-size: 36px; color: white; top: 40%; left: 22%; transform: rotate(-10deg);"></i>
+            <i class="bi bi-flower3 position-absolute" style="font-size: 48px; color: white; top: 25%; left: 35%; transform: rotate(5deg);"></i>
+            <i class="bi bi-droplet-fill position-absolute" style="font-size: 38px; color: white; top: 45%; left: 52%; transform: rotate(20deg);"></i>
+            <i class="bi bi-tree-fill position-absolute" style="font-size: 44px; color: white; top: 20%; left: 68%; transform: rotate(-8deg);"></i>
+            <i class="bi bi-flower1 position-absolute" style="font-size: 40px; color: white; top: 50%; left: 85%; transform: rotate(12deg);"></i>
+        </div>
+        
+        <!-- Organic wave pattern -->
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position: absolute; bottom: 0; width: 100%; height: 60px; z-index: 1;">
+            <path d="M0,0 C180,20 360,40 540,30 C720,20 900,10 1080,30 C1260,50 1350,30 1440,20 L1440,120 L0,120 Z" fill="#2C5E1A"></path>
+        </svg>
+        
+        <!-- Overlapping curved wave -->
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position: absolute; bottom: 0; width: 100%; height: 80px; z-index: 2;">
+            <path d="M0,60 C240,100 480,0 720,60 C960,120 1200,20 1440,80 L1440,80 L0,80 Z" fill="#2C5E1A" opacity="0.6"></path>
+        </svg>
+        
+        <!-- Moving droplets effect -->
+        <div class="position-absolute rounded-circle" style="width: 10px; height: 10px; background-color: rgba(74, 157, 92, 0.6); top: 20%; left: 15%; box-shadow: 0 0 10px rgba(74, 157, 92, 0.4); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 8px; height: 8px; background-color: rgba(74, 157, 92, 0.5); top: 35%; left: 30%; box-shadow: 0 0 8px rgba(74, 157, 92, 0.3); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 12px; height: 12px; background-color: rgba(74, 157, 92, 0.7); top: 25%; left: 50%; box-shadow: 0 0 12px rgba(74, 157, 92, 0.5); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 6px; height: 6px; background-color: rgba(74, 157, 92, 0.4); top: 40%; left: 75%; box-shadow: 0 0 6px rgba(74, 157, 92, 0.2); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 9px; height: 9px; background-color: rgba(74, 157, 92, 0.6); top: 30%; left: 90%; box-shadow: 0 0 9px rgba(74, 157, 92, 0.4); z-index: 3;"></div>
+        
+        <!-- Nature-related icons -->
+        <div class="position-absolute" style="top: 25%; left: 10%; z-index: 3;">
+            <i class="bi bi-droplet-half" style="font-size: 26px; color: rgba(255, 255, 255, 0.6); transform: rotate(-10deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 45%; left: 25%; z-index: 3;">
+            <i class="bi bi-flower1" style="font-size: 24px; color: rgba(255, 255, 255, 0.5); transform: rotate(15deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 20%; left: 45%; z-index: 3;">
+            <i class="bi bi-tree" style="font-size: 28px; color: rgba(255, 255, 255, 0.7); transform: rotate(-5deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 50%; left: 65%; z-index: 3;">
+            <i class="bi bi-flower2" style="font-size: 22px; color: rgba(255, 255, 255, 0.6); transform: rotate(10deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 35%; left: 85%; z-index: 3;">
+            <i class="bi bi-leaf" style="font-size: 26px; color: rgba(255, 255, 255, 0.5); transform: rotate(-15deg);"></i>
+        </div>
+        
+        <!-- Decorative leaf elements -->
+        <div class="position-absolute" style="width: 30px; height: 30px; border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 50% 0; transform: rotate(45deg); top: 20%; left: 40%; z-index: 3;"></div>
+        <div class="position-absolute" style="width: 20px; height: 20px; border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 50% 0; transform: rotate(45deg); top: 40%; left: 70%; z-index: 3;"></div>
+        <div class="position-absolute" style="width: 35px; height: 15px; border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 50%; top: 30%; left: 20%; z-index: 3;"></div>
+        <div class="position-absolute" style="width: 25px; height: 10px; border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 50%; top: 50%; left: 60%; z-index: 3;"></div>
+    </div>
+
+    <section class="contact py-5" id="contact" style="background: linear-gradient(135deg, #2C5E1A, #4A9D5C); color: white; border-radius: 0;">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 mb-5 mb-lg-0">
+                    <div class="p-1 rounded">
+                        <div class="bg-white shadow-lg rounded-3 p-4 text-dark">
+                            <h2 class="text-center text-success mb-4">We're Here For You</h2>
+                            <div class="p-3 bg-light rounded-3 mb-3">
+                                <h5 class="mb-3 border-bottom border-success pb-2"><i class="bi bi-chat-dots-fill text-success me-2"></i>Have Questions?</h5>
+                                <p>Our pet experts are ready to help with any questions about our PetEssence products and how they can benefit your pets.</p>
+                            </div>
+                            <div class="p-3 bg-light rounded-3 mb-3">
+                                <h5 class="mb-3 border-bottom border-success pb-2"><i class="bi bi-telephone-fill text-success me-2"></i>Call Directly</h5>
+                                <p class="mb-1"><strong>Customer Support:</strong> +977 9843095670</p>
+                                <p><strong>Product Specialists:</strong> +977 9763477859</p>
+                            </div>
+                            <div class="p-3 bg-light rounded-3 mb-3">
+                                <h5 class="mb-3 border-bottom border-success pb-2"><i class="bi bi-envelope-fill text-success me-2"></i>Email Us</h5>
+                                <p class="mb-1"><strong>General Inquiries:</strong> filesfooty@gmail.com</p>
+                                <p><strong>Customer Support:</strong> filesfooty@gmail.com</p>
+                            </div>
+                            <div class="text-center mt-4">
+                                <span class="fs-5 me-2">Follow PetEssence:</span>
+                                <a href="#" class="btn btn-outline-success btn-sm rounded-circle mx-1"><i class="bi bi-facebook"></i></a>
+                                <a href="#" class="btn btn-outline-success btn-sm rounded-circle mx-1"><i class="bi bi-instagram"></i></a>
+                                <a href="#" class="btn btn-outline-success btn-sm rounded-circle mx-1"><i class="bi bi-twitter"></i></a>
+                                <a href="#" class="btn btn-outline-success btn-sm rounded-circle mx-1"><i class="bi bi-pinterest"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="p-1 rounded">
+                        <div class="bg-white shadow-lg p-4 rounded-3 text-dark">
+                            <h2 class="text-center text-success mb-4">Contact PetEssence</h2>
+            <form id="contactForm" class="contact-form" onsubmit="return false;">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Your Name</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-success text-white"><i class="bi bi-person-fill"></i></span>
+                                        <input type="text" class="form-control" id="name" name="name" placeholder="Enter your name" required>
+                    </div>
+                    </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Your Email</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-success text-white"><i class="bi bi-envelope-fill"></i></span>
+                                        <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+                    </div>
+                    </div>
+                                <div class="mb-3">
+                                    <label for="phone" class="form-label">Your Phone (Optional)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-success text-white"><i class="bi bi-telephone-fill"></i></span>
+                                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="Enter your phone number" pattern="[0-9]{10}">
+                    </div>
+                </div>
+                                <div class="mb-3">
+                                    <label for="product" class="form-label">Product Interest</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-success text-white"><i class="bi bi-droplet-fill"></i></span>
+                                        <select class="form-select" id="product" name="subject">
+                                            <option selected disabled>Select a product category</option>
+                                            <option>Grooming Products</option>
+                                            <option>Wellness Products</option>
+                                            <option>Pet Supplements</option>
+                                            <option>Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="message" class="form-label">Your Message</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-success text-white"><i class="bi bi-chat-text-fill"></i></span>
+                                        <textarea class="form-control" id="message" name="message" rows="4" placeholder="Enter your message" required></textarea>
+                                    </div>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" value="" id="newsletter">
+                                    <label class="form-check-label" for="newsletter">
+                                        Subscribe to PetEssence newsletter for special offers and tips
+                                    </label>
+                                </div>
+                                <div class="text-center">
+                                    <button type="button" id="sendMessageBtn" class="btn btn-success btn-lg px-5">
+                                        <i class="bi bi-send-fill me-2"></i>Send Message
+                                    </button>
+                </div>
+            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Form Submission Script -->
+    <script>
+        // Use a unique submission ID to prevent duplicates
+        const petEssenceSubmissionId = Date.now() + '-' + Math.random().toString(36).substring(2, 15);
+        let hasSubmitted = false;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get the send message button
+            const sendMessageBtn = document.getElementById('sendMessageBtn');
+            const contactForm = document.getElementById('contactForm');
+            const nameInput = document.getElementById('name');
+            const emailInput = document.getElementById('email');
+            const phoneInput = document.getElementById('phone');
+            const messageInput = document.getElementById('message');
+            
+            // Auto-fill form with user data if available
+            autoFillFormWithUserData();
+            
+            // Function to auto-fill form fields with user data
+            function autoFillFormWithUserData() {
+                try {
+                    const storedUserData = localStorage.getItem('user');
+                    if (storedUserData) {
+                        const userData = JSON.parse(storedUserData);
+                        console.log('Auto-filling form with user data:', userData);
+                        
+                        // Fill in the form fields with user data if they exist
+                        if (userData.name && nameInput) nameInput.value = userData.name;
+                        if (userData.email && emailInput) emailInput.value = userData.email;
+                        if (userData.phone && phoneInput) phoneInput.value = userData.phone;
+                    }
+                } catch (error) {
+                    console.error('Error auto-filling form with user data:', error);
+                }
+            }
+            
+            if (sendMessageBtn) {
+                // Add click event listener to the button
+                sendMessageBtn.addEventListener('click', function() {
+                    // Validate the form
+                    
+                    // Check required fields
+                    if (!nameInput.value || !emailInput.value || !messageInput.value) {
+                        alert('Please fill out all required fields (name, email, message)');
+                        return;
+                    }
+                    
+                    // Prevent multiple submissions
+                    if (hasSubmitted) {
+                        console.log('Form has already been submitted');
+                        alert('Your message has already been sent. Thank you!');
+                        return;
+                    }
+                    
+                    // Set the flag to indicate submission has happened
+                    hasSubmitted = true;
+                    
+                    // Disable the button
+                    sendMessageBtn.disabled = true;
+                    const originalButtonText = sendMessageBtn.innerHTML;
+                    sendMessageBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Sending...';
+                    
+                    // Get form data
+                    const formData = {
+                        name: nameInput.value,
+                        email: emailInput.value,
+                        phone: phoneInput.value,
+                        subject: document.getElementById('product').value || 'Product Inquiry',
+                        message: messageInput.value,
+                        submissionId: petEssenceSubmissionId // Include the unique submission ID
+                    };
+                    
+                    // Use XMLHttpRequest instead of fetch to ensure only one request is sent
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', '/contact/submit', true);
+                    xhr.setRequestHeader('Content-Type', 'application/json');
+                    
+                    xhr.onload = function() {
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            try {
+                                const data = JSON.parse(xhr.responseText);
+                                if (data.success) {
+                                    // Show success message
+                                    alert(data.message || 'Your message has been sent successfully!');
+                                    
+                                    // Reset form
+                                    contactForm.reset();
+                                    // Re-fill with user data after reset
+                                    autoFillFormWithUserData();
+                                } else {
+                                    // Show error message
+                                    alert(data.message || 'There was an error sending your message. Please try again.');
+                                }
+                            } catch (e) {
+                                console.error('Error parsing response:', e);
+                                alert('There was an error processing the server response.');
+                            }
+                        } else {
+                            console.error('Server returned error status:', xhr.status);
+                            alert('There was an error sending your message. Please try again.');
+                        }
+                        
+                        // Reset button state but keep hasSubmitted flag true
+                        sendMessageBtn.disabled = false;
+                        sendMessageBtn.innerHTML = originalButtonText;
+                    };
+                    
+                    xhr.onerror = function() {
+                        console.error('Request failed');
+                        alert('There was a network error. Please try again later.');
+                        
+                        // Reset button state but keep hasSubmitted flag true
+                        sendMessageBtn.disabled = false;
+                        sendMessageBtn.innerHTML = originalButtonText;
+                    };
+                    
+                    // Send the request
+                    xhr.send(JSON.stringify(formData));
+                });
+            }
+        });
+    </script>
+
+    <!-- Leaf-inspired transition between contact and footer -->
+    <div class="leaf-transition position-relative" style="height: 150px; overflow: hidden; margin-bottom: 0;">
+        <!-- Green background with gradient that transitions to the footer color -->
+        <div class="position-absolute w-100 h-100" style="background: linear-gradient(135deg, #2C5E1A 0%, #4A9D5C 70%, #333 100%); z-index: 1;"></div>
+        
+        <!-- Enhanced leaf pattern overlay -->
+        <div class="position-absolute w-100 h-100" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgdmlld0JveD0iMCAwIDUwIDUwIj48cGF0aCBmaWxsPSIjZmZmZmZmMjAiIGQ9Ik0yNSAwQzE3IDE1IDAgMTcgMCAyNWMwIDggMTcgMTAgMjUgMjVjOC0xNSAyNS0xNyAyNS0yNVM0MyAxNSAyNSAweiIvPjwvc3ZnPg=='); opacity: 0.15; z-index: 2;"></div>
+        
+        <!-- Dark wave shape for bottom transition - Changed fill color to match footer background exactly -->
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" style="position: absolute; bottom: 0; left: 0; z-index: 3;">
+            <path d="M0,64 C288,89.3 576,97.7 864,89.2 C1152,80.7 1440,55.3 1440,55.3 L1440,120 L0,120 Z" fill="#222"></path>
+        </svg>
+        
+        <!-- White decorative flower elements -->
+        <div class="position-absolute" style="width: 100%; height: 100%; top: 0; left: 0; z-index: 4;">
+            <!-- Large white flower in top left -->
+            <div class="position-absolute" style="top: 10%; left: 15%;">
+                <svg width="40" height="40" viewBox="0 0 100 100" style="fill: rgba(255,255,255,0.7);">
+                    <path d="M50,0 C45,25 25,45 0,50 C25,55 45,75 50,100 C55,75 75,55 100,50 C75,45 55,25 50,0 Z"></path>
+                </svg>
+            </div>
+            
+            <!-- Medium white flower in top right -->
+            <div class="position-absolute" style="top: 5%; right: 25%;">
+                <svg width="30" height="30" viewBox="0 0 100 100" style="fill: rgba(255,255,255,0.5);">
+                    <path d="M50,0 C45,25 25,45 0,50 C25,55 45,75 50,100 C55,75 75,55 100,50 C75,45 55,25 50,0 Z"></path>
+                </svg>
+            </div>
+            
+            <!-- Small white flower in middle right -->
+            <div class="position-absolute" style="top: 40%; right: 10%;">
+                <svg width="25" height="25" viewBox="0 0 100 100" style="fill: rgba(255,255,255,0.6);">
+                    <path d="M50,0 C45,25 25,45 0,50 C25,55 45,75 50,100 C55,75 75,55 100,50 C75,45 55,25 50,0 Z"></path>
+                </svg>
+            </div>
+            
+            <!-- Paw prints scattered throughout -->
+            <i class="bi bi-github position-absolute text-white text-opacity-50" style="font-size: 24px; top: 20%; left: 40%; opacity: 0.3;"></i>
+            <i class="bi bi-github position-absolute text-white text-opacity-50" style="font-size: 20px; top: 60%; left: 25%; opacity: 0.4;"></i>
+            <i class="bi bi-github position-absolute text-white text-opacity-50" style="font-size: 18px; top: 30%; left: 65%; opacity: 0.5;"></i>
+            <i class="bi bi-github position-absolute text-white text-opacity-50" style="font-size: 22px; top: 50%; left: 85%; opacity: 0.3;"></i>
+            
+            <!-- White daisy-like flowers to match image -->
+            <div class="position-absolute" style="top: 15%; left: 55%;">
+                <svg width="35" height="35" viewBox="0 0 100 100" style="fill: rgba(255,255,255,0.8);">
+                    <circle cx="50" cy="50" r="15"/>
+                    <ellipse cx="50" cy="20" rx="10" ry="20" />
+                    <ellipse cx="50" cy="80" rx="10" ry="20" />
+                    <ellipse cx="20" cy="50" rx="20" ry="10" />
+                    <ellipse cx="80" cy="50" rx="20" ry="10" />
+                    <ellipse cx="29" cy="29" rx="15" ry="15" transform="rotate(-45 29 29)" />
+                    <ellipse cx="71" cy="29" rx="15" ry="15" transform="rotate(45 71 29)" />
+                    <ellipse cx="29" cy="71" rx="15" ry="15" transform="rotate(45 29 71)" />
+                    <ellipse cx="71" cy="71" rx="15" ry="15" transform="rotate(-45 71 71)" />
+                </svg>
+            </div>
+            
+            <!-- Small white dots for extra detail -->
+            <div class="position-absolute rounded-circle bg-white" style="width: 6px; height: 6px; top: 35%; left: 20%; opacity: 0.4;"></div>
+            <div class="position-absolute rounded-circle bg-white" style="width: 4px; height: 4px; top: 25%; left: 75%; opacity: 0.5;"></div>
+            <div class="position-absolute rounded-circle bg-white" style="width: 5px; height: 5px; top: 60%; left: 45%; opacity: 0.6;"></div>
+            <div class="position-absolute rounded-circle bg-white" style="width: 3px; height: 3px; top: 45%; left: 35%; opacity: 0.4;"></div>
+            <div class="position-absolute rounded-circle bg-white" style="width: 5px; height: 5px; top: 30%; left: 90%; opacity: 0.5;"></div>
+        </div>
+        
+        <!-- Curved white shapes similar to the wave in the image -->
+        <div class="position-absolute" style="bottom: 40px; left: 0; right: 0; z-index: 3;">
+            <svg viewBox="0 0 1440 100" preserveAspectRatio="none" style="width: 100%; height: 40px;">
+                <path d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,100 L0,100 Z" fill="rgba(255,255,255,0.1)"></path>
+            </svg>
+        </div>
+    </div>
+
+    <div class="back-to-top">
+        <a href="#top" class="btn animated-btn"><i class="bi bi-arrow-up-circle"></i></a>
+    </div>
+
+    <footer class="footer py-5 text-white">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <h3 class="footer-title">Our Story</h3>
+                    <p>Tail Waggers was founded in 2020 with a mission to connect pet lovers with healthy, happy pets and top-quality care products. Based in Nepal, we've grown into a trusted name in the pet industry, driven by our love for animals and commitment to customer satisfaction.</p>
+                    <a href="about.html" class="footer-link text-primary animated-link">Learn More</a>
+                </div>
+                <div class="col-md-3">
+                    <h3 class="footer-title">Shop with Us</h3>
+                    <a href="index.html#popular" class="footer-link text-primary animated-link">Popular Pets</a>
+                    <a href="index.html#rare" class="footer-link text-primary animated-link">Rare Pets</a>
+                    <a href="index.html#products" class="footer-link text-primary animated-link">Pet Products</a>
+                    
+                </div>
+                <div class="col-md-3">
+                    <h3 class="footer-title">Customer Support</h3>
+                    <a href="index.html#contact" class="footer-link text-primary animated-link">Contact Us</a>
+                    <a href="faq.html" class="footer-link text-primary animated-link">FAQ</a>
+                    <a href="returns.html" class="footer-link text-primary animated-link">Returns & Refunds</a>
+                    <a href="shipping.html" class="footer-link text-primary animated-link">Shipping Info</a>
+                </div>
+                <div class="col-md-3">
+                    <h3 class="footer-title">Pet Care Tips</h3>
+                    <p>Learn how to care for your pets with our free guides on nutrition, grooming, training, and health. Visit our blog for expert advice!</p>
+                    <a href="tips.html" class="footer-link text-primary animated-link">View Tips</a>
+                </div>
+            </div>
+            <div class="footer-bottom py-3">
+                <div class="row justify-content-center">
+                    <div class="col-12 text-center mb-3">
+                        <img src="images/heading.png" alt="Tail Waggers Logo" class="footer-logo">
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <p>© 2025 Tail Waggers. All rights reserved.</p>
+                    <a href="terms.html" class="footer-link text-primary animated-link d-inline-block mx-2">Terms of Service</a> | 
+                    <a href="privacy.html" class="footer-link text-primary animated-link d-inline-block mx-2">Privacy Policy</a> | 
+                    <a href="cookies.html" class="footer-link text-primary animated-link d-inline-block mx-2">Cookie Preferences</a> | 
+                    <a href="legal.html" class="footer-link text-primary animated-link d-inline-block mx-2">Legal Notices</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Notification area for displaying messages -->
+    <div id="notificationArea" class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <!-- Add Socket.IO for real-time notifications -->
+    <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+    
+    <!-- Replace script.js with client.js -->
+    <script src="client.js"></script>
+    <script>
+        // Back to Top Button Visibility
+        window.onscroll = function() {
+            const backToTop = document.querySelector('.back-to-top');
+            if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
+                backToTop.style.display = "block";
+            } else {
+                backToTop.style.display = "none";
+            }
+        };
+
+        // Filter functionality for Category buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all category buttons
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            
+            // Function to apply a filter
+            function applyFilter(filter) {
+                // Remove active class from all buttons
+                categoryButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.getAttribute('data-filter') === filter) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                // Get all product cards (from all product sections)
+                const products = document.querySelectorAll('#groomingList .col, #wellnessList .col, #supplementList .col');
+                let visibleCount = 0;
+                
+                // Filter products based on selection
+                products.forEach(product => {
+                    // Apply fade effect
+                    product.style.transition = 'opacity 0.2s ease';
+                    product.style.opacity = '0.6';
+                    
+                    let shouldShow = false;
+                    
+                    if (filter === 'all') {
+                        // Show all products
+                        shouldShow = true;
+                    } else if (filter === 'dog' || filter === 'cat') {
+                        // Check if product is for the selected pet type
+                        const petTypes = product.getAttribute('data-pet');
+                        shouldShow = petTypes && petTypes.includes(filter);
+                    } else if (filter === 'bestseller' || filter === 'new') {
+                        // Check if product has the selected tag
+                        const tags = product.getAttribute('data-tag');
+                        shouldShow = tags && tags.includes(filter);
+                    }
+                    
+                    // Apply visibility with a small delay for visual effect
+                    setTimeout(() => {
+                        if (shouldShow) {
+                            product.style.display = 'block';
+                            product.style.opacity = '1';
+                            visibleCount++;
+                        } else {
+                            product.style.display = 'none';
+                        }
+                    }, 100);
+                });
+                
+                // Check if any products are visible and show a message if none
+                setTimeout(() => {
+                    if (visibleCount === 0) {
+                        // Show message using AppState if available
+                        if (typeof AppState !== 'undefined' && typeof AppState.showNotification === 'function') {
+                            AppState.showNotification('No products match the selected filter.', 'info');
+                        } else {
+                            console.log('No products match the selected filter.');
+                        }
+                    }
+                }, 300);
+                
+                // Update URL with the filter parameter
+                const url = new URL(window.location.href);
+                url.searchParams.set('filter', filter);
+                window.history.replaceState({}, '', url);
+            }
+            
+            // Add click event to each button
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const filter = this.getAttribute('data-filter');
+                    applyFilter(filter);
+                });
+            });
+            
+            // Check URL parameters for a filter on page load
+            const urlParams = new URLSearchParams(window.location.search);
+            const filterParam = urlParams.get('filter');
+            
+            if (filterParam && ['all', 'dog', 'cat', 'bestseller', 'new'].includes(filterParam)) {
+                // Apply the filter from URL parameter
+                applyFilter(filterParam);
+            }
+        });
+
+        // Make sure AppState is initialized
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded, checking AppState...');
+            if (typeof AppState !== 'undefined') {
+                console.log('AppState found, initializing...');
+                // Initialize AppState if not already done
+                if (typeof AppState.init === 'function') {
+                    AppState.init();
+                    console.log('AppState initialized on pet-essence.html');
+                    
+                    // Ensure cart is properly loaded based on AppState's logic
+                    if (AppState.isAuthenticated && AppState.user && AppState.user.id) {
+                        // For logged-in users, load from user-specific cart
+                        const userCart = JSON.parse(localStorage.getItem(`cart_${AppState.user.id}`)) || [];
+                        console.log('Loading user cart:', userCart);
+                        AppState.cart = userCart;
+                    } else {
+                        // For guests, load from guest_cart
+                        const guestCart = JSON.parse(localStorage.getItem('guest_cart')) || [];
+                        console.log('Loading guest cart:', guestCart);
+                        AppState.cart = guestCart;
+                    }
+                    
+                    // Force update cart counts
+                    AppState.updateCartDisplay();
+                    
+                    // Direct update of all cart count elements, including floating cart
+                    const itemCount = AppState.cart.reduce((total, item) => total + item.quantity, 0);
+                    console.log('Total cart items on page load:', itemCount);
+                    
+                    // Update all cart badges
+                    document.querySelectorAll('.cart-count').forEach(badge => {
+                        badge.textContent = itemCount;
+                        badge.style.display = itemCount > 0 ? 'flex' : 'none';
+                    });
+                    
+                    // Explicitly update floating cart counter
+                    const floatingCartCount = document.querySelector('.floating-cart-count');
+                    if (floatingCartCount) {
+                        console.log('Setting floating cart count on init:', itemCount);
+                        floatingCartCount.textContent = itemCount;
+                        floatingCartCount.style.display = itemCount > 0 ? 'flex' : 'none';
+                    }
+                } else {
+                    console.error('AppState.init is not a function');
+                }
+            } else {
+                console.error('AppState is not defined. client.js might not be loaded correctly.');
+            }
+        });
+
+        // Quantity adjustment functions
+        function incrementQuantity(button) {
+            const input = button.previousElementSibling;
+            const currentValue = parseInt(input.value) || 1; // Default to 1 if NaN
+            input.value = Math.min(currentValue + 1, parseInt(input.max) || 10);
+        }
+        
+        function decrementQuantity(button) {
+            const input = button.nextElementSibling;
+            const currentValue = parseInt(input.value) || 1; // Default to 1 if NaN
+            input.value = Math.max(currentValue - 1, parseInt(input.min) || 1);
+        }
+        
+        // Additional function to validate quantity inputs on change
+        function validateQuantityInput(input) {
+            let value = parseInt(input.value) || 0;
+            const min = parseInt(input.min) || 1;
+            const max = parseInt(input.max) || 10;
+            
+            // Ensure value is within allowed range
+            if (value < min) value = min;
+            if (value > max) value = max;
+            
+            // Update input value
+            input.value = value;
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Attach input validation listeners to quantity inputs
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                // Validate on change (when user exits the field)
+                input.addEventListener('change', function() {
+                    validateQuantityInput(this);
+                });
+                
+                // Validate on input (as user types)
+                input.addEventListener('input', function() {
+                    validateQuantityInput(this);
+                });
+                
+                // Prevent invalid characters (e.g., negative sign)
+                input.addEventListener('keydown', function(e) {
+                    // Allow: backspace, delete, tab, escape, enter, and numbers
+                    if (
+                        e.key === 'Backspace' || 
+                        e.key === 'Delete' || 
+                        e.key === 'Tab' || 
+                        e.key === 'Escape' || 
+                        e.key === 'Enter' || 
+                        /^[0-9]$/.test(e.key)
+                    ) {
+                        // Allow normal operation
+                        return;
+                    } else {
+                        // Prevent the keystroke
+                        e.preventDefault();
+                    }
+                });
+            });
+
+            // Update all cart counters with current value from AppState
+            function updateAllCartCounters() {
+                let cartItems = 0;
+                
+                // Try to get cart from AppState first
+                if (typeof AppState !== 'undefined' && AppState.cart) {
+                    cartItems = AppState.cart.reduce((total, item) => total + item.quantity, 0);
+                } else {
+                    // Fallback to localStorage
+                    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+                    cartItems = cart.reduce((total, item) => total + item.quantity, 0);
+                }
+                
+                // Update header cart badge
+                const cartCountBadges = document.querySelectorAll('.cart-count');
+                cartCountBadges.forEach(badge => {
+                    badge.textContent = cartItems;
+                    badge.style.display = cartItems > 0 ? 'flex' : 'none';
+                });
+                
+                // Update floating cart counter
+                const floatingCartCount = document.querySelector('.floating-cart-count');
+                if (floatingCartCount) {
+                    floatingCartCount.textContent = cartItems;
+                    floatingCartCount.style.display = cartItems > 0 ? 'flex' : 'none';
+                }
+            }
+            
+            // Create a standalone function to update all cart counters from AppState
+            function updateAllCartCountersFromAppState() {
+                if (typeof AppState === 'undefined') return;
+                
+                const itemCount = AppState.cart.reduce((total, item) => total + item.quantity, 0);
+                console.log('Updating all cart counters to:', itemCount);
+                
+                // Update all cart count badges
+                document.querySelectorAll('.cart-count').forEach(badge => {
+                    badge.textContent = itemCount;
+                    badge.style.display = itemCount > 0 ? 'flex' : 'none';
+                });
+                
+                // Explicitly update floating cart counter
+                const floatingCartCount = document.querySelector('.floating-cart-count');
+                if (floatingCartCount) {
+                    console.log('Setting floating cart count:', itemCount);
+                    floatingCartCount.textContent = itemCount;
+                    floatingCartCount.style.display = itemCount > 0 ? 'flex' : 'none';
+                }
+            }
+            
+            // Make the function available in the global scope
+            window.updateAllCartCountersFromAppState = updateAllCartCountersFromAppState;
+            
+            // Initialize counter displays
+            updateAllCartCounters();
+            
+            // Set up cart buttons
+            document.querySelectorAll('.btn-add-cart').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Check if user is logged in
+                    const isLoggedIn = localStorage.getItem('user') !== null;
+                    
+                    if (!isLoggedIn) {
+                        // Redirect to login page if not logged in
+                        window.location.href = 'login.html?redirect=pet-essence.html';
+                        return;
+                    }
+                    
+                    const productId = this.dataset.id;
+                    const productName = this.dataset.name;
+                    const productPrice = parseFloat(this.dataset.price);
+                    const productImage = this.dataset.image;
+                    const quantityInput = this.closest('.card-body').querySelector('.quantity-input');
+                    
+                    // Validate quantity before processing
+                    validateQuantityInput(quantityInput);
+                    const quantity = parseInt(quantityInput.value);
+                    
+                    // Additional safety check - don't proceed if quantity is invalid
+                    if (isNaN(quantity) || quantity < 1) {
+                        if (typeof AppState !== 'undefined') {
+                            AppState.showNotification('Please select a valid quantity', 'warning');
+                        } else {
+                            showSimpleNotification('Please select a valid quantity', 'warning');
+                        }
+                        return;
+                    }
+                    
+                    console.log('Add to cart clicked:');
+                    console.log('- Product ID:', productId);
+                    console.log('- Product Name:', productName);
+                    console.log('- Price:', productPrice);
+                    console.log('- Image:', productImage);
+                    console.log('- Quantity:', quantity);
+                    
+                    // Create product object in the format AppState expects
+                    const product = {
+                        id: productId,
+                        name: productName,
+                        price: productPrice,
+                        image: productImage
+                    };
+                    
+                    // Try to use AppState if available
+                    if (typeof AppState !== 'undefined') {
+                        console.log('Using AppState.addToCart');
+                        AppState.addToCart(product, quantity);
+                        
+                        // Force update the floating cart counter directly
+                        setTimeout(() => {
+                            const totalItems = AppState.cart.reduce((total, item) => total + item.quantity, 0);
+                            const floatingCounter = document.getElementById('floatingCartCount');
+                            if (floatingCounter) {
+                                console.log('Direct update of floating counter after add:', totalItems);
+                                floatingCounter.textContent = totalItems;
+                                floatingCounter.style.display = totalItems > 0 ? 'flex' : 'none';
+                            }
+                        }, 10);
+                    } else {
+                        console.log('AppState not available, using direct localStorage approach');
+                        // Fallback to direct localStorage approach
+                        let cart = JSON.parse(localStorage.getItem('guest_cart')) || [];
+                        
+                        // Check if product is already in cart
+                        const existingItemIndex = cart.findIndex(item => item.productId === productId);
+                        
+                        if (existingItemIndex !== -1) {
+                            cart[existingItemIndex].quantity += quantity;
+                        } else {
+                            cart.push({
+                                productId: productId,
+                                name: productName,
+                                price: productPrice,
+                                image: productImage,
+                                quantity: quantity
+                            });
+                        }
+                        
+                        // Save to localStorage using consistent key with client.js
+                        localStorage.setItem('guest_cart', JSON.stringify(cart));
+                        showSimpleNotification(`${productName} added to cart!`, 'success');
+                        
+                        // Update cart counters directly
+                        updateCartCounters(cart);
+                        
+                        // Also directly update the floating counter
+                        const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+                        const floatingCounter = document.getElementById('floatingCartCount');
+                        if (floatingCounter) {
+                            console.log('Direct update of floating counter (non-AppState):', totalItems);
+                            floatingCounter.textContent = totalItems;
+                            floatingCounter.style.display = totalItems > 0 ? 'flex' : 'none';
+                        }
+                    }
+                    
+                    // Add animation to floating cart
+                    const floatingCart = document.getElementById('floatingCart');
+                    if (floatingCart) {
+                        floatingCart.classList.add('cart-added-animation');
+                        setTimeout(() => {
+                            floatingCart.classList.remove('cart-added-animation');
+                        }, 500);
+                    }
+                    
+                    console.log(`Added to cart: ${productName}, ID: ${productId}, Quantity: ${quantity}`);
+                });
+            });
+            
+            // Function to directly update cart counters
+            function updateCartCounters(cart) {
+                const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
+                
+                // Update all cart count badges
+                const cartCountBadges = document.querySelectorAll('.cart-count');
+                cartCountBadges.forEach(badge => {
+                    badge.textContent = itemCount;
+                    badge.style.display = itemCount > 0 ? 'flex' : 'none';
+                });
+                
+                // Update floating cart counter
+                const floatingCartCount = document.querySelector('.floating-cart-count');
+                if (floatingCartCount) {
+                    floatingCartCount.textContent = itemCount;
+                    floatingCartCount.style.display = itemCount > 0 ? 'flex' : 'none';
+                }
+                
+                console.log('Cart counters updated with', itemCount, 'items');
+            }
+            
+            // Simple notification function when AppState is not available
+            function showSimpleNotification(message, type) {
+                const notificationArea = document.getElementById('notificationArea');
+                if (!notificationArea) return;
+                
+                const notification = document.createElement('div');
+                notification.className = `alert alert-${type === 'success' ? 'success' : type === 'warning' ? 'warning' : 'info'} alert-dismissible fade show`;
+                notification.role = 'alert';
+                notification.innerHTML = `
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                `;
+                
+                notificationArea.appendChild(notification);
+                
+                // Auto-remove after 3 seconds
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                    setTimeout(() => {
+                        notificationArea.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+            
+            // Set up wishlist buttons
+            document.querySelectorAll('.btn-wishlist').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = this.dataset.id;
+                    const productName = this.dataset.name;
+                    const productPrice = parseFloat(this.dataset.price);
+                    const productImage = this.dataset.image;
+                    
+                    // Toggle wishlist icon state
+                    this.classList.toggle('active');
+                    
+                    // Add to wishlist using AppState if available
+                    if (typeof AppState !== 'undefined') {
+                        if (this.classList.contains('active')) {
+                            AppState.addToWishlist({
+                                id: productId, // Format for AppState
+                                name: productName,
+                                price: productPrice,
+                                image: productImage
+                            });
+                            AppState.showNotification(`${productName} added to wishlist!`, 'success');
+                        } else {
+                            AppState.removeFromWishlist(productId);
+                            AppState.showNotification(`${productName} removed from wishlist`, 'info');
+                        }
+                    } else {
+                        // Fallback if AppState is not available
+                        let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+                        
+                        if (this.classList.contains('active')) {
+                            // Add to wishlist
+                            if (!wishlist.some(item => item.productId === productId)) {
+                                wishlist.push({
+                                    productId: productId,
+                                    name: productName,
+                                    price: productPrice,
+                                    image: productImage
+                                });
+                                showSimpleNotification(`${productName} added to wishlist!`, 'success');
+                            }
+                        } else {
+                            // Remove from wishlist
+                            wishlist = wishlist.filter(item => item.productId !== productId);
+                            showSimpleNotification(`${productName} removed from wishlist`, 'info');
+                        }
+                        
+                        // Save to localStorage
+                        localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                    }
+                });
+            });
+            
+            // Check if products are already in wishlist and update UI
+            function initializeWishlistStatus() {
+                const wishlistItems = typeof AppState !== 'undefined' && AppState.wishlist ? 
+                                     AppState.wishlist : 
+                                     JSON.parse(localStorage.getItem('wishlist')) || [];
+                
+                document.querySelectorAll('.btn-wishlist').forEach(button => {
+                    const productId = button.dataset.id;
+                    if (wishlistItems.some(item => (item.productId === productId || item.id === productId))) {
+                        button.classList.add('active');
+                    }
+                });
+            }
+            
+            // Initialize wishlist button states
+            initializeWishlistStatus();
+            
+            // Show More Products button functionality
+            document.getElementById('showMoreBtn')?.addEventListener('click', function() {
+                // Get the container with additional products
+                const additionalProducts = document.getElementById('additionalProducts');
+                
+                if (additionalProducts) {
+                    // Show the additional products with a fade-in effect
+                    additionalProducts.style.display = 'flex';
+                    additionalProducts.style.opacity = '0';
+                    
+                    // Allow DOM to update
+                    setTimeout(() => {
+                        // Apply fade-in animation
+                        additionalProducts.style.transition = 'opacity 0.5s ease';
+                        additionalProducts.style.opacity = '1';
+                    }, 50);
+                }
+                
+                // This would typically load more products via AJAX
+                // For demo purposes, just show a message
+                if (typeof AppState !== 'undefined') {
+                    AppState.showNotification('More products loaded!', 'success');
+                } else {
+                    showSimpleNotification('More products loaded!', 'success');
+                }
+                
+                // Hide the Show More button after clicking
+                this.style.display = 'none';
+            });
+            
+            // Add click event to floating cart button for additional analytics
+            document.getElementById('floatingCart')?.addEventListener('click', function(e) {
+                if (typeof AppState !== 'undefined' && typeof AppState.trackActivity === 'function') {
+                    AppState.trackActivity('floating_cart_click', {
+                        page: 'pet-essence'
+                    });
+                }
+                console.log('Floating cart clicked, navigating to cart.html');
+            });
+        });
+    </script>
+
+    <!-- Floating cart button -->
+    <a href="cart.html" class="floating-cart" id="floatingCart">
+        <div class="cart-icon">
+            <i class="bi bi-cart-fill"></i>
+            <div class="floating-cart-count" id="floatingCartCount">0</div>
+        </div>
+        <div class="cart-tooltip">View Cart</div>
+    </a>
+</body>
+</html>

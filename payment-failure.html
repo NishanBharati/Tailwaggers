@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Failed</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f4f4; margin: 0; }
+        .container { text-align: center; padding: 40px; background-color: #fff; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #dc3545; }
+        p { font-size: 1.1em; }
+        a { color: #007bff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Payment Failed</h1>
+        <p>Unfortunately, your payment could not be processed.</p>
+        <p id="errorDetails"></p>
+        <p><a href="/checkout.html">Try Again</a> or <a href="/">Return to Homepage</a></p>
+    </div>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const message = params.get('message');
+        const status = params.get('status');
+        const orderId = params.get('orderId');
+        const detailsEl = document.getElementById('errorDetails');
+        if (detailsEl) {
+            let detailsText = '';
+            if (orderId) detailsText += `Order ID: ${orderId}<br>`;
+            if (status) detailsText += `Status: ${status}<br>`;
+            if (message) detailsText += `Details: ${message}`; 
+            detailsEl.innerHTML = detailsText || 'Please contact support if the problem persists.';
+        }
+    </script>
+</body>
+</html>

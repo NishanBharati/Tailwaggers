@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - Tail Waggers</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --primary-color: #5d4037;
+      --secondary-color: #8d6e63;
+      --accent-color: #ff8c00;
+      --light-bg: #f8f9fa;
+      --dark-bg: #343a40;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .login-card {
+      max-width: 450px;
+      width: 100%;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    
+    .login-header {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 25px;
+      text-align: center;
+    }
+    
+    .login-body {
+      padding: 30px;
+    }
+    
+    .admin-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+    
+    .logo-icon-wrapper {
+      width: 50px;
+      height: 50px;
+      background-color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+    }
+    
+    .logo-icon {
+      font-size: 30px;
+      color: var(--primary-color);
+    }
+    
+    .form-control:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 0.25rem rgba(255, 140, 0, 0.25);
+    }
+    
+    .btn-primary {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+    
+    .btn-primary:hover, .btn-primary:focus {
+      background-color: var(--secondary-color);
+      border-color: var(--secondary-color);
+    }
+    
+    .alert {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <div class="admin-logo">
+        <div class="logo-icon-wrapper">
+          <i class="bi bi-emoji-heart-eyes logo-icon"></i>
+        </div>
+        <h3>Admin Login</h3>
+      </div>
+      <p class="mb-0">Enter your credentials to access the admin dashboard</p>
+    </div>
+    <div class="login-body">
+      <div class="alert alert-danger" id="login-error" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span id="error-message">Invalid email or password</span>
+      </div>
+      
+      <form id="admin-login-form">
+        <div class="mb-3">
+          <label for="admin-email" class="form-label">Email</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+            <input type="email" class="form-control" id="admin-email" placeholder="Enter your email" required>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="admin-password" class="form-label">Password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+            <input type="password" class="form-control" id="admin-password" placeholder="Enter your password" required>
+            <button class="btn btn-outline-secondary" type="button" id="toggle-password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="mb-3 form-check">
+          <input type="checkbox" class="form-check-input" id="remember-me">
+          <label class="form-check-label" for="remember-me">Remember me</label>
+        </div>
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+          </button>
+        </div>
+      </form>
+      
+      <div class="text-center mt-4">
+        <p class="text-muted">Forgot your password? Contact the system administrator.</p>
+        <a href="index.html" class="text-decoration-none">
+          <i class="bi bi-arrow-left me-1"></i>Back to Website
+        </a>
+      </div>
+    </div>
+  </div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check if user is already logged in as admin
+      const isAdminLoggedIn = localStorage.getItem('adminLoggedIn') === 'true';
+      if (isAdminLoggedIn) {
+        window.location.href = 'admin.html';
+        return;
+      }
+      
+      // Toggle password visibility
+      const togglePassword = document.getElementById('toggle-password');
+      const passwordInput = document.getElementById('admin-password');
+      
+      togglePassword.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        togglePassword.innerHTML = type === 'password' ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+      });
+      
+      // Handle form submission
+      const loginForm = document.getElementById('admin-login-form');
+      const loginError = document.getElementById('login-error');
+      const errorMessage = document.getElementById('error-message');
+      
+      loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const email = document.getElementById('admin-email').value;
+        const password = document.getElementById('admin-password').value;
+        const rememberMe = document.getElementById('remember-me').checked;
+        
+        // Validate admin credentials
+        validateAdminCredentials(email, password, rememberMe);
+      });
+      
+      // Function to validate admin credentials
+      function validateAdminCredentials(email, password, rememberMe) {
+        // First check if there are any admin accounts in localStorage
+        let adminAccounts = JSON.parse(localStorage.getItem('adminAccounts') || '[]');
+        
+        // Check if admin@tailwaggers.com exists and has superadmin role
+        const superAdminIndex = adminAccounts.findIndex(admin => admin.email === 'admin@tailwaggers.com');
+        
+        // If admin@tailwaggers.com exists but doesn't have superadmin role, update it
+        if (superAdminIndex !== -1 && adminAccounts[superAdminIndex].role !== 'superadmin') {
+          console.log('Updating admin@tailwaggers.com to superadmin role');
+          adminAccounts[superAdminIndex].role = 'superadmin';
+          localStorage.setItem('adminAccounts', JSON.stringify(adminAccounts));
+        }
+        
+        if (adminAccounts.length === 0) {
+          // If no admin accounts exist, check if this is the first login attempt with default credentials
+          if (email === 'admin@tailwaggers.com' && password === 'admin123') {
+            // Create the first admin account as a superadmin
+            const newAdmin = {
+              id: 'admin_' + Date.now(),
+              email: email,
+              password: hashPassword(password), // In a real app, use proper hashing
+              name: 'Admin',
+              role: 'superadmin', // Special role with all privileges
+              createdAt: new Date().toISOString()
+            };
+            
+            adminAccounts.push(newAdmin);
+            localStorage.setItem('adminAccounts', JSON.stringify(adminAccounts));
+            
+            // Set admin session
+            setAdminSession(newAdmin, rememberMe);
+            
+            // Redirect to admin dashboard
+            window.location.href = 'admin.html';
+            return;
+          }
+        } else if (email === 'admin@tailwaggers.com' && password === 'admin123' && superAdminIndex === -1) {
+          // If admin accounts exist but admin@tailwaggers.com is not one of them, create it as superadmin
+          const superAdmin = {
+            id: 'admin_' + Date.now(),
+            email: email,
+            password: hashPassword(password),
+            name: 'Super Admin',
+            role: 'superadmin',
+            createdAt: new Date().toISOString()
+          };
+          
+          adminAccounts.push(superAdmin);
+          localStorage.setItem('adminAccounts', JSON.stringify(adminAccounts));
+          
+          // Set admin session
+          setAdminSession(superAdmin, rememberMe);
+          
+          // Redirect to admin dashboard
+          window.location.href = 'admin.html';
+          return;
+        }
+        
+        // Check credentials against stored admin accounts
+        const admin = adminAccounts.find(acc => acc.email === email);
+        
+        if (admin && verifyPassword(password, admin.password)) {
+          // Set admin session
+          setAdminSession(admin, rememberMe);
+          
+          // Redirect to admin dashboard
+          window.location.href = 'admin.html';
+          return;
+        }
+        
+        // If not found in admin accounts, check all possible user storage locations
+        // First check users collection if it exists
+        let storedUsers = [];
+        try {
+          // Try multiple possible localStorage keys where users might be stored
+          const possibleKeys = ['users', 'admin_users', 'allUsers'];
+          
+          for (const key of possibleKeys) {
+            const usersData = localStorage.getItem(key);
+            if (usersData) {
+              const parsedUsers = JSON.parse(usersData);
+              if (Array.isArray(parsedUsers)) {
+                storedUsers = storedUsers.concat(parsedUsers);
+              }
+            }
+          }
+          
+          // Also check for individual user entries
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && (key.includes('user_') || key === 'user')) {
+              try {
+                const userData = JSON.parse(localStorage.getItem(key));
+                if (userData && typeof userData === 'object') {
+                  storedUsers.push(userData);
+                }
+              } catch (e) {
+                // Skip invalid JSON
+              }
+            }
+          }
+        } catch (e) {
+          console.error('Error loading users from localStorage:', e);
+        }
+        
+        // Find admin user by email
+        const adminUser = storedUsers.find(user => 
+          user && user.email === email && 
+          (user.role === 'admin' || user.isAdmin === true)
+        );
+        
+        if (adminUser) {
+          console.log('Found admin user:', adminUser);
+          // For regular users, we need to check if the password matches
+          // Note: Regular users might store passwords differently
+          let passwordMatches = false;
+          
+          // In your system, passwords might be stored in various ways
+          // Try all possible password storage formats
+          if (adminUser.password === password) {
+            passwordMatches = true;
+          } else if (adminUser.hashedPassword && adminUser.hashedPassword === hashPassword(password)) {
+            passwordMatches = true;
+          } else if (adminUser.password === undefined) {
+            // If no password is stored, allow login (for testing/development only)
+            passwordMatches = true;
+            console.log('WARNING: No password check performed - development mode');
+          }
+          
+          // For testing purposes, you can uncomment this line to bypass password check
+          // passwordMatches = true;
+          
+          if (passwordMatches) {
+            // Convert user to admin format
+            const convertedAdmin = {
+              id: adminUser.id || adminUser._id || 'user_admin_' + Date.now(),
+              email: adminUser.email,
+              name: adminUser.name || adminUser.username || 'Admin User',
+              role: adminUser.role === 'superadmin' ? 'superadmin' : 'admin', // Preserve superadmin role if present
+              convertedFromUser: true
+            };
+            
+            // Set admin session
+            setAdminSession(convertedAdmin, rememberMe);
+            
+            // Redirect to admin dashboard
+            window.location.href = 'admin.html';
+            return;
+          }
+        }
+        
+        // If we get here, authentication failed
+        loginError.style.display = 'block';
+        errorMessage.textContent = 'Invalid email or password';
+        
+        // Clear password field
+        passwordInput.value = '';
+      }
+      
+      // Function to set admin session
+      function setAdminSession(admin, rememberMe) {
+        // Special handling for admin@tailwaggers.com - always ensure it has superadmin role
+        let role = admin.role || 'admin'; // Default to admin if role is not specified
+        
+        // Force admin@tailwaggers.com to always be superadmin
+        if (admin.email === 'admin@tailwaggers.com') {
+          role = 'superadmin';
+          
+          // Also update the stored admin account if needed
+          const adminAccounts = JSON.parse(localStorage.getItem('adminAccounts') || '[]');
+          const adminIndex = adminAccounts.findIndex(a => a.email === 'admin@tailwaggers.com');
+          
+          if (adminIndex !== -1 && adminAccounts[adminIndex].role !== 'superadmin') {
+            adminAccounts[adminIndex].role = 'superadmin';
+            localStorage.setItem('adminAccounts', JSON.stringify(adminAccounts));
+            console.log('Updated admin@tailwaggers.com role to superadmin in stored accounts');
+          }
+        }
+        
+        // Create session object
+        const adminSession = {
+          id: admin.id,
+          email: admin.email,
+          name: admin.name,
+          role: role,
+          isLoggedIn: true,
+          loginTime: new Date().toISOString()
+        };
+        
+        console.log('Setting admin session with role:', adminSession.role);
+        
+        // Store in localStorage
+        localStorage.setItem('adminSession', JSON.stringify(adminSession));
+        localStorage.setItem('adminLoggedIn', 'true'); // Add this for compatibility
+        
+        // If remember me is checked, set a longer expiration
+        if (rememberMe) {
+          const expiryDate = new Date();
+          expiryDate.setDate(expiryDate.getDate() + 30); // 30 days
+          localStorage.setItem('adminSessionExpiry', expiryDate.toISOString());
+        } else {
+          const expiryDate = new Date();
+          expiryDate.setHours(expiryDate.getHours() + 24); // 24 hours
+          localStorage.setItem('adminSessionExpiry', expiryDate.toISOString());
+        }
+        
+        // IMPORTANT: Also establish server-side admin session
+        // This allows admin API routes to work even when a different user is logged in
+        fetch('/admin/auth/establish-session', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ adminSession }),
+          credentials: 'include' // Important: include cookies for session
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            console.log('Server-side admin session established successfully');
+          } else {
+            console.error('Failed to establish server-side admin session:', data.message);
+          }
+        })
+        .catch(error => {
+          console.error('Error establishing server-side admin session:', error);
+        });
+      }
+      
+      // Simple password hashing function (for demo purposes only)
+      // In a real application, use a proper hashing library like bcrypt
+      function hashPassword(password) {
+        // This is a very basic hash and NOT secure for production
+        // It's just for demonstration purposes
+        let hash = 0;
+        for (let i = 0; i < password.length; i++) {
+          const char = password.charCodeAt(i);
+          hash = ((hash << 5) - hash) + char;
+          hash = hash & hash; // Convert to 32bit integer
+        }
+        return hash.toString();
+      }
+      
+      // Verify password
+      function verifyPassword(inputPassword, storedPassword) {
+        return hashPassword(inputPassword) === storedPassword;
+      }
+    });
+  </script>
+</body>
+</html>

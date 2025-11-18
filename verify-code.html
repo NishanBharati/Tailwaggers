@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tail Waggers - Email Verification</title>
+  <link rel="icon" type="image/png" href="images/heading.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(120deg, #a1c89f, #8bbdd9);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Paw print background elements */
+    .paw-prints {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
+    .paw {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 25px 15px 0 #fff, 
+                  0 30px 0 #fff, 
+                  25px 45px 0 #fff;
+    }
+
+    .paw:nth-child(1) {
+      top: 5%;
+      left: 20%;
+      transform: rotate(45deg) scale(0.6);
+    }
+
+    .paw:nth-child(2) {
+      top: 70%;
+      left: 80%;
+      transform: rotate(20deg) scale(0.8);
+    }
+
+    .paw:nth-child(3) {
+      top: 40%;
+      left: 10%;
+      transform: rotate(-30deg) scale(0.7);
+    }
+
+    .paw:nth-child(4) {
+      top: 80%;
+      left: 30%;
+      transform: rotate(10deg) scale(0.6);
+    }
+
+    .paw:nth-child(5) {
+      top: 10%;
+      left: 70%;
+      transform: rotate(-15deg) scale(0.7);
+    }
+
+    .container {
+      background-color: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #5d4037;
+      margin-bottom: 30px;
+    }
+
+    .verification-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+    }
+
+    .success-icon {
+      color: #28a745;
+    }
+
+    .error-icon {
+      color: #dc3545;
+    }
+
+    .loading-icon {
+      color: #17a2b8;
+      animation: spin 2s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .message {
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .sub-message {
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      color: #6c757d;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background-color: #ff8c00;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #e67e00;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+      margin-left: 10px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #5a6268;
+    }
+
+    .back-to-home {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+      z-index: 10;
+    }
+
+    .back-to-home i {
+      margin-right: 5px;
+    }
+
+    /* Verification code input styles */
+    .verification-code-container {
+      display: flex;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    .code-input {
+      width: 50px;
+      height: 60px;
+      margin: 0 5px;
+      font-size: 24px;
+      text-align: center;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .code-input:focus {
+      border-color: #ff8c00;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      border-color: #ff8c00;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <div class="paw-prints">
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+  </div>
+
+  <a href="index.html" class="back-to-home">
+    <i class="fas fa-arrow-left"></i> Back to Home
+  </a>
+
+  <div class="container" id="verification-container">
+    <div class="logo">Tail Waggers</div>
+    
+    <!-- Email input state (initial) -->
+    <div id="email-input-state">
+      <div class="verification-icon">
+        <i class="fas fa-envelope"></i>
+      </div>
+      <div class="message">Enter your email address</div>
+      <div class="form-group">
+        <input type="email" id="email-input" class="form-control" placeholder="Your email address">
+      </div>
+      <button id="continue-btn" class="btn">Continue</button>
+    </div>
+    
+    <!-- Code input state (hidden initially) -->
+    <div id="code-input-state" style="display: none;">
+      <div class="verification-icon">
+        <i class="fas fa-key"></i>
+      </div>
+      <div class="message">Enter the 6-digit verification code</div>
+      <div class="sub-message">We've sent a verification code to <span id="display-email"></span></div>
+      
+      <div class="verification-code-container">
+        <input type="text" maxlength="1" class="code-input" id="code-1" autocomplete="off">
+        <input type="text" maxlength="1" class="code-input" id="code-2" autocomplete="off">
+        <input type="text" maxlength="1" class="code-input" id="code-3" autocomplete="off">
+        <input type="text" maxlength="1" class="code-input" id="code-4" autocomplete="off">
+        <input type="text" maxlength="1" class="code-input" id="code-5" autocomplete="off">
+        <input type="text" maxlength="1" class="code-input" id="code-6" autocomplete="off">
+      </div>
+      
+      <div>
+        <button id="verify-btn" class="btn">Verify</button>
+        <button id="resend-btn" class="btn btn-secondary">Resend Code</button>
+      </div>
+    </div>
+    
+    <!-- Loading state (hidden initially) -->
+    <div id="loading-state" style="display: none;">
+      <div class="verification-icon loading-icon">
+        <i class="fas fa-circle-notch"></i>
+      </div>
+      <div class="message">Verifying your code...</div>
+    </div>
+    
+    <!-- Success state (hidden initially) -->
+    <div id="success-state" style="display: none;">
+      <div class="verification-icon success-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="message">Your email has been verified successfully!</div>
+      <a href="login.html" class="btn">Login to Your Account</a>
+    </div>
+    
+    <!-- Error state (hidden initially) -->
+    <div id="error-state" style="display: none;">
+      <div class="verification-icon error-icon">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      <div class="message" id="error-message">Verification failed. The code may be invalid or expired.</div>
+      <div>
+        <button id="try-again-btn" class="btn">Try Again</button>
+        <button id="resend-error-btn" class="btn btn-secondary">Resend Code</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get email from URL parameters if available
+      const urlParams = new URLSearchParams(window.location.search);
+      const emailParam = urlParams.get('email');
+      
+      // Elements
+      const emailInputState = document.getElementById('email-input-state');
+      const codeInputState = document.getElementById('code-input-state');
+      const loadingState = document.getElementById('loading-state');
+      const successState = document.getElementById('success-state');
+      const errorState = document.getElementById('error-state');
+      
+      const emailInput = document.getElementById('email-input');
+      const displayEmail = document.getElementById('display-email');
+      const errorMessage = document.getElementById('error-message');
+      
+      const continueBtn = document.getElementById('continue-btn');
+      const verifyBtn = document.getElementById('verify-btn');
+      const resendBtn = document.getElementById('resend-btn');
+      const tryAgainBtn = document.getElementById('try-again-btn');
+      const resendErrorBtn = document.getElementById('resend-error-btn');
+      
+      // If email is provided in URL, pre-fill and go to code input
+      if (emailParam) {
+        emailInput.value = emailParam;
+        displayEmail.textContent = emailParam;
+        emailInputState.style.display = 'none';
+        codeInputState.style.display = 'block';
+      }
+      
+      // Set up code input fields for auto-tabbing
+      const codeInputs = document.querySelectorAll('.code-input');
+      codeInputs.forEach((input, index) => {
+        // Auto-focus the first input
+        if (index === 0 && codeInputState.style.display !== 'none') {
+          setTimeout(() => input.focus(), 100);
+        }
+        
+        // Auto-tab to next input
+        input.addEventListener('input', function() {
+          if (this.value.length === 1) {
+            if (index < codeInputs.length - 1) {
+              codeInputs[index + 1].focus();
+            }
+          }
+        });
+        
+        // Handle backspace to go back
+        input.addEventListener('keydown', function(e) {
+          if (e.key === 'Backspace' && this.value.length === 0) {
+            if (index > 0) {
+              codeInputs[index - 1].focus();
+            }
+          }
+        });
+      });
+      
+      // Continue button click handler
+      continueBtn.addEventListener('click', function() {
+        const email = emailInput.value.trim();
+        if (!email) {
+          alert('Please enter your email address');
+          return;
+        }
+        
+        if (!isValidEmail(email)) {
+          alert('Please enter a valid email address');
+          return;
+        }
+        
+        // Show code input state
+        displayEmail.textContent = email;
+        emailInputState.style.display = 'none';
+        codeInputState.style.display = 'block';
+        
+        // Focus first code input
+        codeInputs[0].focus();
+        
+        // Optionally send a new code if needed
+        resendVerificationCode(email);
+      });
+      
+      // Verify button click handler
+      verifyBtn.addEventListener('click', function() {
+        const email = emailParam || emailInput.value.trim();
+        const code = getVerificationCode();
+        
+        if (!code || code.length !== 6) {
+          alert('Please enter the 6-digit verification code');
+          return;
+        }
+        
+        // Show loading state
+        codeInputState.style.display = 'none';
+        loadingState.style.display = 'block';
+        
+        // Verify the code
+        verifyEmailWithCode(email, code);
+      });
+      
+      // Resend button click handler
+      resendBtn.addEventListener('click', function() {
+        const email = emailParam || emailInput.value.trim();
+        resendVerificationCode(email);
+      });
+      
+      // Try again button click handler
+      tryAgainBtn.addEventListener('click', function() {
+        errorState.style.display = 'none';
+        codeInputState.style.display = 'block';
+        
+        // Clear code inputs
+        codeInputs.forEach(input => input.value = '');
+        codeInputs[0].focus();
+      });
+      
+      // Resend error button click handler
+      resendErrorBtn.addEventListener('click', function() {
+        const email = emailParam || emailInput.value.trim();
+        resendVerificationCode(email);
+        
+        // Show code input state
+        errorState.style.display = 'none';
+        codeInputState.style.display = 'block';
+        
+        // Clear code inputs
+        codeInputs.forEach(input => input.value = '');
+        codeInputs[0].focus();
+      });
+      
+      /**
+       * Get verification code from input fields
+       */
+      function getVerificationCode() {
+        let code = '';
+        codeInputs.forEach(input => {
+          code += input.value;
+        });
+        return code;
+      }
+      
+      /**
+       * Verify email with code
+       */
+      async function verifyEmailWithCode(email, code) {
+        try {
+          // Call verification API
+          const response = await fetch('/api/auth/verify-email', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, code })
+          });
+          
+          const data = await response.json();
+          
+          // Hide loading state
+          loadingState.style.display = 'none';
+          
+          if (data.verified) {
+            // Show success state
+            successState.style.display = 'block';
+            
+            // Update user in localStorage if exists
+            const storedUser = localStorage.getItem('user');
+            if (storedUser) {
+              const user = JSON.parse(storedUser);
+              user.emailVerified = true;
+              user.accountStatus = 'active';
+              localStorage.setItem('user', JSON.stringify(user));
+            }
+            
+            // Redirect to login page after a delay
+            setTimeout(() => {
+              window.location.href = 'login.html';
+            }, 3000);
+          } else {
+            // Show error state
+            errorState.style.display = 'block';
+            errorMessage.textContent = data.message || 'Verification failed. The code may be invalid or expired.';
+          }
+        } catch (error) {
+          console.error('Verification error:', error);
+          
+          // Hide loading state
+          loadingState.style.display = 'none';
+          
+          // Show error state
+          errorState.style.display = 'block';
+          errorMessage.textContent = 'An error occurred during verification. Please try again.';
+        }
+      }
+      
+      /**
+       * Resend verification code
+       */
+      async function resendVerificationCode(email) {
+        try {
+          // Call resend API
+          const response = await fetch('/api/auth/resend-verification', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email })
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            alert('A new verification code has been sent to your email');
+          } else {
+            alert(data.message || 'Failed to send verification code. Please try again.');
+          }
+        } catch (error) {
+          console.error('Resend error:', error);
+          alert('An error occurred while sending the verification code. Please try again.');
+        }
+      }
+      
+      /**
+       * Validate email format
+       */
+      function isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+      }
+    });
+  </script>
+</body>
+</html>

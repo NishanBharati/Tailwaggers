@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tail Waggers - Email Verification Pending</title>
+  <link rel="icon" type="image/png" href="images/heading.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(120deg, #a1c89f, #8bbdd9);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Paw print background elements */
+    .paw-prints {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
+    .paw {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 25px 15px 0 #fff, 
+                  0 30px 0 #fff, 
+                  25px 45px 0 #fff;
+    }
+
+    .paw:nth-child(1) {
+      top: 5%;
+      left: 20%;
+      transform: rotate(45deg) scale(0.6);
+    }
+
+    .paw:nth-child(2) {
+      top: 75%;
+      left: 80%;
+      transform: rotate(-30deg) scale(0.8);
+    }
+
+    .paw:nth-child(3) {
+      top: 40%;
+      left: 10%;
+      transform: rotate(15deg) scale(0.5);
+    }
+
+    .paw:nth-child(4) {
+      top: 15%;
+      left: 85%;
+      transform: rotate(-60deg) scale(0.7);
+    }
+
+    .paw:nth-child(5) {
+      top: 85%;
+      left: 15%;
+      transform: rotate(75deg) scale(0.6);
+    }
+
+    .container {
+      width: 500px;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      z-index: 2;
+      background: #fff;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #5d4037;
+    }
+
+    .verification-icon {
+      font-size: 4rem;
+      margin: 20px 0;
+      color: #ff8c00;
+    }
+
+    .message {
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .email-address {
+      font-weight: bold;
+      color: #5d4037;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background-color: #ff8c00;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      margin: 10px;
+    }
+
+    .btn:hover {
+      background-color: #e67e00;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+    }
+
+    .btn-secondary:hover {
+      background-color: #5a6268;
+    }
+
+    .back-to-home {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+      z-index: 10;
+    }
+
+    .back-to-home i {
+      margin-right: 5px;
+    }
+
+    .instructions {
+      background-color: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .instructions ol {
+      margin-left: 20px;
+    }
+
+    .instructions li {
+      margin-bottom: 8px;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <div class="paw-prints">
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+  </div>
+
+  <a href="index.html" class="back-to-home">
+    <i class="fas fa-arrow-left"></i> Back to Home
+  </a>
+
+  <div class="container">
+    <div class="logo">Tail Waggers</div>
+    
+    <div class="verification-icon">
+      <i class="fas fa-envelope"></i>
+    </div>
+    
+    <h2>Verification Email Sent!</h2>
+    
+    <div class="message">
+      <p>We've sent a verification email to: <span class="email-address" id="user-email">your email address</span></p>
+      <p>Please check your inbox and click the verification link to activate your account.</p>
+    </div>
+    
+    <div class="instructions">
+      <strong>Next steps:</strong>
+      <ol>
+        <li>Check your email inbox</li>
+        <li>Open the verification email from Tail Waggers</li>
+        <li>Click the "Verify Email Address" button in the email</li>
+        <li>Once verified, you can log in to your account</li>
+      </ol>
+    </div>
+    
+    <div>
+      <button id="resend-btn" class="btn btn-secondary">Resend Verification Email</button>
+      <a href="login.html" class="btn">Go to Login</a>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get email from localStorage or URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const email = urlParams.get('email') || localStorage.getItem('pendingVerificationEmail');
+      
+      // Display email if available
+      if (email) {
+        document.getElementById('user-email').textContent = email;
+        // Store email in localStorage for future use
+        localStorage.setItem('pendingVerificationEmail', email);
+      }
+      
+      // Handle resend button
+      const resendBtn = document.getElementById('resend-btn');
+      resendBtn.addEventListener('click', async function() {
+        if (!email) {
+          alert('Email address not found. Please try signing up again.');
+          return;
+        }
+        
+        // Disable button and show loading state
+        resendBtn.disabled = true;
+        resendBtn.textContent = 'Sending...';
+        
+        try {
+          // Call resend API
+          const response = await fetch('/api/auth/resend-verification', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email })
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            alert('Verification email has been resent. Please check your inbox.');
+          } else {
+            alert(data.message || 'Failed to resend verification email.');
+          }
+        } catch (error) {
+          console.error('Error resending verification email:', error);
+          alert('An error occurred. Please try again later.');
+        } finally {
+          // Reset button
+          setTimeout(() => {
+            resendBtn.disabled = false;
+            resendBtn.textContent = 'Resend Verification Email';
+          }, 2000);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

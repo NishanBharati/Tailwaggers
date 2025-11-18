@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tail Waggers - Shopping Cart</title>
+  <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --primary-color: #8A2BE2; /* Vibrant purple */
+      --secondary-color: #00BFFF; /* Deep sky blue */
+      --accent-color: #FF69B4; /* Hot pink */
+      --text-color: #F8F8FF; /* Ghost white */
+      --dark-bg: #0B0B21; /* Deep space blue */
+      --card-bg: rgba(25, 25, 65, 0.9); /* Semi-transparent dark blue */
+      --light-accent: rgba(138, 43, 226, 0.3); /* Transparent purple */
+      --success-color: #00FA9A; /* Medium spring green */
+      --warning-color: #FFD700; /* Gold */
+      --danger-color: #FF6347; /* Tomato */
+      --info-color: #1E90FF; /* Dodger blue */
+      --border-glow: 0 0 10px var(--secondary-color);
+      --cosmic-gradient: linear-gradient(135deg, #09203F 0%, #537895 100%);
+      --cosmic-gradient-hover: linear-gradient(135deg, #537895 0%, #09203F 100%);
+      --nebula-gradient: linear-gradient(to right, #663399, #5B2C6F, #76448A);
+      --stardust: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="%230B0B21"/><g fill="%23ffffff"><circle r="0.5" cx="10" cy="10" opacity="0.4"/><circle r="0.3" cx="30" cy="16" opacity="0.3"/><circle r="0.2" cx="57" cy="24" opacity="0.5"/><circle r="0.4" cx="82" cy="42" opacity="0.4"/><circle r="0.3" cx="16" cy="64" opacity="0.6"/><circle r="0.5" cx="31" cy="78" opacity="0.4"/><circle r="0.2" cx="56" cy="82" opacity="0.3"/><circle r="0.4" cx="71" cy="12" opacity="0.5"/><circle r="0.3" cx="92" cy="28" opacity="0.4"/><circle r="0.2" cx="7" cy="35" opacity="0.3"/><circle r="0.5" cx="45" cy="52" opacity="0.6"/><circle r="0.3" cx="68" cy="69" opacity="0.4"/><circle r="0.4" cx="86" cy="86" opacity="0.5"/></g></svg>');
+    }
+    
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(138, 43, 226, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(138, 43, 226, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(138, 43, 226, 0); }
+    }
+    
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 0.8; }
+    }
+    
+    @keyframes glow {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+    
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background-color: white;
+      pointer-events: none;
+      animation: twinkle 3s infinite ease-in-out;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text-color);
+      background-color: var(--dark-bg);
+      background-image: var(--stardust);
+      overflow-x: hidden;
+      margin: 0;
+      position: relative;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--cosmic-gradient);
+      opacity: 0.5;
+      z-index: -1;
+    }
+    
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--secondary-color);
+      margin-bottom: 30px;
+      position: relative;
+      padding-bottom: 15px;
+      text-shadow: 0 0 10px var(--secondary-color);
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100px;
+      height: 3px;
+      background: var(--accent-color);
+      box-shadow: 0 0 10px var(--accent-color);
+    }
+    
+    .cart-item {
+      background-color: var(--card-bg);
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 20px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .cart-item:hover {
+      box-shadow: 0 12px 40px rgba(138, 43, 226, 0.3);
+      transform: translateY(-5px);
+    }
+    
+    /* Create the cosmic effect with pseudo-elements */
+    .cart-item::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(138, 43, 226, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+      z-index: -1;
+      animation: pulse 15s infinite ease-in-out;
+    }
+    
+    .cart-item-image {
+      width: 100px;
+      height: 100px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid var(--secondary-color);
+      box-shadow: 0 0 10px var(--secondary-color);
+      transition: all 0.3s ease;
+    }
+    
+    .cart-item:hover .cart-item-image {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px var(--accent-color);
+      border-color: var(--accent-color);
+    }
+    
+    .cart-item-title {
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin-bottom: 5px;
+      color: var(--accent-color);
+      text-shadow: 0 0 5px var(--accent-color);
+    }
+    
+    .cart-item-category {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    
+    .cart-item-price {
+      font-weight: 700;
+      color: var(--secondary-color);
+      text-shadow: 0 0 5px var(--secondary-color);
+      font-size: 1.1rem;
+    }
+    
+    .qty-input {
+      width: 70px !important;
+      text-align: center;
+      background-color: rgba(0, 0, 0, 0.3) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      color: var(--text-color) !important;
+      border-radius: 0 !important;
+      transition: all 0.3s ease;
+    }
+    
+    .qty-input:focus {
+      box-shadow: 0 0 0 0.25rem rgba(138, 43, 226, 0.25) !important;
+      border-color: var(--secondary-color) !important;
+    }
+    
+    .qty-btn {
+      background-color: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-color);
+      width: 30px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .qty-btn:hover {
+      background-color: var(--primary-color);
+      color: white;
+    }
+    
+    .cart-totals {
+      background-color: var(--card-bg);
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 25px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .cart-totals:hover {
+      box-shadow: 0 12px 40px rgba(138, 43, 226, 0.3);
+      transform: translateY(-5px);
+    }
+    
+    /* Create the cosmic effect with pseudo-elements */
+    .cart-totals::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(138, 43, 226, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+      z-index: -1;
+      animation: pulse 15s infinite ease-in-out;
+    }
+    
+    .cart-totals-title {
+      font-weight: 600;
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 15px;
+      color: var(--accent-color);
+      text-shadow: 0 0 5px var(--accent-color);
+    }
+    
+    .cart-total-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    
+    .cart-total-value {
+      font-weight: 600;
+      color: var(--secondary-color);
+      text-shadow: 0 0 5px var(--secondary-color);
+    }
+    
+    .cart-grand-total {
+      font-size: 1.2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 15px;
+      margin-top: 15px;
+    }
+    
+    .cart-grand-total .cart-total-value {
+      color: var(--accent-color);
+      font-weight: 700;
+      text-shadow: 0 0 10px var(--accent-color);
+    }
+    
+    .cart-empty {
+      text-align: center;
+      padding: 60px 0;
+      background-color: var(--card-bg);
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .cart-empty::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(138, 43, 226, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+      z-index: -1;
+      animation: pulse 15s infinite ease-in-out;
+    }
+    
+    .cart-empty-icon {
+      font-size: 4rem;
+      color: var(--secondary-color);
+      margin-bottom: 20px;
+      text-shadow: 0 0 20px var(--secondary-color);
+      animation: float 4s infinite ease-in-out;
+    }
+    
+    .cart-empty-text {
+      font-size: 1.5rem;
+      color: var(--text-color);
+      margin-bottom: 30px;
+      text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    }
+    
+    .btn-primary {
+      background: var(--nebula-gradient);
+      border: none;
+      padding: 12px 20px;
+      font-weight: 600;
+      border-radius: 30px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-primary:before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, rgba(0, 0, 0, 0) 70%);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    
+    .btn-primary:hover {
+      background: var(--cosmic-gradient-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(138, 43, 226, 0.4);
+    }
+    
+    .btn-primary:hover:before {
+      opacity: 1;
+    }
+    
+    .btn-outline-secondary {
+      color: var(--text-color);
+      border-color: var(--text-color);
+      background-color: transparent;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-outline-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--secondary-color);
+      border-color: var(--secondary-color);
+      box-shadow: 0 0 10px var(--secondary-color);
+    }
+    
+    .btn-outline-danger {
+      color: var(--danger-color);
+      border-color: var(--danger-color);
+      background-color: transparent;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-outline-danger:hover {
+      background-color: var(--danger-color);
+      color: white;
+      box-shadow: 0 0 10px var(--danger-color);
+    }
+    
+    /* Cosmic navigation */
+    .navbar {
+      background-color: var(--dark-bg) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 100;
+    }
+    
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+    }
+    
+    .navbar-brand img {
+      transition: transform 0.3s ease;
+      filter: drop-shadow(0 0 10px var(--secondary-color));
+    }
+    
+    .navbar-brand:hover img {
+      transform: scale(1.1);
+    }
+    
+    .brand-text {
+      background: var(--nebula-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-left: 12px;
+    }
+    
+    .nav-link {
+      color: var(--text-color) !important;
+      transition: all 0.3s ease;
+      position: relative;
+      padding: 0.5rem 1rem;
+      overflow: hidden;
+    }
+    
+    .nav-link:before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--secondary-color);
+      transition: width 0.3s ease;
+      box-shadow: 0 0 10px var(--secondary-color);
+    }
+    
+    .nav-link:hover {
+      color: var(--secondary-color) !important;
+      transform: translateY(-2px);
+    }
+    
+    .nav-link:hover:before {
+      width: 100%;
+    }
+    
+    /* Footer styling */
+    .bg-dark {
+      background-color: var(--dark-bg) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    /* Cosmic elements */
+    .cosmic-planet {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.3;
+      background: radial-gradient(circle at 30% 30%, var(--secondary-color), transparent);
+      filter: blur(5px);
+      z-index: -1;
+    }
+    
+    .planet-1 {
+      width: 150px;
+      height: 150px;
+      top: 10%;
+      right: -50px;
+      background: radial-gradient(circle at 30% 30%, #FF1493, #4B0082);
+    }
+    
+    .planet-2 {
+      width: 100px;
+      height: 100px;
+      bottom: 20%;
+      left: -30px;
+      background: radial-gradient(circle at 30% 30%, #00BFFF, #1E90FF);
+    }
+    
+    .comet {
+      position: absolute;
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(to right, transparent, white, transparent);
+      transform: rotate(-45deg);
+      z-index: -1;
+      opacity: 0.7;
+      animation: float 8s infinite ease-in-out;
+    }
+    
+    .comet-1 {
+      top: 15%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+    
+    .comet-2 {
+      bottom: 30%;
+      right: 15%;
+      animation-delay: 2s;
+    }
+    
+    /* Glow border effect */
+    .glow-border {
+      position: relative;
+    }
+    
+    .glow-border::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      right: -1px;
+      bottom: -1px;
+      border-radius: 16px;
+      background: linear-gradient(45deg, var(--secondary-color), var(--accent-color), var(--primary-color));
+      z-index: -1;
+      animation: glow 10s infinite linear;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .glow-border:hover::after {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Cosmic background elements -->
+  <div class="cosmic-planet planet-1"></div>
+  <div class="cosmic-planet planet-2"></div>
+  <div class="comet comet-1"></div>
+  <div class="comet comet-2"></div>
+
+  <!-- Header with navigation -->
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="index.html">
+          <img src="images/heading.png" alt="Tail Waggers Logo" height="50">
+          <span class="brand-text">Tail Waggers</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="index.html">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="shop-by-pet.html">Shop</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="about.html">About Us</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="contact.html">Contact</a>
+            </li>
+          </ul>
+          <div class="d-flex align-items-center ms-lg-4">
+            <div class="auth-buttons me-3">
+              <!-- Will be replaced dynamically by client.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+  
+  <!-- Main Content -->
+  <main class="container py-5">
+    <h1 class="section-title">Shopping Cart</h1>
+    
+    <div class="row">
+      <!-- Cart Items -->
+      <div class="col-lg-8">
+        <div id="cart-items-container">
+          <!-- Cart items will be loaded here dynamically -->
+        </div>
+        
+        <div id="cart-empty" class="cart-empty d-none">
+          <div class="cart-empty-icon">
+            <i class="bi bi-cart-x"></i>
+          </div>
+          <div class="cart-empty-text">Your cart is empty</div>
+          <a href="shop-by-pet.html" class="btn btn-primary">Continue Shopping</a>
+        </div>
+      </div>
+      
+      <!-- Cart Totals and Checkout -->
+      <div class="col-lg-4">
+        <div id="cart-summary" class="cart-totals glow-border">
+          <div class="cart-totals-title">Cart Summary</div>
+          <div class="cart-total-line">
+            <span>Items</span>
+            <span id="cart-count" class="cart-total-value">0</span>
+          </div>
+          <div class="cart-total-line">
+            <span>Subtotal</span>
+            <span id="cart-subtotal" class="cart-total-value">Rs.0.00</span>
+          </div>
+          <div class="cart-total-line">
+            <span>Shipping</span>
+            <span id="cart-shipping" class="cart-total-value">Free</span>
+          </div>
+          <div class="cart-total-line cart-grand-total">
+            <span>Total</span>
+            <span id="cart-total" class="cart-total-value">Rs.0.00</span>
+          </div>
+          <div class="mt-4">
+            <a href="checkout.html" id="proceed-to-checkout" class="btn btn-primary w-100 py-2">Proceed to Checkout</a>
+            <div class="text-center mb-4">
+              <a href="shop.html" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-2"></i>Continue Shopping
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Checkout Section (Initially Hidden) -->
+    <div id="checkout-section" class="row checkout-section d-none">
+      <div class="col-12">
+        <h2 class="checkout-section-title">Checkout</h2>
+      </div>
+      
+      <div class="col-lg-8">
+        <div class="bg-white p-4 rounded shadow-sm">
+          <form id="checkout-form">
+            <h4 class="mb-3">Shipping Information</h4>
+            
+            <div class="row mb-3">
+              <div class="col-md-6 mb-3 mb-md-0">
+                <label for="street" class="form-label">Street Address</label>
+                <input type="text" class="form-control" id="street" required>
+              </div>
+              <div class="col-md-6">
+                <label for="city" class="form-label">City</label>
+                <input type="text" class="form-control" id="city" required>
+              </div>
+            </div>
+            
+            <div class="row mb-3">
+              <div class="col-md-4 mb-3 mb-md-0">
+                <label for="state" class="form-label">State/Province</label>
+                <input type="text" class="form-control" id="state" required>
+              </div>
+              <div class="col-md-4 mb-3 mb-md-0">
+                <label for="zipCode" class="form-label">Zip/Postal Code</label>
+                <input type="text" class="form-control" id="zipCode" required>
+              </div>
+              <div class="col-md-4">
+                <label for="country" class="form-label">Country</label>
+                <input type="text" class="form-control" id="country" required>
+              </div>
+            </div>
+            
+            <h4 class="mb-3 mt-4">Payment Method</h4>
+            
+            <div class="payment-options mb-4">
+              <div class="payment-option">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="credit_card" value="credit_card" checked>
+                  <label class="form-check-label" for="credit_card">
+                    Credit Card <i class="bi bi-credit-card-2-front ms-1"></i>
+                  </label>
+                </div>
+              </div>
+              
+              <div class="payment-option">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="paypal" value="paypal">
+                  <label class="form-check-label" for="paypal">
+                    PayPal <i class="bi bi-paypal ms-1"></i>
+                  </label>
+                </div>
+              </div>
+              
+              <div class="payment-option">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="cod" value="cod">
+                  <label class="form-check-label" for="cod">
+                    Cash on Delivery <i class="bi bi-cash ms-1"></i>
+                  </label>
+                </div>
+              </div>
+            </div>
+            
+            <button type="submit" id="checkout-btn" class="btn btn-primary btn-lg w-100 mt-3">Complete Order</button>
+          </form>
+        </div>
+      </div>
+      
+      <div class="col-lg-4">
+        <div class="cart-totals">
+          <div class="cart-totals-title">Order Summary</div>
+          <div id="order-items">
+            <!-- Order items will be loaded here -->
+          </div>
+          <div class="cart-total-line cart-grand-total">
+            <span>Total</span>
+            <span id="order-total" class="cart-total-value">Rs.0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <!-- Footer -->
+  <footer class="bg-dark text-white py-5">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4 mb-4 mb-md-0">
+          <h5>Tail Waggers Pet Shop</h5>
+          <p class="text-muted">Your one-stop shop for all pet needs. From food to toys, and everything in between.</p>
+          <div class="social-icons">
+            <a href="#" class="text-white me-3"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="text-white me-3"><i class="bi bi-instagram"></i></a>
+            <a href="#" class="text-white me-3"><i class="bi bi-twitter"></i></a>
+          </div>
+        </div>
+        <div class="col-md-4 mb-4 mb-md-0">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="index.html" class="text-decoration-none text-muted">Home</a></li>
+            <li><a href="shop-by-pet.html" class="text-decoration-none text-muted">Shop</a></li>
+            <li><a href="about.html" class="text-decoration-none text-muted">About Us</a></li>
+            <li><a href="contact.html" class="text-decoration-none text-muted">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5>Contact Us</h5>
+          <address class="text-muted">
+            <p><i class="bi bi-geo-alt me-2"></i>123 Pet Street, Anytown, USA</p>
+            <p><i class="bi bi-telephone me-2"></i>(123) 456-7890</p>
+            <p><i class="bi bi-envelope me-2"></i>info@tailwaggers.com</p>
+          </address>
+        </div>
+      </div>
+      <div class="border-top border-secondary pt-4 mt-4 text-center">
+        <p class="mb-0 text-muted">&copy; 2023 Tail Waggers Pet Shop. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+  
+  <!-- Notification Area -->
+  <div id="notificationArea" class="position-fixed bottom-0 end-0 p-3" style="z-index: 5;">
+    <!-- Notifications will be added here -->
+  </div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="client.js"></script>
+  <script>
+    // Create dynamic stars in the background
+    function createStars() {
+      const body = document.body;
+      const maxStars = 100;
+      
+      for (let i = 0; i < maxStars; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        // Random size between 1-3px
+        const size = Math.random() * 2 + 1;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        
+        // Random position
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        
+        // Random twinkle animation delay
+        star.style.animationDelay = `${Math.random() * 5}s`;
+        
+        body.appendChild(star);
+      }
+    }
+    
+    // Call the function when the page loads
+    window.addEventListener('DOMContentLoaded', createStars);
+  
+    document.addEventListener('DOMContentLoaded', function() {
+      // Load cart items
+      loadCart();
+      
+      // Event listener for checkout button
+      document.getElementById('proceed-to-checkout').addEventListener('click', function(e) {
+        // First, prevent the default link behavior so we can handle with JS
+        e.preventDefault();
+        
+        // Add cosmic transition effect
+        document.querySelectorAll('.cosmic-planet').forEach(planet => {
+          planet.style.transition = 'all 1.5s ease-in-out';
+          planet.style.opacity = '0.6';
+        });
+        
+        // Check if AppState exists and is initialized
+        const isAppStateAvailable = typeof AppState !== 'undefined';
+        let cart = [];
+        let isLoggedIn = false;
+        
+        // Get cart data from either AppState or localStorage
+        if (isAppStateAvailable) {
+          cart = AppState.cart;
+          isLoggedIn = AppState.isAuthenticated;
+        } else {
+          // Fallback to localStorage
+          cart = JSON.parse(localStorage.getItem('guest_cart') || '[]');
+        }
+        
+        // Check login status
+        if (!isLoggedIn) {
+          if (isAppStateAvailable) {
+            AppState.showNotification('Please log in to proceed with checkout', 'warning');
+          } else {
+            alert('Please log in to proceed with checkout');
+          }
+          
+          setTimeout(() => {
+            window.location.href = 'login.html?redirect=cart.html';
+          }, 1500);
+          return;
+        }
+        
+        // Check if cart is empty
+        if (cart.length === 0) {
+          if (isAppStateAvailable) {
+            AppState.showNotification('Your cart is empty', 'warning');
+          } else {
+            alert('Your cart is empty');
+          }
+          return;
+        }
+        
+        // Create a dummy order ID for development
+        const dummyOrderId = "order_" + Math.random().toString(36).substring(2, 10);
+        
+        // Save cart in localStorage for the checkout page to access
+        // Ensure all product details are preserved
+        const orderItems = cart.map(item => ({
+          productId: item.id || item._id,
+          name: item.name || 'Product',
+          price: item.price,
+          quantity: item.quantity,
+          image: item.image || (item.images && item.images[0]) || 'images/placeholder.jpg'
+        }));
+        
+        localStorage.setItem('current_order_items', JSON.stringify(orderItems));
+        localStorage.setItem('current_order_id', dummyOrderId);
+        
+        // Add transition effect before redirecting
+        const cartItems = document.querySelectorAll('.cart-item');
+        cartItems.forEach((item, index) => {
+          setTimeout(() => {
+            item.style.transition = 'all 0.5s ease';
+            item.style.transform = 'translateX(-100px)';
+            item.style.opacity = '0';
+          }, index * 100);
+        });
+        
+        // Redirect to checkout page with the order ID after animation completes
+        setTimeout(() => {
+          window.location.href = `checkout.html?orderId=${dummyOrderId}`;
+        }, (cartItems.length * 100) + 300);
+      });
+      
+      // Handle quantity increase
+      document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('qty-increase')) {
+          const productId = e.target.dataset.productId;
+          const currentQty = parseInt(document.getElementById(`qty-${productId}`).value);
+          updateQuantity(productId, currentQty + 1);
+          
+          // Add pulse effect to the cart item
+          const cartItem = e.target.closest('.cart-item');
+          addPulseEffect(cartItem);
+        }
+      });
+      
+      // Handle quantity decrease
+      document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('qty-decrease')) {
+          const productId = e.target.dataset.productId;
+          const currentQty = parseInt(document.getElementById(`qty-${productId}`).value);
+          if (currentQty > 1) {
+            updateQuantity(productId, currentQty - 1);
+            
+            // Add pulse effect to the cart item
+            const cartItem = e.target.closest('.cart-item');
+            addPulseEffect(cartItem);
+          }
+        }
+      });
+      
+      // Handle quantity input change
+      document.addEventListener('change', function(e) {
+        if (e.target.classList.contains('qty-input')) {
+          const productId = e.target.dataset.productId;
+          let quantity = parseInt(e.target.value);
+          
+          if (isNaN(quantity) || quantity < 1) {
+            quantity = 1;
+            e.target.value = 1;
+          }
+          
+          updateQuantity(productId, quantity);
+          
+          // Add pulse effect to the cart item
+          const cartItem = e.target.closest('.cart-item');
+          addPulseEffect(cartItem);
+        }
+      });
+      
+      // Handle remove item button
+      document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-item') || e.target.closest('.remove-item')) {
+          const button = e.target.classList.contains('remove-item') ? e.target : e.target.closest('.remove-item');
+          const productId = button.dataset.productId;
+          console.log('Removing item with productId:', productId);
+          
+          // Get the cart item for animation
+          const cartItem = button.closest('.cart-item');
+          
+          // Add removal animation
+          cartItem.style.transition = 'all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55)';
+          cartItem.style.transform = 'translateX(100px) scale(0.8)';
+          cartItem.style.opacity = '0';
+          
+          // Remove item after animation completes
+          setTimeout(() => {
+            // If AppState is available, use it for cart management
+            if (typeof AppState !== 'undefined') {
+              console.log('Using AppState to remove item');
+              AppState.removeFromCart(productId);
+            } else {
+              // Otherwise manage cart in localStorage directly
+              removeItemFromCart(productId);
+            }
+            
+            // Reload cart UI
+            loadCart();
+          }, 500);
+        }
+      });
+    });
+    
+    // Add a pulse effect to cart items when updating
+    function addPulseEffect(element) {
+      // Create and add a temporary class for the animation
+      const style = document.createElement('style');
+      const uniqueClass = 'pulse-' + Math.floor(Math.random() * 1000);
+      style.innerHTML = `
+        @keyframes ${uniqueClass} {
+          0% { box-shadow: 0 0 0 0 rgba(0, 191, 255, 0.7); }
+          70% { box-shadow: 0 0 0 15px rgba(0, 191, 255, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(0, 191, 255, 0); }
+        }
+        .${uniqueClass} {
+          animation: ${uniqueClass} 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+      `;
+      document.head.appendChild(style);
+      
+      // Add and then remove the class
+      element.classList.add(uniqueClass);
+      setTimeout(() => {
+        element.classList.remove(uniqueClass);
+        document.head.removeChild(style);
+      }, 1000);
+    }
+    
+    // Load cart contents
+    function loadCart() {
+      try {
+        console.log('=== LOADING CART CONTENTS ===');
+        const cartItemsContainer = document.getElementById('cart-items-container');
+        const cartEmptyMessage = document.getElementById('cart-empty');
+        const cartSummary = document.getElementById('cart-summary');
+        
+        if (!cartItemsContainer || !cartEmptyMessage || !cartSummary) {
+          console.error('Required DOM elements not found');
+          return;
+        }
+        
+        // Try loading from AppState first, then fall back to localStorage
+        let cart = [];
+        
+        // Debug what's in localStorage
+        console.log('All localStorage keys:', Object.keys(localStorage));
+      
+        if (typeof AppState !== 'undefined') {
+          console.log('Using AppState cart:', AppState.cart);
+          // Force AppState to reload cart from localStorage
+          AppState.init();
+          cart = AppState.cart;
+          console.log('AppState cart after init:', cart);
+        }
+        
+        // If AppState cart is empty, try direct localStorage access
+        if (!cart || cart.length === 0) {
+          console.log('AppState cart is empty, trying localStorage directly');
+          // Try getting user-specific cart if user data exists
+          const userData = localStorage.getItem('user');
+          if (userData) {
+            try {
+              const user = JSON.parse(userData);
+              console.log('Found user data:', user);
+              if (user && user.id) {
+                // Check for user-specific cart first
+                const userCartKey = `cart_${user.id}`;
+                console.log('Looking for user cart with key:', userCartKey);
+                const userCart = localStorage.getItem(userCartKey);
+                if (userCart) {
+                  try {
+                    cart = JSON.parse(userCart);
+                    console.log('Loaded user-specific cart:', cart);
+                  } catch (parseError) {
+                    console.error('Error parsing user cart:', parseError);
+                  }
+                } else {
+                  console.log('No user-specific cart found with key:', userCartKey);
+                }
+              }
+            } catch (error) {
+              console.error('Error parsing user data:', error);
+            }
+          } else {
+            console.log('No user data found in localStorage');
+          }
+          
+          // If no user cart was found, fall back to the regular cart
+          if (cart.length === 0) {
+            console.log('Trying guest cart as fallback');
+            const regularCart = localStorage.getItem('guest_cart') || '[]';
+            try {
+              cart = JSON.parse(regularCart);
+              console.log('Loaded guest cart:', cart);
+            } catch (parseError) {
+              console.error('Error parsing guest cart:', parseError);
+              cart = [];
+            }
+          }
+        }
+        
+        // Update UI based on cart content
+        if (cart.length === 0) {
+          cartItemsContainer.innerHTML = '';
+          cartEmptyMessage.classList.remove('d-none');
+          cartSummary.classList.add('d-none');
+          return;
+        }
+        
+        cartEmptyMessage.classList.add('d-none');
+        cartSummary.classList.remove('d-none');
+        
+        // Render cart items
+        let cartHtml = '';
+        
+        // Add safety checks for cart items
+        if (!cart || !Array.isArray(cart)) {
+          console.error('Cart is not an array:', cart);
+          cart = [];
+        }
+      
+      cart.forEach((item, index) => {
+        // Ensure item is a valid object
+        if (!item) {
+          console.error('Invalid cart item:', item);
+          return; // Skip this iteration
+        }
+        
+        // Ensure all required properties exist
+        const safeItem = {
+          productId: item.productId || item.id || `product-${index}`,
+          name: item.name || 'Unknown Product',
+          price: parseFloat(item.price) || 0,
+          image: item.image || 'images/product-placeholder.jpg',
+          category: item.category || 'Pet Product',
+          quantity: parseInt(item.quantity) || 1
+        };
+        
+        cartHtml += `
+          <div class="cart-item glow-border" style="animation-delay: ${index * 0.2}s;">
+            <div class="row align-items-center">
+              <div class="col-md-2 col-3 mb-2 mb-md-0">
+                <img src="${safeItem.image}" alt="${safeItem.name}" class="cart-item-image">
+              </div>
+              <div class="col-md-4 col-9 mb-2 mb-md-0">
+                <h5 class="cart-item-title">${safeItem.name}</h5>
+                <div class="cart-item-category">${safeItem.category}</div>
+              </div>
+              <div class="col-md-2 col-4">
+                <div class="cart-item-price">Rs.${safeItem.price.toFixed(2)}</div>
+              </div>
+              <div class="col-md-3 col-5">
+                <div class="input-group">
+                  <button class="qty-btn qty-decrease" type="button" data-product-id="${safeItem.productId}">-</button>
+                  <input type="number" id="qty-${safeItem.productId}" class="form-control qty-input" data-product-id="${safeItem.productId}" value="${safeItem.quantity}" min="1">
+                  <button class="qty-btn qty-increase" type="button" data-product-id="${safeItem.productId}">+</button>
+                </div>
+              </div>
+              <div class="col-md-1 col-3 text-end">
+                <button class="btn btn-sm btn-outline-danger remove-item" data-product-id="${safeItem.productId}">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      
+      cartItemsContainer.innerHTML = cartHtml;
+      
+      // Add entrance animations to cart items
+      setTimeout(() => {
+        const cartItems = document.querySelectorAll('.cart-item');
+        cartItems.forEach((item, index) => {
+          item.style.opacity = '0';
+          item.style.transform = 'translateY(20px)';
+          item.style.transition = 'all 0.5s ease';
+          
+          setTimeout(() => {
+            item.style.opacity = '1';
+            item.style.transform = 'translateY(0)';
+          }, index * 100);
+        });
+      }, 100);
+      
+      // Update cart summary
+      updateCartSummary(cart);
+      
+      } catch (error) {
+        console.error('Error loading cart:', error);
+        // Show error message to user
+        const cartItemsContainer = document.getElementById('cart-items-container');
+        const cartEmptyMessage = document.getElementById('cart-empty');
+        const cartSummary = document.getElementById('cart-summary');
+        
+        if (cartItemsContainer) {
+          cartItemsContainer.innerHTML = '<div class="alert alert-danger">Error loading cart. Please try refreshing the page.</div>';
+        }
+        
+        if (cartEmptyMessage && cartSummary) {
+          cartEmptyMessage.classList.add('d-none');
+          cartSummary.classList.add('d-none');
+        }
+      }
+    }
+    
+    // Remove item from cart in localStorage
+    function removeItemFromCart(productId) {
+      // Get user info
+      const userData = localStorage.getItem('user');
+      if (userData) {
+        try {
+          const user = JSON.parse(userData);
+          if (user && user.id) {
+            // First try user-specific cart
+            let userCart = JSON.parse(localStorage.getItem(`cart_${user.id}`) || '[]');
+            if (userCart.length > 0) {
+              userCart = userCart.filter(item => item.productId !== productId);
+              localStorage.setItem(`cart_${user.id}`, JSON.stringify(userCart));
+              console.log('Removed item from user-specific cart, new size:', userCart.length);
+              return;
+            }
+          }
+        } catch (error) {
+          console.error('Error processing user data for cart removal:', error);
+        }
+      }
+      
+      // Fall back to regular cart
+      let cart = JSON.parse(localStorage.getItem('guest_cart') || '[]');
+      cart = cart.filter(item => item.productId !== productId);
+      localStorage.setItem('guest_cart', JSON.stringify(cart));
+      console.log('Removed item from regular cart, new size:', cart.length);
+    }
+    
+    // Update item quantity
+    function updateQuantity(productId, quantity) {
+      // If AppState is available, use it for cart management
+      if (typeof AppState !== 'undefined') {
+        console.log('Using AppState to update quantity');
+        AppState.updateCartItemQuantity(productId, quantity);
+        
+        // Update corresponding quantity input
+        const qtyInput = document.getElementById(`qty-${productId}`);
+        if (qtyInput) {
+          qtyInput.value = quantity;
+        }
+        
+        // Update cart totals too
+        const cart = AppState.cart;
+        updateCartSummary(cart);
+        
+        return;
+      }
+      
+      // Otherwise manage cart in localStorage directly
+      updateCartItemQuantity(productId, quantity);
+      
+      // Update corresponding quantity input
+      const qtyInput = document.getElementById(`qty-${productId}`);
+      if (qtyInput) {
+        qtyInput.value = quantity;
+      }
+      
+      // Update cart UI
+      let cart = [];
+      const userData = localStorage.getItem('user');
+      if (userData) {
+        try {
+          const user = JSON.parse(userData);
+          if (user && user.id) {
+            const userCart = localStorage.getItem(`cart_${user.id}`);
+            if (userCart) {
+              cart = JSON.parse(userCart);
+            }
+          }
+        } catch (error) {
+          console.error('Error parsing user data:', error);
+        }
+      }
+      
+      if (cart.length === 0) {
+        cart = JSON.parse(localStorage.getItem('guest_cart') || '[]');
+      }
+      
+      updateCartSummary(cart);
+    }
+    
+    // Update item quantity in localStorage
+    function updateCartItemQuantity(productId, quantity) {
+      // Get user info
+      const userData = localStorage.getItem('user');
+      let cartUpdated = false;
+      
+      if (userData) {
+        try {
+          const user = JSON.parse(userData);
+          if (user && user.id) {
+            // First try user-specific cart
+            let userCart = JSON.parse(localStorage.getItem(`cart_${user.id}`) || '[]');
+            if (userCart.length > 0) {
+              const item = userCart.find(item => item.productId === productId);
+              if (item) {
+                item.quantity = quantity;
+                localStorage.setItem(`cart_${user.id}`, JSON.stringify(userCart));
+                console.log('Updated quantity in user-specific cart');
+                cartUpdated = true;
+              }
+            }
+          }
+        } catch (error) {
+          console.error('Error processing user data for quantity update:', error);
+        }
+      }
+      
+      // If user cart wasn't updated, try regular cart
+      if (!cartUpdated) {
+        let cart = JSON.parse(localStorage.getItem('guest_cart') || '[]');
+        const item = cart.find(item => item.productId === productId);
+        if (item) {
+          item.quantity = quantity;
+          localStorage.setItem('guest_cart', JSON.stringify(cart));
+          console.log('Updated quantity in regular cart');
+        }
+      }
+    }
+    
+    // Function to create a test cart item for debugging
+    function createTestCartItem() {
+      console.log('Creating test cart item');
+      
+      // Create a test product
+      const testProduct = {
+        id: 'test-product-' + Date.now(),
+        productId: 'test-product-' + Date.now(),
+        name: 'Test Dog Food',
+        price: 99.99,
+        image: 'images/product-placeholder.jpg',
+        category: 'Pet Food',
+        quantity: 1
+      };
+      
+      // Try using AppState first
+      if (typeof AppState !== 'undefined') {
+        console.log('Using AppState to add test item');
+        AppState.addToCart(testProduct, 1);
+      } else {
+        console.log('AppState not available, adding directly to localStorage');
+        // Get user data
+        const userData = localStorage.getItem('user');
+        if (userData) {
+          try {
+            const user = JSON.parse(userData);
+            if (user && user.id) {
+              // Save to user-specific cart
+              const userCartKey = `cart_${user.id}`;
+              console.log('Adding test item to user cart with key:', userCartKey);
+              let userCart = [];
+              try {
+                const existingCart = localStorage.getItem(userCartKey);
+                if (existingCart) {
+                  userCart = JSON.parse(existingCart);
+                }
+              } catch (e) {
+                console.error('Error parsing existing cart:', e);
+              }
+              
+              userCart.push(testProduct);
+              localStorage.setItem(userCartKey, JSON.stringify(userCart));
+              console.log('Added test item to user cart:', userCart);
+            }
+          } catch (e) {
+            console.error('Error parsing user data:', e);
+          }
+        } else {
+          // Save to guest cart
+          let guestCart = [];
+          try {
+            const existingCart = localStorage.getItem('guest_cart');
+            if (existingCart) {
+              guestCart = JSON.parse(existingCart);
+            }
+          } catch (e) {
+            console.error('Error parsing guest cart:', e);
+          }
+          
+          guestCart.push(testProduct);
+          localStorage.setItem('guest_cart', JSON.stringify(guestCart));
+          console.log('Added test item to guest cart:', guestCart);
+        }
+      }
+      
+      // Force UI update
+      loadCart();
+      
+      // Show notification
+      alert('Test item added to cart!');
+    }
+    
+    // Update cart summary totals with animation
+    function updateCartSummary(cart) {
+      const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
+      const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+      
+      // Get elements
+      const cartCountElement = document.getElementById('cart-count');
+      const subtotalElement = document.getElementById('cart-subtotal');
+      const totalElement = document.getElementById('cart-total');
+      
+      // Add pulse animation to the summary
+      const summaryElement = document.getElementById('cart-summary');
+      addPulseEffect(summaryElement);
+      
+      // Animate count change
+      animateValueChange(cartCountElement, parseInt(cartCountElement.textContent) || 0, itemCount);
+      
+      // Animate price changes
+      animatePriceChange(subtotalElement, parseFloat(subtotalElement.textContent.replace('Rs.', '')) || 0, subtotal);
+      animatePriceChange(totalElement, parseFloat(totalElement.textContent.replace('Rs.', '')) || 0, subtotal);
+    }
+    
+    // Animate value changes
+    function animateValueChange(element, start, end) {
+      const duration = 500;
+      const startTime = performance.now();
+      
+      function updateValue(currentTime) {
+        const elapsedTime = currentTime - startTime;
+        const progress = Math.min(elapsedTime / duration, 1);
+        const easedProgress = 1 - Math.pow(1 - progress, 3); // Cubic ease-out
+        
+        const currentValue = Math.floor(start + (end - start) * easedProgress);
+        element.textContent = currentValue;
+        
+        if (progress < 1) {
+          requestAnimationFrame(updateValue);
+        } else {
+          element.textContent = end;
+        }
+      }
+      
+      requestAnimationFrame(updateValue);
+    }
+    
+    // Animate price changes
+    function animatePriceChange(element, start, end) {
+      const duration = 500;
+      const startTime = performance.now();
+      
+      function updatePrice(currentTime) {
+        const elapsedTime = currentTime - startTime;
+        const progress = Math.min(elapsedTime / duration, 1);
+        const easedProgress = 1 - Math.pow(1 - progress, 3); // Cubic ease-out
+        
+        const currentValue = start + (end - start) * easedProgress;
+        element.textContent = 'Rs.' + currentValue.toFixed(2);
+        
+        if (progress < 1) {
+          requestAnimationFrame(updatePrice);
+        } else {
+          element.textContent = 'Rs.' + end.toFixed(2);
+        }
+      }
+      
+      requestAnimationFrame(updatePrice);
+    }
+    
+    // Update order summary for checkout
+    function updateOrderSummary() {
+      const orderItems = document.getElementById('order-items');
+      const orderTotal = document.getElementById('order-total');
+      const cartTotals = AppState.getCartTotals();
+      
+      // Update order items list
+      let itemsHtml = '';
+      
+      AppState.cart.forEach(item => {
+        itemsHtml += `
+          <div class="cart-total-line">
+            <span>${item.name} × ${item.quantity}</span>
+            <span>Rs.${(item.price * item.quantity).toFixed(2)}</span>
+          </div>
+        `;
+      });
+      
+      orderItems.innerHTML = itemsHtml;
+      orderTotal.textContent = `Rs.${cartTotals.subtotal.toFixed(2)}`;
+    }
+  </script>
+</body>
+</html> 

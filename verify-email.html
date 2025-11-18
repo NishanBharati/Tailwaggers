@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tail Waggers - Email Verification</title>
+  <link rel="icon" type="image/png" href="images/heading.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(120deg, #a1c89f, #8bbdd9);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Paw print background elements */
+    .paw-prints {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
+    .paw {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 25px 15px 0 #fff, 
+                  0 30px 0 #fff, 
+                  25px 45px 0 #fff;
+    }
+
+    .paw:nth-child(1) {
+      top: 5%;
+      left: 20%;
+      transform: rotate(45deg) scale(0.6);
+    }
+
+    .paw:nth-child(2) {
+      top: 75%;
+      left: 80%;
+      transform: rotate(-30deg) scale(0.8);
+    }
+
+    .paw:nth-child(3) {
+      top: 40%;
+      left: 10%;
+      transform: rotate(15deg) scale(0.5);
+    }
+
+    .paw:nth-child(4) {
+      top: 15%;
+      left: 85%;
+      transform: rotate(-60deg) scale(0.7);
+    }
+
+    .paw:nth-child(5) {
+      top: 85%;
+      left: 15%;
+      transform: rotate(75deg) scale(0.6);
+    }
+
+    .container {
+      width: 500px;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      z-index: 2;
+      background: #fff;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #5d4037;
+    }
+
+    .verification-icon {
+      font-size: 4rem;
+      margin: 20px 0;
+    }
+
+    .success-icon {
+      color: #28a745;
+    }
+
+    .error-icon {
+      color: #dc3545;
+    }
+
+    .loading-icon {
+      color: #17a2b8;
+      animation: spin 2s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .message {
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background-color: #ff8c00;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #e67e00;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+      margin-left: 10px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #5a6268;
+    }
+
+    .back-to-home {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+      z-index: 10;
+    }
+
+    .back-to-home i {
+      margin-right: 5px;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <div class="paw-prints">
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+  </div>
+
+  <a href="index.html" class="back-to-home">
+    <i class="fas fa-arrow-left"></i> Back to Home
+  </a>
+
+  <div class="container" id="verification-container">
+    <div class="logo">Tail Waggers</div>
+    
+    <!-- Loading state (initial) -->
+    <div id="loading-state">
+      <div class="verification-icon loading-icon">
+        <i class="fas fa-circle-notch"></i>
+      </div>
+      <div class="message">Verifying your email address...</div>
+    </div>
+    
+    <!-- Success state (hidden initially) -->
+    <div id="success-state" style="display: none;">
+      <div class="verification-icon success-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="message">Your email has been verified successfully!</div>
+      <a href="login.html" class="btn">Login to Your Account</a>
+    </div>
+    
+    <!-- Error state (hidden initially) -->
+    <div id="error-state" style="display: none;">
+      <div class="verification-icon error-icon">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      <div class="message" id="error-message">Verification failed. The link may be invalid or expired.</div>
+      <div>
+        <a href="signup.html" class="btn">Sign Up Again</a>
+        <button id="resend-btn" class="btn btn-secondary">Resend Email</button>
+      </div>
+    </div>
+    
+    <!-- User not found state (hidden initially) -->
+    <div id="user-not-found-state" style="display: none;">
+      <div class="verification-icon error-icon">
+        <i class="fas fa-user-slash"></i>
+      </div>
+      <div class="message">User not found</div>
+      <p class="sub-message">The verification link may have been used in a different browser or device than the one you registered with.</p>
+      <div>
+        <a href="signup.html" class="btn">Sign Up Again</a>
+        <a href="login.html" class="btn btn-secondary">Go to Login</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get token and email from URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const token = urlParams.get('token');
+      const email = urlParams.get('email');
+      
+      // Elements
+      const loadingState = document.getElementById('loading-state');
+      const successState = document.getElementById('success-state');
+      const errorState = document.getElementById('error-state');
+      const userNotFoundState = document.getElementById('user-not-found-state');
+      const errorMessage = document.getElementById('error-message');
+      const resendBtn = document.getElementById('resend-btn');
+      
+      // If token or email is missing, show error
+      if (!token || !email) {
+        loadingState.style.display = 'none';
+        errorState.style.display = 'block';
+        errorMessage.textContent = 'Verification failed. Missing token or email.';
+        return;
+      }
+      
+      // Verify email with token
+      verifyEmail(email, token);
+      
+      // Handle resend button
+      resendBtn.addEventListener('click', function() {
+        resendVerificationEmail(email);
+      });
+      
+      /**
+       * Verify email with token
+       */
+      async function verifyEmail(email, token) {
+        try {
+          // Call verification API
+          const response = await fetch('/api/auth/verify-email', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, token })
+          });
+          
+          const data = await response.json();
+          
+          // Hide loading state
+          loadingState.style.display = 'none';
+          
+          if (data.verified) {
+            // Show success state
+            successState.style.display = 'block';
+            
+            // Update the success message to mention automatic login
+            document.querySelector('#success-state .message').textContent = 
+              'Your email has been verified successfully! Your account is now active. Logging you in automatically...';
+            
+            // Update user in localStorage if exists
+            const storedUser = localStorage.getItem('user');
+            if (storedUser) {
+              const user = JSON.parse(storedUser);
+              user.emailVerified = true;
+              user.accountStatus = 'active';
+              localStorage.setItem('user', JSON.stringify(user));
+            }
+            
+            // Attempt to automatically log in the user
+            try {
+              await autoLogin(email);
+            } catch (loginError) {
+              console.error('Auto-login error:', loginError);
+              // If auto-login fails, redirect to login page after a delay
+              setTimeout(() => {
+                window.location.href = 'login.html';
+              }, 3000);
+            }
+          } else {
+            // Check if it's a user not found error
+            if (data.message && data.message.includes('not found')) {
+              // Show user not found state
+              userNotFoundState.style.display = 'block';
+            } else {
+              // Show general error state
+              errorState.style.display = 'block';
+              errorMessage.textContent = data.message || 'Verification failed. The link may be invalid or expired.';
+            }
+          }
+        } catch (error) {
+          console.error('Verification error:', error);
+          
+          // Hide loading state
+          loadingState.style.display = 'none';
+          
+          // Show error state
+          errorState.style.display = 'block';
+          errorMessage.textContent = 'An error occurred during verification. Please try again later.';
+          
+          // For demo purposes when backend is not available
+          simulateVerification(email, token);
+        }
+      }
+      
+      /**
+       * Automatically log in the user after verification
+       */
+      async function autoLogin(email) {
+        // First, we need to get the password from localStorage if it exists
+        // In a real app, this would be handled differently for security reasons
+        // This is just for demonstration purposes
+        let password = '';
+        const tempCredentials = localStorage.getItem('tempCredentials');
+        
+        if (tempCredentials) {
+          try {
+            const credentials = JSON.parse(tempCredentials);
+            if (credentials.email === email) {
+              password = credentials.password;
+            }
+          } catch (e) {
+            console.error('Error parsing temp credentials:', e);
+          }
+        }
+        
+        if (!password) {
+          // If we don't have the password, we can't auto-login
+          // Instead, redirect to login page with a success message
+          setTimeout(() => {
+            window.location.href = 'login.html?verified=true&email=' + encodeURIComponent(email);
+          }, 2000);
+          return;
+        }
+        
+        try {
+          // Attempt to log in with the credentials
+          const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, password })
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            // Clean up temporary credentials
+            localStorage.removeItem('tempCredentials');
+            
+            // Redirect to the home page or dashboard
+            setTimeout(() => {
+              window.location.href = data.redirect || 'index.html';
+            }, 2000);
+          } else {
+            // If login fails, redirect to login page with verified flag
+            setTimeout(() => {
+              window.location.href = 'login.html?verified=true&email=' + encodeURIComponent(email);
+            }, 2000);
+          }
+        } catch (error) {
+          console.error('Auto-login API error:', error);
+          // If there's an error, redirect to login page
+          setTimeout(() => {
+            window.location.href = 'login.html?verified=true&email=' + encodeURIComponent(email);
+          }, 2000);
+        }
+      }
+      
+      /**
+       * Resend verification email
+       */
+      async function resendVerificationEmail(email) {
+        try {
+          // Show loading message
+          resendBtn.disabled = true;
+          resendBtn.textContent = 'Sending...';
+          
+          // Call resend API
+          const response = await fetch('/api/auth/resend-verification', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email })
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            errorMessage.textContent = 'Verification email has been resent. Please check your inbox.';
+          } else {
+            errorMessage.textContent = data.message || 'Failed to resend verification email.';
+          }
+        } catch (error) {
+          console.error('Resend error:', error);
+          errorMessage.textContent = 'An error occurred. Please try again later.';
+          
+          // For demo purposes when backend is not available
+          simulateResend(email);
+        } finally {
+          // Reset button
+          setTimeout(() => {
+            resendBtn.disabled = false;
+            resendBtn.textContent = 'Resend Email';
+          }, 2000);
+        }
+      }
+      
+      /**
+       * Simulate verification for demo purposes when backend is not available
+       */
+      function simulateVerification(email, token) {
+        console.log('Simulating verification for:', email, token);
+        
+        // For demo, we'll consider the verification successful if the token has a specific format
+        // In a real app, this would be handled by the backend
+        if (token && token.length > 10) {
+          // Hide loading and error states
+          loadingState.style.display = 'none';
+          errorState.style.display = 'none';
+          
+          // Show success state
+          successState.style.display = 'block';
+          
+          // Update user in localStorage if exists
+          const storedUser = localStorage.getItem('user');
+          if (storedUser) {
+            const user = JSON.parse(storedUser);
+            user.emailVerified = true;
+            localStorage.setItem('user', JSON.stringify(user));
+          }
+        }
+      }
+      
+      /**
+       * Simulate resend for demo purposes when backend is not available
+       */
+      function simulateResend(email) {
+        console.log('Simulating resend for:', email);
+        errorMessage.textContent = 'Demo mode: Verification email would be resent in a real application.';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Essentials - Tail Waggers</title>
+    <link rel="icon" type="image/png" href="images/heading.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .product-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2) !important;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">
+                    <img src="images/heading.png" alt="Tail Waggers Logo" width="100" height="80">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="index.html">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="shop-by-pet.html">Shop by Pet</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="petessence.html">Pet Essentials</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="user.html">My Account</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <section class="pet-essentials py-5">
+        <div class="container">
+            <h2 class="section-title text-center fw-bold mb-5">Pet Essentials</h2>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" id="searchInput" class="form-control" placeholder="Search products...">
+                        <button class="btn btn-primary" type="button" onclick="filterProducts()">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select id="categoryFilter" class="form-select" onchange="filterProducts()">
+                        <option value="">All Categories</option>
+                        <option value="Food">Food</option>
+                        <option value="Toys">Toys</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Grooming">Grooming</option>
+                        <option value="Health">Health</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select id="sortOption" class="form-select" onchange="sortProducts()">
+                        <option value="name">Sort by Name</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="productList">
+                <!-- Products will be loaded here -->
+            </div>
+            
+            <div id="noProductsMessage" class="text-center py-5" style="display: none;">
+                <i class="bi bi-exclamation-circle fs-1 text-muted"></i>
+                <p class="mt-3">No products found matching your criteria.</p>
+                <button class="btn btn-outline-primary mt-2" onclick="resetFilters()">Reset Filters</button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer py-4 text-white">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p>&copy; 2025 Tail Waggers. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-white me-3"><i class="bi bi-facebook"></i></a>
+                    <a href="#" class="text-white me-3"><i class="bi bi-instagram"></i></a>
+                    <a href="#" class="text-white"><i class="bi bi-twitter"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Function to load pet products from localStorage
+        function loadPetProductsFromLocalStorage() {
+            try {
+                // Get pet products from localStorage
+                const storedProducts = localStorage.getItem('petProducts');
+                if (storedProducts) {
+                    const products = JSON.parse(storedProducts);
+                    console.log('Loaded pet products from localStorage:', products);
+                    
+                    // Get the product list container
+                    const productList = document.getElementById('productList');
+                    
+                    // Add each product to the product list
+                    products.forEach(product => {
+                        // Create a new product card
+                        const productCol = document.createElement('div');
+                        productCol.className = 'col';
+                        productCol.setAttribute('data-category', product.category.toLowerCase());
+                        productCol.setAttribute('data-price', product.price);
+                        
+                        // Get the image source - handle both URL and base64 data
+                        let imgSrc = product.image;
+                        // If the image is stored in the 'images' array (from MongoDB)
+                        if (product.images && product.images.length > 0) {
+                            imgSrc = product.images[0];
+                        }
+                        
+                        // Make sure we escape any quotes in the description
+                        const safeDescription = product.description ? product.description.replace(/"/g, '&quot;') : '';
+                        
+                        // Set the HTML content for the product card
+                        productCol.innerHTML = `
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-success text-white px-3 py-1 m-2 rounded-pill">${product.category}</div>
+                                <img src="${imgSrc}" class="product-img w-100" alt="${product.name}" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title fw-bold">${product.name}</h5>
+                                    <p class="card-text text-muted small mb-2">${safeDescription.substring(0, 100)}${safeDescription.length > 100 ? '...' : ''}</p>
+                                    <div class="d-flex justify-content-between align-items-center mt-auto">
+                                        <span class="price-tag fw-bold">Rs.${product.price.toFixed(2)}</span>
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addToWishlist('${product.name}', ${product.price})">
+                                                <i class="bi bi-heart"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-primary" onclick="addToCart('${product.name}', ${product.price}, this)">
+                                                <i class="bi bi-cart-plus"></i> Add
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        // Add the product card to the product list
+                        productList.appendChild(productCol);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading pet products from localStorage:', error);
+            }
+        }
+        
+        // Function to filter products
+        function filterProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value.toLowerCase();
+            const productItems = document.querySelectorAll('#productList .col');
+            let visibleCount = 0;
+            
+            productItems.forEach(item => {
+                const productName = item.querySelector('.card-title').textContent.toLowerCase();
+                const productDesc = item.querySelector('.card-text').textContent.toLowerCase();
+                const productCategory = item.getAttribute('data-category');
+                
+                const matchesSearch = productName.includes(searchTerm) || productDesc.includes(searchTerm);
+                const matchesCategory = categoryFilter === '' || productCategory === categoryFilter;
+                
+                if (matchesSearch && matchesCategory) {
+                    item.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            // Show/hide no products message
+            document.getElementById('noProductsMessage').style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+        
+        // Function to sort products
+        function sortProducts() {
+            const sortOption = document.getElementById('sortOption').value;
+            const productList = document.getElementById('productList');
+            const productItems = Array.from(productList.querySelectorAll('.col'));
+            
+            productItems.sort((a, b) => {
+                if (sortOption === 'name') {
+                    const nameA = a.querySelector('.card-title').textContent.toLowerCase();
+                    const nameB = b.querySelector('.card-title').textContent.toLowerCase();
+                    return nameA.localeCompare(nameB);
+                } else if (sortOption === 'price-low') {
+                    return parseFloat(a.getAttribute('data-price')) - parseFloat(b.getAttribute('data-price'));
+                } else if (sortOption === 'price-high') {
+                    return parseFloat(b.getAttribute('data-price')) - parseFloat(a.getAttribute('data-price'));
+                }
+                return 0;
+            });
+            
+            // Clear and re-append sorted items
+            productItems.forEach(item => productList.appendChild(item));
+        }
+        
+        // Function to reset filters
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = '';
+            
+            // Show all products
+            document.querySelectorAll('#productList .col').forEach(item => {
+                item.style.display = 'block';
+            });
+            
+            // Hide no products message
+            document.getElementById('noProductsMessage').style.display = 'none';
+        }
+        
+        // Function to add product to cart
+        function addToCart(productName, price, button) {
+            // Check if user is logged in
+            const isLoggedIn = localStorage.getItem('user') !== null;
+            
+            if (!isLoggedIn) {
+                // Redirect to login page if not logged in
+                window.location.href = 'login.html?redirect=petessence.html';
+                return;
+            }
+            
+            // Check if AppState exists (from client.js)
+            if (typeof AppState !== 'undefined') {
+                AppState.addToCart({
+                    name: productName,
+                    price: price,
+                    quantity: 1
+                });
+            } else {
+                // Fallback if AppState doesn't exist
+                
+                // Change button text temporarily
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="bi bi-check"></i> Added';
+                button.disabled = true;
+                
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.disabled = false;
+                }, 2000);
+            }
+        }
+        
+        // Function to add product to wishlist
+        function addToWishlist(productName, price, imagePath) {
+            // Check if AppState exists (from client.js)
+            if (typeof AppState !== 'undefined') {
+                AppState.addToWishlist({
+                    name: productName,
+                    price: price,
+                    image: imagePath
+                });
+            } else {
+                // Fallback if AppState doesn't exist
+                alert(`Added ${productName} to wishlist!`);
+            }
+        }
+        
+        // Load products when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPetProductsFromLocalStorage();
+            
+            // Check if there are no products
+            const productCount = document.querySelectorAll('#productList .col').length;
+            if (productCount === 0) {
+                document.getElementById('noProductsMessage').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

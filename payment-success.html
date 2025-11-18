@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful - Tail Waggers</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #ff7e2e;
+            --secondary-color: #4a9d5c;
+            --accent-color: #8A2BE2;
+            --light-bg: #f8f9fa;
+            --dark-bg: #343a40;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            background-color: var(--light-bg); 
+            margin: 0; 
+            padding: 20px;
+        }
+        
+        .success-container { 
+            text-align: center; 
+            max-width: 800px; 
+            width: 100%;
+        }
+        
+        .success-header {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .success-header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 50%);
+        }
+        
+        .success-body {
+            background-color: white;
+            padding: 30px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .receipt {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: left;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .receipt-header {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .receipt-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+        }
+        
+        .receipt-section:not(:last-child) {
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .receipt-section-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            position: relative;
+            padding-left: 15px;
+        }
+        
+        .receipt-section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 5px;
+            height: 18px;
+            background-color: var(--primary-color);
+            border-radius: 3px;
+        }
+        
+        .receipt-logo {
+            max-width: 150px;
+            margin-bottom: 15px;
+        }
+        
+        .receipt-title {
+            font-size: 24px;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .receipt-id {
+            color: #777;
+            font-size: 14px;
+        }
+        
+        .receipt-details {
+            margin-bottom: 20px;
+        }
+        
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .receipt-label {
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .receipt-value {
+            font-weight: 600;
+        }
+        
+        .receipt-total {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #eee;
+        }
+        
+        .receipt-footer {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #777;
+            text-align: center;
+        }
+        
+        .btn-action {
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #e86a1a;
+            border-color: #e86a1a;
+        }
+        
+        .btn-success {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #3d8a4e;
+            border-color: #3d8a4e;
+        }
+        
+        .btn-outline-secondary {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        /* Print styles */
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+                margin: 0;
+            }
+            
+            .success-container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+            
+            .success-header,
+            .btn-action,
+            .no-print {
+                display: none;
+            }
+            
+            .success-body {
+                padding: 0;
+                box-shadow: none;
+            }
+            
+            .receipt {
+                border: none;
+                box-shadow: none;
+                padding: 0;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-header">
+            <h1><i class="bi bi-check-circle-fill me-2"></i>Payment Successful!</h1>
+            <p class="mb-0">Thank you for your payment. Your order has been confirmed.</p>
+        </div>
+        
+        <div class="success-body">
+            <div class="receipt" id="receipt">
+                <div class="receipt-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="receipt-title">Tail Waggers</h2>
+                            <p class="receipt-id">Pet Shop & Supplies</p>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold">RECEIPT</div>
+                            <div id="receipt-date"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="receipt-details">
+                    <div class="receipt-row">
+                        <span class="receipt-label">Order ID:</span>
+                        <span class="receipt-value" id="receipt-order-id">-</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Transaction ID:</span>
+                        <span class="receipt-value" id="receipt-txn-id">-</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Payment Method:</span>
+                        <span class="receipt-value">Khalti</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Customer:</span>
+                        <span class="receipt-value" id="receipt-customer">-</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Email:</span>
+                        <span class="receipt-value" id="receipt-email">-</span>
+                    </div>
+                    
+                    <div class="receipt-total">
+                        <div class="receipt-row">
+                            <span class="receipt-label">Total Amount:</span>
+                            <span class="receipt-value" id="receipt-amount">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="receipt-footer">
+                    <p>Thank you for shopping with Tail Waggers!</p>
+                    <p>If you have any questions, please contact our support team.</p>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-center flex-wrap no-print">
+                <a href="/user.html#orders" class="btn btn-success btn-action">
+                    <i class="bi bi-bag-check me-2"></i>View Your Orders
+                </a>
+                <button onclick="printReceipt()" class="btn btn-outline-secondary btn-action">
+                    <i class="bi bi-printer me-2"></i>Print Receipt
+                </button>
+                <button onclick="downloadPDF()" class="btn btn-primary btn-action">
+                    <i class="bi bi-file-earmark-pdf me-2"></i>Download PDF
+                </button>
+                <a href="/" class="btn btn-outline-dark btn-action">
+                    <i class="bi bi-house me-2"></i>Return to Homepage
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- Include html2pdf.js library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        // Get order details from query parameters
+        const params = new URLSearchParams(window.location.search);
+        const orderId = params.get('orderId');
+        const txnId = params.get('txnId');
+        const amount = params.get('amount');
+        
+        // Format amount in NPR
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('en-NP', {
+                style: 'currency',
+                currency: 'NPR'
+            }).format(amount / 100); // Convert paisa to rupees
+        };
+        
+        // Fetch order details from server
+        async function fetchOrderDetails(orderId) {
+            try {
+                console.log('Fetching order details for ID:', orderId);
+                const response = await fetch(`/api/orders/${orderId}`);
+                
+                if (!response.ok) {
+                    // If order not found, try to get user's most recent order
+                    if (response.status === 404) {
+                        console.log('Order not found, trying to get most recent order for user');
+                        return getMostRecentOrder();
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (!data || !data.success || !data.order) {
+                    console.error('Invalid order data received:', data);
+                    // Try to get most recent order as fallback
+                    return getMostRecentOrder();
+                }
+                
+                // Ensure items array exists and has required fields
+                const order = data.order;
+                if (!order.items || !Array.isArray(order.items)) {
+                    order.items = [];
+                }
+                
+                // Add any missing fields to items
+                order.items = order.items.map(item => ({
+                    productId: item.productId || item._id || 'unknown',
+                    name: item.name || 'Product',
+                    price: Number(item.price) || 0,
+                    quantity: Number(item.quantity) || 1,
+                    image: item.image || '/images/product-placeholder.jpg',
+                    ...item // Include any other fields
+                }));
+                
+                return order;
+            } catch (error) {
+                console.error('Error fetching order details:', error);
+                // Try to get most recent order as fallback
+                return getMostRecentOrder();
+            }
+        }
+        
+        // Helper function to get the most recent order for the current user
+        async function getMostRecentOrder() {
+            try {
+                // Try to get user ID from AppState or localStorage
+                let userId = '';
+                let userEmail = '';
+                
+                if (typeof AppState !== 'undefined' && AppState.user) {
+                    userId = AppState.user.id || AppState.user._id || '';
+                    userEmail = AppState.user.email || '';
+                } else {
+                    const storedUser = localStorage.getItem('user');
+                    if (storedUser) {
+                        try {
+                            const parsedUser = JSON.parse(storedUser);
+                            userId = parsedUser.id || parsedUser._id || '';
+                            userEmail = parsedUser.email || '';
+                        } catch (e) {
+                            console.error('Error parsing user from localStorage:', e);
+                        }
+                    }
+                }
+                
+                // Try to fetch user's most recent order
+                if (userId || userEmail) {
+                    const endpoint = userId ? `/api/orders/user/${userId}` : `/api/orders/email/${encodeURIComponent(userEmail)}`;
+                    const response = await fetch(endpoint);
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data && data.success && data.orders && data.orders.length > 0) {
+                            // Return the most recent order
+                            return data.orders[0];
+                        }
+                    }
+                }
+                
+                return null;
+            } catch (error) {
+                console.error('Error getting most recent order:', error);
+                return null;
+            }
+        }
+        
+        // Update the UI with order details
+        async function updateOrderUI() {
+            const orderContainer = document.querySelector('.receipt-details');
+            const orderTotal = document.querySelector('.receipt-total');
+            const successHeader = document.querySelector('.success-header');
+            const successMessage = document.querySelector('.success-message');
+            
+            if (!orderContainer || !orderTotal || !successHeader || !successMessage) {
+                console.error('Required DOM elements not found');
+                return;
+            }
+            
+            // Show loading state
+            orderContainer.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div><p class="mt-2">Loading order details...</p></div>';
+            
+            try {
+                let order = null;
+                
+                // Try to fetch order details if we have an order ID
+                if (orderId) {
+                    order = await fetchOrderDetails(orderId);
+                } 
+                
+                // If no order found, try to get the most recent order for the user
+                if (!order) {
+                    console.log('No order found with ID, trying to get most recent order');
+                    order = await getMostRecentOrder();
+                }
+                
+                // If still no order, show a generic success message
+                if (!order) {
+                    console.log('No order details available, showing generic success message');
+                    showGenericSuccessMessage();
+                    return;
+                }
+                
+                console.log('Order details loaded:', order);
+                
+                // Debug: Log the items structure
+                console.log('Order items:', order.items);
+                if (order.items && Array.isArray(order.items)) {
+                    console.log('Items array length:', order.items.length);
+                    order.items.forEach((item, index) => {
+                        console.log(`Item ${index + 1}:`, {
+                            name: item.name,
+                            price: item.price,
+                            quantity: item.quantity,
+                            image: item.image,
+                            productId: item.productId || item._id,
+                            rawItem: item
+                        });
+                    });
+                } else {
+                    console.warn('No items array found in order or items is not an array');
+                }
+                
+                // Update success header with order number if available
+                if (order.orderNumber) {
+                    const orderNumberEl = document.createElement('div');
+                    orderNumberEl.className = 'order-number mt-2';
+                    orderNumberEl.textContent = `Order #${order.orderNumber}`;
+                    successHeader.appendChild(orderNumberEl);
+                }
+                
+                // Get user information from order, AppState, or localStorage
+                let userName = order.userName || '';
+                let userEmail = order.userEmail || '';
+                
+                if (!userName || !userEmail) {
+                    if (typeof AppState !== 'undefined' && AppState.user) {
+                        userName = AppState.user.name || AppState.user.username || '';
+                        userEmail = AppState.user.email || '';
+                    } else {
+                        const storedUser = localStorage.getItem('user');
+                        if (storedUser) {
+                            try {
+                                const parsedUser = JSON.parse(storedUser);
+                                userName = parsedUser.name || parsedUser.username || '';
+                                userEmail = parsedUser.email || '';
+                            } catch (e) {
+                                console.error('Error parsing user from localStorage:', e);
+                            }
+                        }
+                    }
+                }
+                
+                // Ensure items array exists and has required fields
+                const items = Array.isArray(order.items) 
+                    ? order.items.map(item => ({
+                        productId: item.productId || item._id || 'unknown',
+                        name: item.name || 'Product',
+                        price: Number(item.price) || 0,
+                        quantity: Number(item.quantity) || 1,
+                        image: item.image || '/images/product-placeholder.jpg',
+                        ...item
+                    }))
+                    : [];
+                
+                // Build order items HTML
+                const itemsHTML = items.length > 0 
+                    ? items.map(item => `
+                        <div class="receipt-row mb-2">
+                            <div class="d-flex justify-content-between w-100 align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <img src="${item.image}" alt="${item.name}" class="me-2" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                                    <span>${item.quantity} x ${item.name}</span>
+                                </div>
+                                <span class="ms-2">${formatCurrency(item.price * item.quantity * 100)}</span>
+                            </div>
+                        </div>
+                    `).join('')
+                    : '<div class="receipt-row text-muted">No items found in this order</div>';
+                
+                // Format dates
+                const orderDate = order.createdAt ? new Date(order.createdAt) : new Date();
+                const formattedDate = orderDate.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                // Format shipping address if available
+                let shippingAddress = 'N/A';
+                if (order.shippingAddress) {
+                    const addr = order.shippingAddress;
+                    const addrParts = [
+                        addr.street,
+                        addr.city,
+                        addr.state,
+                        addr.postalCode,
+                        addr.country
+                    ].filter(Boolean);
+                    shippingAddress = addrParts.join(', ');
+                }
+                
+                // Update order details with user information and order items
+                orderContainer.innerHTML = `
+                    <div class="receipt-section">
+                        <h6 class="receipt-section-title">Order Information</h6>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Order ID:</span>
+                            <span class="receipt-value">${order.orderNumber || orderId || 'N/A'}</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Transaction ID:</span>
+                            <span class="receipt-value">${order.paymentId || txnId || 'N/A'}</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Status:</span>
+                            <span class="receipt-value text-success fw-bold">${(order.status || 'Completed').charAt(0).toUpperCase() + (order.status || 'Completed').slice(1)}</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Date:</span>
+                            <span class="receipt-value">${formattedDate}</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Payment Method:</span>
+                            <span class="receipt-value">${order.paymentMethod ? order.paymentMethod.charAt(0).toUpperCase() + order.paymentMethod.slice(1) : 'Khalti'}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="receipt-section mt-4">
+                        <h6 class="receipt-section-title">Customer Information</h6>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Name:</span>
+                            <span class="receipt-value">${userName || 'N/A'}</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Email:</span>
+                            <span class="receipt-value">${userEmail || 'N/A'}</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Shipping Address:</span>
+                            <span class="receipt-value">${shippingAddress}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="receipt-section mt-4">
+                        <h6 class="receipt-section-title">Order Summary</h6>
+                        <div class="w-100">
+                            ${itemsHTML}
+                        </div>
+                    </div>
+                `;
+                
+                // Update total
+                const totalAmount = order.totalAmount || (amount ? amount / 100 : 0);
+                orderTotal.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">Total Amount:</span>
+                        <span class="fs-5 fw-bold">${formatCurrency(totalAmount * 100)}</span>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Error updating order UI:', error);
+                
+                // Fallback to URL parameters if order fetch fails
+                orderContainer.innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        We're having trouble loading your order details. Here's what we know:
+                    </div>
+                    <div class="receipt-row mt-3">
+                        <span class="receipt-label">Order ID:</span>
+                        <span class="receipt-value">${orderId || 'N/A'}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Transaction ID:</span>
+                        <span class="receipt-value">${txnId || 'N/A'}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Status:</span>
+                        <span class="receipt-value text-success">Payment Processed</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Amount:</span>
+                        <span class="receipt-value">${amount ? formatCurrency(amount) : 'N/A'}</span>
+                    </div>
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        Your payment was successful. We've received your order and will process it shortly.
+                        You'll receive an email confirmation with all the details.
+                    </div>
+                `;
+                
+                if (amount) {
+                    orderTotal.textContent = `Total: ${formatCurrency(amount)}`;
+                } else {
+                    orderTotal.textContent = '';
+                }
+            }
+        }
+        
+        // Call the function to update the UI when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            updateOrderUI();
+        });
+        
+        // Format the current date
+        const currentDate = new Date();
+        const formattedDate = currentDate.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        const formattedTime = currentDate.toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        
+        // Get user data from localStorage
+        let customerName = 'Guest';
+        let customerEmail = 'Not provided';
+        
+        try {
+            const userData = JSON.parse(localStorage.getItem('user') || '{}');
+            if (userData.name) customerName = userData.name;
+            if (userData.email) customerEmail = userData.email;
+        } catch (error) {
+            console.error('Error getting user data:', error);
+        }
+        
+        // Populate receipt with order details
+        document.getElementById('receipt-date').textContent = `${formattedDate} at ${formattedTime}`;
+        document.getElementById('receipt-order-id').textContent = orderId || 'N/A';
+        document.getElementById('receipt-txn-id').textContent = txnId || 'N/A';
+        document.getElementById('receipt-customer').textContent = customerName;
+        document.getElementById('receipt-email').textContent = customerEmail;
+        
+        // Format amount with proper currency
+        const formattedAmount = amount ? `Rs. ${(parseInt(amount) / 100).toFixed(2)}` : 'N/A';
+        document.getElementById('receipt-amount').textContent = formattedAmount;
+        
+        // Function to print receipt
+        function printReceipt() {
+            window.print();
+        }
+        
+        // Function to show a generic success message when order details can't be loaded
+        function showGenericSuccessMessage() {
+            const orderContainer = document.querySelector('.receipt-details');
+            const orderTotal = document.querySelector('.receipt-total');
+            const successHeader = document.querySelector('.success-header');
+            
+            if (!orderContainer || !orderTotal || !successHeader) return;
+            
+            // Update the success header
+            successHeader.innerHTML = `
+                <h1><i class="bi bi-check-circle-fill me-2"></i>Payment Successful!</h1>
+                <p class="mb-0">Thank you for your purchase!</p>
+            `;
+            
+            // Show a friendly message with the transaction ID if available
+            orderContainer.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    Your payment of ${amount ? formatCurrency(amount) : ''} was successful!
+                </div>
+                <div class="receipt-details">
+                    <div class="receipt-row">
+                        <span class="receipt-label">Transaction ID:</span>
+                        <span class="receipt-value">${txnId || 'N/A'}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Status:</span>
+                        <span class="receipt-value text-success fw-bold">Completed</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="receipt-label">Date:</span>
+                        <span class="receipt-value">${new Date().toLocaleString()}</span>
+                    </div>
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        Your order has been received and is being processed. You will receive a confirmation email with all the details shortly.
+                    </div>
+                </div>
+            `;
+            
+            // Update the total
+            if (amount) {
+                orderTotal.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">Total Amount:</span>
+                        <span class="fs-5 fw-bold">${formatCurrency(amount)}</span>
+                    </div>
+                `;
+            } else {
+                orderTotal.innerHTML = '';
+            }
+            
+            // Show the print and download buttons
+            const actionButtons = document.querySelector('.action-buttons');
+            if (actionButtons) {
+                actionButtons.innerHTML = `
+                    <button onclick="window.print()" class="btn btn-primary me-2">
+                        <i class="bi bi-printer-fill me-2"></i>Print Receipt
+                    </button>
+                    <button onclick="downloadPDF()" class="btn btn-outline-primary">
+                        <i class="bi bi-download me-2"></i>Download PDF
+                    </button>
+                `;
+            }
+        }
+        
+        // Function to download receipt as PDF
+        function downloadPDF() {
+            // Get the receipt element
+            const receipt = document.getElementById('receipt');
+            
+            // Configure PDF options
+            const options = {
+                margin: [10, 10, 10, 10],
+                filename: `Tail_Waggers_Receipt_${orderId || 'Order'}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            // Generate and download PDF
+            html2pdf()
+                .from(receipt)
+                .set(options)
+                .save()
+                .catch(error => {
+                    console.error('Error generating PDF:', error);
+                    alert('There was an error generating the PDF. Please try again.');
+                });
+        }
+        
+        // Clear the cart in localStorage
+        function clearCart() {
+            try {
+                // Get user data
+                const userData = JSON.parse(localStorage.getItem('user') || '{}');
+                const userId = userData.id || userData._id;
+                
+                // Clear cart in localStorage
+                localStorage.removeItem('cart');
+                
+                // Also clear user-specific cart if it exists
+                if (userId) {
+                    localStorage.removeItem(`cart_${userId}`);
+                }
+                
+                console.log('Cart cleared successfully after payment');
+                
+                // Update cart count display if the function exists
+                if (typeof updateCartCount === 'function') {
+                    updateCartCount(0);
+                }
+            } catch (error) {
+                console.error('Error clearing cart:', error);
+            }
+        }
+        
+        // Execute immediately
+        clearCart();
+        
+        // Refresh user data to include the new order
+        function refreshUserData() {
+            try {
+                // Force refresh user data when they view orders
+                localStorage.setItem('forceRefreshOrders', 'true');
+                console.log('Set flag to refresh orders data');
+            } catch (error) {
+                console.error('Error setting refresh flag:', error);
+            }
+        }
+        
+        // Execute immediately
+        refreshUserData();
+    </script>
+</body>
+</html>

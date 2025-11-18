@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tail Waggers - Your Online Pet Shop</title>
+    <link rel="icon" type="image/png" href="images/heading.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Hide all Quick View overlays, pet info buttons, and pet video buttons */
+        .quick-view-overlay, .quick-view-btn, .pet-info-btn, .pet-video-btn {
+            display: none !important;
+        }
+        
+        :root {
+            --primary-color: #ff7e2e;
+            --secondary-color: #4a9d5c;
+            --dark-color: #333333;
+            --light-color: #f8f9fa;
+            --accent-color: #6547ff;
+            --bg-gradient: linear-gradient(135deg, #f9f9f9 0%, #f0f0f0 100%);
+            --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #333 0%, #222 100%);
+            padding: 0.5rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+        }
+        
+        .brand-text {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: white;
+            margin-left: 12px;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-link {
+            color: #e0e0e0 !important;
+            font-weight: 500;
+            padding: 0.8rem 1.2rem !important;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-link i {
+            font-size: 1.1rem;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary-color);
+            color: white !important;
+        }
+        
+        .suggestions {
+            position: absolute;
+            z-index: 1000;
+            background-color: white;
+            width: calc(100% - 30px);
+            max-width: 600px;
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 0.25rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 5px;
+            display: none;
+            border: 1px solid #dee2e6;
+            left: 15px;
+        }
+        
+        .suggestion-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s;
+        }
+        
+        .suggestion-item:hover {
+            background-color: #f8f9fa;
+            color: var(--primary-color);
+        }
+        
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        
+        #searchInput:focus + button + #suggestions {
+            display: block;
+        }
+        
+        .search-input {
+            transition: all 0.3s ease;
+            border: 1px solid #ced4da;
+        }
+        
+        .search-input:focus {
+            box-shadow: 0 0 0 0.25rem rgba(255, 126, 46, 0.25);
+            border-color: var(--primary-color);
+        }
+        
+        @keyframes search-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 126, 46, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 126, 46, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 126, 46, 0); }
+        }
+        
+        /* Add a pulse animation to the search button on hover */
+        .btn-outline-primary:hover {
+            animation: search-pulse 1.5s infinite;
+        }
+        
+        /* Wishlist button styling */
+        .wishlist-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .wishlist-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: scale(1.1);
+        }
+        
+        .wishlist-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .wishlist-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background: linear-gradient(135deg, #333 0%, #222 100%);
+            padding: 30px 0 20px; /* Reduced top padding from 70px to 30px */
+            position: relative;
+            margin-top: 0; /* Changed from 80px to remove the white space */
+        }
+        
+        .footer:before {
+            display: none; /* Hide the default wave to prevent visual conflicts with our transition */
+        }
+        
+        .footer-title {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .footer-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--primary-color);
+        }
+        
+        .footer p {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .footer-link {
+            display: block;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .footer-link:before {
+            content: '\f054';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 12px;
+            color: var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+        
+        .footer-link:hover {
+            padding-left: 25px;
+        }
+        
+        .footer-link:hover:before {
+            transform: translateX(5px);
+        }
+        
+        .animated-link {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .animated-link:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+        
+        .animated-link:hover:after {
+            width: 100%;
+        }
+        
+        .footer-logo {
+            width: 120px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+        
+        .footer-select {
+            background: rgba(255, 255, 255, 0.05);
+            margin-right: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 30px;
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 99;
+            display: none;
+            transition: all 0.3s ease;
+        }
+        
+        .back-to-top a {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .back-to-top a:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .back-to-top i {
+            font-size: 24px;
+        }
+        
+        .animated-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .animated-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        @keyframes dogAnimation {
+            0% { transform: rotateY(0deg) translateX(0); }
+            25% { transform: rotateY(5deg) translateX(10px); }
+            50% { transform: rotateY(0deg) translateX(0); }
+            75% { transform: rotateY(-5deg) translateX(-10px); }
+            100% { transform: rotateY(0deg) translateX(0); }
+        }
+        
+        @keyframes float1 {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+            50% { transform: translate(20px, -20px) scale(1.2); opacity: 0.9; }
+            100% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+        }
+        
+        @keyframes float2 {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+            50% { transform: translate(-15px, -10px) scale(1.1); opacity: 0.8; }
+            100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+        }
+        
+        @keyframes float3 {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+            50% { transform: translate(10px, -15px) scale(1.3); opacity: 0.9; }
+            100% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+        }
+        
+        @keyframes float4 {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+            50% { transform: translate(-20px, -5px) scale(1.2); opacity: 1; }
+            100% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+        }
+        
+        .pet-welcome-container:hover .dog-3d {
+            animation-play-state: paused;
+        }
+        
+        .pet-welcome-container:hover .bubble {
+            animation-play-state: paused;
+        }
+        
+        .pet-image {
+            transition: transform 0.3s ease;
+        }
+        
+        .pet-welcome-container:hover .pet-image {
+            transform: translateZ(30px) scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+        <symbol id="home" viewBox="0 0 16 16">
+            <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/>
+        </symbol>
+        <symbol id="speedometer2" viewBox="0 0 16 16">
+            <path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4zM3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707zM2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10zm9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5zm.754-4.246a.389.389 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.389.389 0 0 0-.029-.518z"/>
+            <path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A7.988 7.988 0 0 1 0 10zm8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3z"/>
+        </symbol>
+        <symbol id="grid" viewBox="0 0 16 16">
+            <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3z"/>
+        </symbol>
+    </svg>
+
+    <header>
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">
+                    <img src="images/heading.png" alt="Tail Waggers Logo" width="100" height="80">
+                    <span class="brand-text">Tail Waggers</span>
+                </a>
+                
+                <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="index.html">
+                                <i class="bi bi-house-fill"></i>
+                                Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="about.html">
+                                <i class="bi bi-info-circle-fill"></i>
+                                About Us
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#contact">
+                                <i class="bi bi-envelope-fill"></i>
+                                Contact
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="shop-by-pet.html">
+                                <i class="bi bi-shop"></i>
+                                Shop by Pet
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="pet-essence.html">
+                                <i class="bi bi-droplet-fill"></i>
+                                PetEssence
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="user.html">
+                                <i class="bi bi-person-circle"></i>
+                                User
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="px-3 py-2 border-bottom mb-3 bg-light">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center">
+                <!-- 3D Pet Welcome Animation replacing search form -->
+                <div class="col-12 col-lg-6 mb-2 mb-lg-0 me-lg-auto position-relative">
+                    <div class="pet-welcome-container" style="height: 60px; overflow: hidden; position: relative;">
+                        <!-- Simplified, more elegant welcome animation -->
+                        <div class="welcome-container" style="position: relative; height: 100%; display: flex; align-items: center;">
+                            <h2 class="welcome-text m-0" style="font-size: 24px; font-weight: 600; background: linear-gradient(135deg, #ff7e2e 0%, #ff5722 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: fadeIn 1s ease-in-out;">Welcome to Tail Waggers!</h2>
+                            
+                            <!-- Decorative elements -->
+                            <div class="decorative-elements" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; overflow: hidden;">
+                                <!-- Elegant paw print (using custom styling rather than GitHub icons) -->
+                                <div style="position: absolute; top: 15px; right: 40px; width: 12px; height: 12px; background-color: rgba(255,126,46,0.7); border-radius: 50%; box-shadow: 0 0 5px rgba(255,126,46,0.3);"></div>
+                                <div style="position: absolute; top: 10px; right: 60px; width: 8px; height: 8px; background-color: rgba(255,126,46,0.6); border-radius: 50%; box-shadow: 0 0 3px rgba(255,126,46,0.3);"></div>
+                                <div style="position: absolute; top: 20px; right: 75px; width: 10px; height: 10px; background-color: rgba(255,126,46,0.6); border-radius: 50%; box-shadow: 0 0 4px rgba(255,126,46,0.3);"></div>
+                                
+                                <!-- Subtle accent line -->
+                                <div style="position: absolute; bottom: 12px; left: 0; width: 80%; height: 2px; background: linear-gradient(90deg, rgba(255,126,46,0.7), rgba(255,126,46,0) 100%);"></div>
+                                
+                                <!-- Subtle decorative shapes -->
+                                <div style="position: absolute; top: 35px; left: 280px; width: 25px; height: 25px; border: 2px solid rgba(255,126,46,0.2); border-radius: 50%; transform: rotate(-15deg);"></div>
+                                <div style="position: absolute; top: 20px; left: 320px; width: 15px; height: 15px; border: 1px solid rgba(255,126,46,0.15); transform: rotate(45deg);"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-end auth-buttons">
+                    <a href="cart.html" class="btn btn-outline-dark me-2 cart-btn" id="cartBtn">
+                        <i class="bi bi-cart"></i> Cart <span class="badge bg-primary cart-count">0</span>
+                    </a>
+                    <a href="login.html" class="btn btn-outline-dark me-2" id="loginBtn">Login</a>
+                    <a href="signup.html" class="btn btn-primary" id="signupBtn">Sign-up</a>
+                </div>
+            </div>
+            
+            <!-- Remove the duplicate animations -->
+        </div>
+    </header>
+
+    <div id="carouselExampleAutoplaying" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="images/123.jpg" class="d-block w-100 carousel-img" alt="Happy Dogs at Tail Waggers" loading="eager" width="1200" height="600">
+                <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                    <h1 class="text-white">Welcome to Tail Waggers</h1>
+                    <p class="text-white">Discover happy, healthy pets and premium care products!</p>
+                    <a href="#popular" class="btn btn-primary btn-lg animated-btn">Explore Now</a>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="images/dogp.jpg" class="d-block w-100 carousel-img" alt="Pet Products at Tail Waggers" loading="eager" width="1200" height="600">
+                <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                    <h1 class="text-white">Premium Pet Products</h1>
+                    <p class="text-white">Shop toys, food, and accessories for your furry friends.</p>
+                    <a href="shop-by-pet.html" class="btn btn-primary btn-lg animated-btn">Shop Now</a>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="images/peta.jpg" class="d-block w-100 carousel-img" alt="Pet Accessories at Tail Waggers" loading="eager" width="1200" height="600">
+                <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                    <h1 class="text-white">Stylish Pet Accessories</h1>
+                    <p class="text-white">Outfit your pet with the latest trends and essentials.</p>
+                    <a href="shop-by-pet.html" class="btn btn-primary btn-lg animated-btn">Browse Accessories</a>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev animated-btn" type="button" data-bs-target="#carouselExampleAutoplaying" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next animated-btn" type="button" data-bs-target="#carouselExampleAutoplaying" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#carouselExampleAutoplaying" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#carouselExampleAutoplaying" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#carouselExampleAutoplaying" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        </div>
+    </div>
+
+    <!-- Transition between Banner and Popular Pets section -->
+    <div class="section-transition position-relative" style="height: 120px; overflow: hidden; margin-bottom: -1px;">
+        <!-- Gradient background with teal/purple blend -->
+        <div class="position-absolute w-100 h-100" style="background: linear-gradient(135deg, #6547FF 0%, #4a9d5c 100%); opacity: 0.2;"></div>
+        
+        <!-- Bold diagonal divider -->
+        <svg viewBox="0 0 1200 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position: absolute; bottom: 0; width: 100%; height: 120px;">
+            <path d="M1200 0L0 0 598.97 114.72 1200 0z" fill="#e9ecef"></path>
+        </svg>
+        
+        <!-- Moving dots effect - horizontal line -->
+        <div class="position-absolute" style="left: 0; right: 0; top: 50%; height: 2px;">
+            <div class="position-absolute rounded-circle" style="width: 8px; height: 8px; background-color: #ff7e2e; top: -3px; left: 5%; box-shadow: 0 0 10px #ff7e2e;"></div>
+            <div class="position-absolute rounded-circle" style="width: 12px; height: 12px; background-color: #ff7e2e; top: -5px; left: 15%; box-shadow: 0 0 15px #ff7e2e;"></div>
+            <div class="position-absolute rounded-circle" style="width: 6px; height: 6px; background-color: #ff7e2e; top: -2px; left: 25%; box-shadow: 0 0 8px #ff7e2e;"></div>
+            <div class="position-absolute rounded-circle" style="width: 10px; height: 10px; background-color: #ff7e2e; top: -4px; left: 40%; box-shadow: 0 0 12px #ff7e2e;"></div>
+            <div class="position-absolute rounded-circle" style="width: 8px; height: 8px; background-color: #ff7e2e; top: -3px; left: 55%; box-shadow: 0 0 10px #ff7e2e;"></div>
+            <div class="position-absolute rounded-circle" style="width: 14px; height: 14px; background-color: #ff7e2e; top: -6px; left: 70%; box-shadow: 0 0 16px #ff7e2e;"></div>
+            <div class="position-absolute rounded-circle" style="width: 7px; height: 7px; background-color: #ff7e2e; top: -3px; left: 85%; box-shadow: 0 0 9px #ff7e2e;"></div>
+            <div class="position-absolute rounded-circle" style="width: 10px; height: 10px; background-color: #ff7e2e; top: -4px; left: 95%; box-shadow: 0 0 12px #ff7e2e;"></div>
+        </div>
+        
+        <!-- Paw prints trail -->
+        <div class="position-absolute d-flex" style="top: 25%; left: 5%; transform: rotate(5deg);">
+            <i class="bi bi-github me-4" style="font-size: 16px; color: #333; opacity: 0.3;"></i>
+            <i class="bi bi-github me-4" style="font-size: 18px; color: #333; opacity: 0.4;"></i>
+            <i class="bi bi-github me-4" style="font-size: 20px; color: #333; opacity: 0.5;"></i>
+            <i class="bi bi-github me-4" style="font-size: 22px; color: #333; opacity: 0.6;"></i>
+            <i class="bi bi-github" style="font-size: 24px; color: #333; opacity: 0.7;"></i>
+        </div>
+        
+        <div class="position-absolute d-flex" style="bottom: 30%; right: 5%; transform: rotate(-5deg);">
+            <i class="bi bi-github me-4" style="font-size: 24px; color: #333; opacity: 0.7;"></i>
+            <i class="bi bi-github me-4" style="font-size: 22px; color: #333; opacity: 0.6;"></i>
+            <i class="bi bi-github me-4" style="font-size: 20px; color: #333; opacity: 0.5;"></i>
+            <i class="bi bi-github me-4" style="font-size: 18px; color: #333; opacity: 0.4;"></i>
+            <i class="bi bi-github" style="font-size: 16px; color: #333; opacity: 0.3;"></i>
+        </div>
+        
+        <!-- Geometric elements -->
+        <div class="position-absolute" style="width: 30px; height: 30px; border: 2px solid rgba(255, 126, 46, 0.5); transform: rotate(45deg); top: 20%; left: 30%;"></div>
+        <div class="position-absolute" style="width: 20px; height: 20px; border: 2px solid rgba(255, 126, 46, 0.5); transform: rotate(45deg); top: 60%; left: 65%;"></div>
+        <div class="position-absolute rounded-circle" style="width: 35px; height: 35px; border: 2px solid rgba(74, 157, 92, 0.5); top: 15%; left: 80%;"></div>
+        <div class="position-absolute rounded-circle" style="width: 25px; height: 25px; border: 2px solid rgba(74, 157, 92, 0.5); top: 65%; left: 15%;"></div>
+    </div>
+
+    <!-- Enhanced Popular Pets Section -->
+    <section class="categories py-5" id="popular" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+        <div class="container">
+            <!-- Section Header with Animation -->
+            <div class="section-header text-center mb-5 overflow-hidden">
+                <span class="badge bg-primary px-3 py-2 mb-2" style="transform: rotate(-2deg); display: inline-block;">Most Loved</span>
+                <h2 class="category-title display-4 mb-3 position-relative d-inline-block">
+                    Popular Pets
+                    <span class="position-absolute" style="height: 6px; width: 40%; background-color: rgba(255, 126, 46, 0.6); bottom: 0; left: 30%; border-radius: 3px;"></span>
+                </h2>
+                <p class="text-muted col-md-8 mx-auto">Find your perfect companion from our most beloved pet breeds, each known for their wonderful temperament and family-friendly nature.</p>
+            </div>
+            
+            <!-- Pet Cards with Enhanced Styling -->
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="col">
+                    <div class="category-card rounded shadow-lg border-0 h-100 position-relative pet-card overflow-hidden" style="transition: all 0.4s ease;">
+                        <!-- Ribbon -->
+                        <div class="position-absolute" style="top: 15px; right: -30px; transform: rotate(45deg); background-color: var(--primary-color); color: white; padding: 5px 30px; font-size: 0.8rem; z-index: 1;">
+                            FRIENDLY
+                        </div>
+                        
+                        <!-- Pet Image with Hover Effect -->
+                        <div class="overflow-hidden position-relative">
+                            <img src="images/box3_image.jpg" class="category-img rounded-top w-100" alt="Labrador Retriever" loading="lazy" style="height: 280px; object-fit: cover; transition: transform 0.6s ease, filter 0.6s ease;">
+                            <div class="position-absolute start-0 bottom-0 end-0 p-3 text-white d-flex justify-content-between align-items-center" style="background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);">
+                                <div>
+                    </div>
+                                <button class="btn btn-sm btn-primary rounded-circle pet-info-btn" data-bs-toggle="tooltip" data-bs-placement="top" title="Quick Info" style="width: 32px; height: 32px;">
+                                    <i class="bi bi-info"></i>
+                                </button>
+                </div>
+                        </div>
+                        
+                        <!-- Card Body with Enhanced Info -->
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h4 class="card-title mb-0">Labrador Retriever</h4>
+                                <span class="badge bg-primary">Rs.800–Rs.1,200</span>
+                            </div>
+                            
+                            <p class="card-text text-muted">Friendly, energetic, and perfect for families. Available in black, yellow, and chocolate, they're loyal, love outdoor activities, and are easy to train.</p>
+                            
+                            <!-- Pet Characteristics -->
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 55–80 lbs</span>
+                                <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 10–12 years</span>
+                                <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-activity me-1"></i> High Energy</span>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <button class="btn btn-primary animated-btn add-to-cart-btn" data-id="labrador_retriever" data-name="Labrador Retriever" data-price="1000" data-image="images/box3_image.jpg">
+                                    <span>Add to Cart</span>
+                                    <i class="bi bi-cart-plus ms-2"></i>
+                                </button>
+                                <button class="btn btn-outline-primary rounded-circle wishlist-btn" data-bs-toggle="tooltip" data-bs-placement="top" title="Add to Wishlist">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col">
+                    <div class="category-card rounded shadow-lg border-0 h-100 position-relative pet-card overflow-hidden" style="transition: all 0.4s ease;">
+                        <!-- Ribbon -->
+                        <div class="position-absolute" style="top: 15px; right: -30px; transform: rotate(45deg); background-color: var(--primary-color); color: white; padding: 5px 30px; font-size: 0.8rem; z-index: 1;">
+                            INTELLIGENT
+                        </div>
+                        
+                        <!-- Pet Image with Hover Effect -->
+                        <div class="overflow-hidden position-relative">
+                            <img src="images/box8_image.jpg" class="category-img rounded-top w-100" alt="Golden Retriever" loading="lazy" style="height: 280px; object-fit: cover; transition: transform 0.6s ease, filter 0.6s ease;">
+                            <div class="position-absolute start-0 bottom-0 end-0 p-3 text-white d-flex justify-content-between align-items-center" style="background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);">
+                                <div>
+
+                    </div>
+                                <button class="btn btn-sm btn-primary rounded-circle pet-info-btn" data-bs-toggle="tooltip" data-bs-placement="top" title="Quick Info" style="width: 32px; height: 32px;">
+                                    <i class="bi bi-info"></i>
+                                </button>
+                </div>
+                        </div>
+                        
+                        <!-- Card Body with Enhanced Info -->
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h4 class="card-title mb-0">Golden Retriever</h4>
+                                <span class="badge bg-primary">Rs.900–Rs.1,500</span>
+                            </div>
+                            
+                            <p class="card-text text-muted">Loyal, intelligent, and gentle. Ideal for active families, they excel in obedience, are great with kids, and love swimming.</p>
+                            
+                            <!-- Pet Characteristics -->
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 55–75 lbs</span>
+                                <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 10–12 years</span>
+                                <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-activity me-1"></i> High Energy</span>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <button class="btn btn-primary animated-btn add-to-cart-btn" data-id="golden_retriever" data-name="Golden Retriever" data-price="1200" data-image="images/box8_image.jpg">
+                                    <span>Add to Cart</span>
+                                    <i class="bi bi-cart-plus ms-2"></i>
+                                </button>
+                                <button class="btn btn-outline-primary rounded-circle wishlist-btn" data-bs-toggle="tooltip" data-bs-placement="top" title="Add to Wishlist">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col">
+                    <div class="category-card rounded shadow-lg border-0 h-100 position-relative pet-card overflow-hidden" style="transition: all 0.4s ease;">
+                        <!-- Ribbon -->
+                        <div class="position-absolute" style="top: 15px; right: -30px; transform: rotate(45deg); background-color: var(--primary-color); color: white; padding: 5px 30px; font-size: 0.8rem; z-index: 1;">
+                            AFFECTIONATE
+                        </div>
+                        
+                        <!-- Pet Image with Hover Effect -->
+                        <div class="overflow-hidden position-relative">
+                            <img src="images/box5_image.jpg" class="category-img rounded-top w-100" alt="Pug Female" loading="lazy" style="height: 280px; object-fit: cover; transition: transform 0.6s ease, filter 0.6s ease;">
+                            <div class="position-absolute start-0 bottom-0 end-0 p-3 text-white d-flex justify-content-between align-items-center" style="background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);">
+                                <div>
+
+                    </div>
+                                <button class="btn btn-sm btn-primary rounded-circle pet-info-btn" data-bs-toggle="tooltip" data-bs-placement="top" title="Quick Info" style="width: 32px; height: 32px;">
+                                    <i class="bi bi-info"></i>
+                                </button>
+                </div>
+                        </div>
+                        
+                        <!-- Card Body with Enhanced Info -->
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h4 class="card-title mb-0">Pug Female</h4>
+                                <span class="badge bg-primary">Rs.600–Rs.1,000</span>
+                            </div>
+                            
+                            <p class="card-text text-muted">Charming, playful, and low-maintenance with a distinctive face. Great for apartments, they're affectionate, social, and love cuddling.</p>
+                            
+                            <!-- Pet Characteristics -->
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 14–18 lbs</span>
+                                <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 12–15 years</span>
+                                <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-activity me-1"></i> Low Energy</span>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <button class="btn btn-primary animated-btn add-to-cart-btn" data-id="pug_female" data-name="Pug Female" data-price="800" data-image="images/box5_image.jpg">
+                                    <span>Add to Cart</span>
+                                    <i class="bi bi-cart-plus ms-2"></i>
+                                </button>
+                                <button class="btn btn-outline-primary rounded-circle wishlist-btn" data-bs-toggle="tooltip" data-bs-placement="top" title="Add to Wishlist">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- View All Button -->
+            <div class="text-center mt-5">
+                <a href="shop-by-pet.html" class="btn btn-lg btn-outline-primary px-4 py-2 animated-btn">
+                    <span>View All Popular Pets</span>
+                    <i class="bi bi-grid-3x3-gap ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transition between Popular Pets and Rare Pets sections -->
+    <div class="section-transition position-relative" style="height: 100px; overflow: hidden; margin-bottom: -1px; margin-top: -1px;">
+        <!-- Light to dark gradient transition -->
+        <div class="position-absolute w-100 h-100" style="background: linear-gradient(to bottom, #e9ecef 0%, #212529 100%);"></div>
+        
+        <!-- Paw print pattern overlay -->
+        <div class="position-absolute w-100 h-100" style="top: 0; left: 0; opacity: 0.05; overflow: hidden;">
+            <i class="bi bi-github position-absolute" style="font-size: 24px; color: white; top: 15%; left: 5%; transform: rotate(20deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 18px; color: white; top: 40%; left: 15%; transform: rotate(-15deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 28px; color: white; top: 20%; left: 25%; transform: rotate(10deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 22px; color: white; top: 50%; left: 35%; transform: rotate(25deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 26px; color: white; top: 10%; left: 45%; transform: rotate(-10deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 20px; color: white; top: 45%; left: 55%; transform: rotate(15deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 30px; color: white; top: 25%; left: 65%; transform: rotate(-20deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 22px; color: white; top: 55%; left: 75%; transform: rotate(10deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 26px; color: white; top: 30%; left: 85%; transform: rotate(-15deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 20px; color: white; top: 60%; left: 95%; transform: rotate(25deg);"></i>
+        </div>
+        
+        <!-- Diagonal wave effect -->
+        <svg preserveAspectRatio="none" viewBox="0 0 1200 120" xmlns="http://www.w3.org/2000/svg" style="position: absolute; bottom: 0; width: 100%; height: 40px;">
+            <path d="M985.66,92.83C906.67,72,823.78,31,743.84,14.19c-82.26-17.34-168.06-16.33-250.45.39-57.84,11.73-114,31.07-172,41.86A600.21,600.21,0,0,1,0,27.35V120H1200V95.8C1132.19,118.92,1055.71,111.31,985.66,92.83Z" fill="#212529"></path>
+        </svg>
+        
+        <!-- Sparkle effect -->
+        <div class="position-absolute" style="width: 4px; height: 4px; background-color: white; opacity: 0.7; border-radius: 50%; top: 20%; left: 10%; box-shadow: 0 0 5px 1px white;"></div>
+        <div class="position-absolute" style="width: 3px; height: 3px; background-color: white; opacity: 0.5; border-radius: 50%; top: 40%; left: 30%; box-shadow: 0 0 4px 1px white;"></div>
+        <div class="position-absolute" style="width: 5px; height: 5px; background-color: white; opacity: 0.6; border-radius: 50%; top: 15%; left: 50%; box-shadow: 0 0 6px 1px white;"></div>
+        <div class="position-absolute" style="width: 3px; height: 3px; background-color: white; opacity: 0.7; border-radius: 50%; top: 45%; left: 70%; box-shadow: 0 0 3px 1px white;"></div>
+        <div class="position-absolute" style="width: 4px; height: 4px; background-color: white; opacity: 0.5; border-radius: 50%; top: 25%; left: 90%; box-shadow: 0 0 5px 1px white;"></div>
+    </div>
+
+    <!-- Enhanced Rare Pets Section with Premium Design -->
+    <section class="categories py-5" id="rare" style="background: linear-gradient(135deg, #212529 0%, #343a40 100%); color: white; position: relative; overflow: hidden;">
+        <!-- Decorative Elements -->
+        <div class="position-absolute" style="width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,126,46,0.15) 0%, rgba(255,126,46,0) 70%); top: -100px; right: -100px; border-radius: 50%;"></div>
+        <div class="position-absolute" style="width: 200px; height: 200px; background: radial-gradient(circle, rgba(255,126,46,0.1) 0%, rgba(255,126,46,0) 70%); bottom: -50px; left: -50px; border-radius: 50%;"></div>
+        
+        <div class="container position-relative">
+            <!-- Section Header with Animation -->
+            <div class="section-header text-center mb-5">
+                <span class="badge bg-danger px-3 py-2 mb-2" style="transform: rotate(-2deg); display: inline-block;">Exclusive</span>
+                <h2 class="category-title display-4 mb-3 position-relative d-inline-block text-white">
+                    Rare Pets
+                    <span class="position-absolute" style="height: 6px; width: 40%; background-color: rgba(255, 126, 46, 0.7); bottom: 0; left: 30%; border-radius: 3px;"></span>
+                </h2>
+                <p class="text-white-50 col-md-8 mx-auto">Discover our collection of extraordinary and hard-to-find pet breeds, each bringing unique characteristics and exceptional companionship.</p>
+            </div>
+            
+            <!-- Premium Pet Cards with Enhanced Styling -->
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="col">
+                    <div class="category-card rounded shadow-lg h-100 position-relative pet-card overflow-hidden premium-card border-0" style="background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); transition: all 0.4s ease;">
+                        <!-- Premium Badge -->
+                        <div class="position-absolute" style="top: 20px; left: 20px; z-index: 3;">
+                            <span class="badge rounded-pill bg-danger px-3 py-2">
+                                <i class="bi bi-gem me-1"></i> Premium
+                            </span>
+                        </div>
+                        
+                        <!-- Pet Image with Hover Effect -->
+                        <div class="overflow-hidden position-relative">
+                            <img src="images/box2_image.jpg" class="w-100" alt="Rottweiler Female" loading="lazy" style="height: 300px; object-fit: cover; transition: transform 0.8s ease; filter: brightness(0.9);">
+                            <div class="position-absolute start-0 end-0 bottom-0 p-3 d-flex justify-content-between align-items-center" style="background: linear-gradient(0deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);">
+                                <div>
+                                    <span class="badge rounded-pill px-3 py-2" style="background-color: rgba(255,126,46,0.9);">RARE</span>
+                    </div>
+                                <div class="d-flex">
+                                    <button class="btn btn-sm btn-dark rounded-circle pet-compare-btn me-2" data-bs-toggle="tooltip" data-bs-placement="top" title="Compare" style="width: 32px; height: 32px;">
+                                        <i class="bi bi-arrow-left-right"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-dark rounded-circle pet-video-btn" data-bs-toggle="modal" data-bs-target="#petVideoModal" style="width: 32px; height: 32px;" title="Watch Video">
+                                        <i class="bi bi-play-fill"></i>
+                                    </button>
+                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Card Body with Enhanced Info -->
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h4 class="card-title mb-0 text-white">Rottweiler Female</h4>
+
+                            </div>
+                            
+                            <p class="card-text text-white-50">Powerful, loyal, and protective. Requires experienced owners, training, and exercise, but they're excellent guard dogs and family protectors.</p>
+                            
+                            <!-- Premium Badge with Price -->
+                            <div class="premium-price-badge p-2 mb-3 rounded" style="background: linear-gradient(135deg, #333 0%, #222 100%); border: 1px solid rgba(255,126,46,0.3);">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-white-50">Premium Pricing</small>
+                                        <div class="text-white fw-bold">Rs.1,200–Rs.2,000</div>
+                                    </div>
+                                    <div class="pet-details-list">
+                                        <small class="text-white-50 d-block"><i class="bi bi-rulers me-1"></i> 80–135 lbs</small>
+                                        <small class="text-white-50 d-block"><i class="bi bi-clock me-1"></i> 8–10 years</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Features List -->
+                            <div class="premium-features mb-3">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="text-white-50">Professional Training Available</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="text-white-50">Health Guarantee</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="text-white-50">Pedigree Documentation</span>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button class="btn btn-danger btn-lg animated-btn add-to-cart-btn" data-id="rottweiler_female" data-name="Rottweiler Female" data-price="1500" data-image="images/box2_image.jpg">
+                                    <span>Add to Cart</span>
+                                    <i class="bi bi-cart-plus ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col">
+                    <div class="category-card rounded shadow-lg h-100 position-relative pet-card overflow-hidden premium-card border-0" style="background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); transition: all 0.4s ease;">
+                        <!-- Premium Badge -->
+                        <div class="position-absolute" style="top: 20px; left: 20px; z-index: 3;">
+                            <span class="badge rounded-pill bg-danger px-3 py-2">
+                                <i class="bi bi-gem me-1"></i> Exotic
+                            </span>
+                        </div>
+                        
+                        <!-- Pet Image with Hover Effect -->
+                        <div class="overflow-hidden position-relative">
+                            <img src="images/box4_image.jpg" class="w-100" alt="Lhasa Apso Female" loading="lazy" style="height: 300px; object-fit: cover; transition: transform 0.8s ease; filter: brightness(0.9);">
+                            <div class="position-absolute start-0 end-0 bottom-0 p-3 d-flex justify-content-between align-items-center" style="background: linear-gradient(0deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);">
+                                <div>
+                                    <span class="badge rounded-pill px-3 py-2" style="background-color: rgba(255,126,46,0.9);">RARE</span>
+                    </div>
+                                <div class="d-flex">
+                                    <button class="btn btn-sm btn-dark rounded-circle pet-compare-btn me-2" data-bs-toggle="tooltip" data-bs-placement="top" title="Compare" style="width: 32px; height: 32px;">
+                                        <i class="bi bi-arrow-left-right"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-dark rounded-circle pet-video-btn" data-bs-toggle="modal" data-bs-target="#petVideoModal" style="width: 32px; height: 32px;" title="Watch Video">
+                                        <i class="bi bi-play-fill"></i>
+                                    </button>
+                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Card Body with Enhanced Info -->
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h4 class="card-title mb-0 text-white">Lhasa Apso Female</h4>
+
+                            </div>
+                            
+                            <p class="card-text text-white-50">Rare, small breed from Tibet with a long, silky coat. Alert, independent, and watchful, they require regular grooming.</p>
+                            
+                            <!-- Premium Badge with Price -->
+                            <div class="premium-price-badge p-2 mb-3 rounded" style="background: linear-gradient(135deg, #333 0%, #222 100%); border: 1px solid rgba(255,126,46,0.3);">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-white-50">Premium Pricing</small>
+                                        <div class="text-white fw-bold">Rs.1,000–Rs.1,800</div>
+                                    </div>
+                                    <div class="pet-details-list">
+                                        <small class="text-white-50 d-block"><i class="bi bi-rulers me-1"></i> 12–18 lbs</small>
+                                        <small class="text-white-50 d-block"><i class="bi bi-clock me-1"></i> 12–15 years</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Features List -->
+                            <div class="premium-features mb-3">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="text-white-50">Internationally Sourced</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="text-white-50">Health Guarantee</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="text-white-50">Grooming Guide Included</span>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button class="btn btn-danger btn-lg animated-btn add-to-cart-btn" data-id="lhasa_apso_female" data-name="Lhasa Apso Female" data-price="1400" data-image="images/box4_image.jpg">
+                                    <span>Add to Cart</span>
+                                    <i class="bi bi-cart-plus ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col">
+                    <div class="category-card rounded shadow-lg h-100 position-relative pet-card overflow-hidden premium-card border-0" style="background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); transition: all 0.4s ease;">
+                        <!-- Premium Badge -->
+                        <div class="position-absolute" style="top: 20px; left: 20px; z-index: 3;">
+                            <span class="badge rounded-pill bg-danger px-3 py-2">
+                                <i class="bi bi-gem me-1"></i> Limited
+                            </span>
+                        </div>
+                        
+                        <!-- Pet Image with Hover Effect -->
+                        <div class="overflow-hidden position-relative">
+                            <img src="images/box10_image.jpg" class="w-100" alt="Male Japanese Spitz" loading="lazy" style="height: 300px; object-fit: cover; transition: transform 0.8s ease; filter: brightness(0.9);">
+                            <div class="position-absolute start-0 end-0 bottom-0 p-3 d-flex justify-content-between align-items-center" style="background: linear-gradient(0deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);">
+                                <div>
+                                    <span class="badge rounded-pill px-3 py-2" style="background-color: rgba(255,126,46,0.9);">RARE</span>
+                    </div>
+                                <div class="d-flex">
+                                    <button class="btn btn-sm btn-dark rounded-circle pet-compare-btn me-2" data-bs-toggle="tooltip" data-bs-placement="top" title="Compare" style="width: 32px; height: 32px;">
+                                        <i class="bi bi-arrow-left-right"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-dark rounded-circle pet-video-btn" data-bs-toggle="modal" data-bs-target="#petVideoModal" style="width: 32px; height: 32px;" title="Watch Video">
+                                        <i class="bi bi-play-fill"></i>
+                                    </button>
+                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Card Body with Enhanced Info -->
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h4 class="card-title mb-0 text-white">Male Japanese Spitz</h4>
+
+                            </div>
+                            
+                            <p class="card-text text-white-50">Elegant, rare breed with a fluffy white coat. Intelligent, affectionate, and playful, they're less common but highly sought after.</p>
+                            
+                            <!-- Premium Badge with Price -->
+                            <div class="premium-price-badge p-2 mb-3 rounded" style="background: linear-gradient(135deg, #333 0%, #222 100%); border: 1px solid rgba(255,126,46,0.3);">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-white-50">Premium Pricing</small>
+                                        <div class="text-white fw-bold">Rs.1,200–Rs.2,200</div>
+                                    </div>
+                                    <div class="pet-details-list">
+                                        <small class="text-white-50 d-block"><i class="bi bi-rulers me-1"></i> 10–25 lbs</small>
+                                        <small class="text-white-50 d-block"><i class="bi bi-clock me-1"></i> 12–16 years</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Features List -->
+                            <div class="premium-features mb-3">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="text-white-50">Limited Availability</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="text-white-50">Health Guarantee</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="text-white-50">Premium Care Package</span>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button class="btn btn-danger btn-lg animated-btn add-to-cart-btn" data-id="japanese_spitz_male" data-name="Male Japanese Spitz" data-price="1700" data-image="images/box10_image.jpg">
+                                    <span>Add to Cart</span>
+                                    <i class="bi bi-cart-plus ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Premium Collection Button -->
+            <div class="text-center mt-5">
+                <a href="shop-by-pet.html#rare" class="btn btn-outline-light btn-lg px-4 py-2 animated-btn premium-btn" style="border: 2px solid rgba(255,126,46,0.5); box-shadow: 0 0 10px rgba(255,126,46,0.2);">
+                    <span>Explore Premium Collection</span>
+                    <i class="bi bi-gem ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transition between Rare Pets and Featured Products sections -->
+    <div class="section-transition position-relative" style="height: 120px; overflow: hidden; margin-top: -1px; margin-bottom: -1px;">
+        <!-- Dark to light gradient background -->
+        <div class="position-absolute w-100 h-100" style="background: linear-gradient(to bottom, #343a40 0%, #ffffff 100%);"></div>
+        
+        <!-- Curved line separator -->
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position: absolute; bottom: 0; width: 100%; height: 60px;">
+            <path d="M0,64L80,69.3C160,75,320,85,480,85.3C640,85,800,75,960,69.3C1120,64,1280,64,1360,64L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z" fill="#fff"></path>
+        </svg>
+        
+        <!-- Floating pet icons -->
+        <div class="position-absolute" style="top: 20%; left: 15%;">
+            <i class="bi bi-github" style="font-size: 28px; color: rgba(255, 255, 255, 0.5); transform: rotate(15deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 50%; left: 35%;">
+            <i class="bi bi-github" style="font-size: 22px; color: rgba(255, 255, 255, 0.6); transform: rotate(-20deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 30%; left: 55%;">
+            <i class="bi bi-github" style="font-size: 24px; color: rgba(255, 255, 255, 0.7); transform: rotate(10deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 60%; left: 75%;">
+            <i class="bi bi-github" style="font-size: 20px; color: rgba(255, 255, 255, 0.5); transform: rotate(-15deg);"></i>
+        </div>
+        
+        <!-- Decorative circles -->
+        <div class="position-absolute rounded-circle" style="width: 40px; height: 40px; border: 2px solid rgba(255, 126, 46, 0.3); top: 15%; left: 25%; opacity: 0.4;"></div>
+        <div class="position-absolute rounded-circle" style="width: 30px; height: 30px; border: 2px solid rgba(255, 126, 46, 0.2); top: 45%; left: 65%; opacity: 0.3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 50px; height: 50px; border: 2px solid rgba(255, 126, 46, 0.4); top: 25%; left: 85%; opacity: 0.2;"></div>
+        
+        <!-- Small circles/dots -->
+        <div class="position-absolute" style="width: 6px; height: 6px; background-color: var(--primary-color); opacity: 0.4; border-radius: 50%; top: 40%; left: 10%;"></div>
+        <div class="position-absolute" style="width: 8px; height: 8px; background-color: var(--primary-color); opacity: 0.5; border-radius: 50%; top: 20%; left: 45%;"></div>
+        <div class="position-absolute" style="width: 5px; height: 5px; background-color: var(--primary-color); opacity: 0.3; border-radius: 50%; top: 60%; left: 80%;"></div>
+    </div>
+
+    <!-- Enhanced Featured Products Section -->
+    <section class="products py-5" id="products" style="background: linear-gradient(180deg, #fff 0%, #f5f7fa 100%);">
+        <div class="container">
+            <!-- Interactive Section Header -->
+            <div class="section-header text-center mb-5">
+                <div class="position-relative d-inline-block mb-3">
+                    <span class="badge bg-success px-3 py-2 position-absolute" style="top: -10px; left: 50%; transform: translateX(-50%) rotate(-5deg); z-index: 1;">Top Sellers</span>
+                    <h2 class="category-title display-4 mb-0 position-relative">
+                        Featured Products
+                        <div class="position-absolute" style="height: 8px; width: 60%; background: linear-gradient(90deg, transparent, var(--primary-color), transparent); bottom: -12px; left: 20%; border-radius: 4px;"></div>
+                    </h2>
+                </div>
+                <p class="text-muted col-md-8 mx-auto">Shop our most popular pet supplies and accessories, designed to keep your furry, feathery, or scaly friends happy and healthy.</p>
+                
+                <!-- Product Category Filter -->
+                <div class="product-filter mb-4 mt-4">
+                    <div class="btn-group" role="group" aria-label="Product filter">
+                        <button type="button" class="btn btn-outline-primary active product-filter-btn" data-filter="all">All Products</button>
+                        <button type="button" class="btn btn-outline-primary product-filter-btn" data-filter="food">Food</button>
+                        <button type="button" class="btn btn-outline-primary product-filter-btn" data-filter="toys">Toys</button>
+                        <button type="button" class="btn btn-outline-primary product-filter-btn" data-filter="accessories">Accessories</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Enhanced Product Cards -->
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="productList">
+                <!-- Product 1 -->
+                <div class="col product-item" data-category="food">
+                    <div class="product-card rounded shadow-sm h-100 border-0 position-relative overflow-hidden" style="transition: all 0.3s ease;">
+                        <!-- Sale Tag -->
+                        <div class="position-absolute p-2 bg-primary text-white fw-bold" style="top: 15px; left: 0; z-index: 1;">SALE</div>
+                        
+                        <!-- Wishlist Button -->
+                        <button class="position-absolute btn btn-sm btn-light rounded-circle wishlist-toggle p-2" style="top: 15px; right: 15px; z-index: 1;" data-bs-toggle="tooltip" data-bs-placement="left" title="Add to Wishlist">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                        
+                        <!-- Product Image with Hover Effect -->
+                        <div class="product-img-container position-relative overflow-hidden">
+                            <img src="images/food.jpg" class="product-img w-100 rounded-top" alt="Premium Pet Food" loading="lazy" style="height: 250px; object-fit: cover; transition: transform 0.5s ease;">
+                            
+                            <!-- Quick View Overlay -->
+                            <div class="quick-view-overlay position-absolute start-0 end-0 bottom-0 p-3 d-flex justify-content-center align-items-end" style="background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%); opacity: 0; transition: opacity 0.3s ease; height: 100%;">
+                                <button class="btn btn-sm btn-light quick-view-btn" data-bs-toggle="modal" data-bs-target="#productModal">
+                                    <i class="bi bi-eye me-1"></i> Quick View
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Product Details -->
+                        <div class="card-body p-4">
+                            <!-- Product Category -->
+                            <div class="product-category mb-2">
+                                <span class="badge bg-light text-secondary">Pet Food</span>
+                                <span class="badge bg-success ms-2">Organic</span>
+                    </div>
+                            
+                            <!-- Product Title & Rating -->
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h4 class="card-title product-title mb-0">Premium Pet Food</h4>
+
+                            </div>
+                            
+                            <!-- Product Description -->
+                            <p class="card-text product-description text-muted">Nutritious, organic food for dogs and cats, rich in proteins and vitamins. Supports health, vitality, and shiny coats.</p>
+                            
+                            <!-- Product Variants -->
+                            <div class="product-variants mb-3">
+                                <div class="d-flex align-items-center">
+                                    <small class="text-muted me-2">Size:</small>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="radio" name="productSize1" id="size5lb1" value="5lb" checked>
+                                        <label class="form-check-label" for="size5lb1">5lb</label>
+                        </div>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="radio" name="productSize1" id="size10lb1" value="10lb">
+                                        <label class="form-check-label" for="size10lb1">10lb</label>
+                    </div>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="radio" name="productSize1" id="size20lb1" value="20lb">
+                                        <label class="form-check-label" for="size20lb1">20lb</label>
+                </div>
+                            </div>
+                        </div>
+                            
+                            <!-- Product Price & Cart -->
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="product-price">
+                                    <span class="fw-bold fs-5">Rs.25</span>
+                    </div>
+                                <div class="d-flex align-items-center">
+                                    <input type="number" class="form-control form-control-sm quantity-input me-2" value="1" min="1">
+                                    <button class="btn btn-primary cart-btn" onclick="addToCart('Premium Pet Food', 25, this)">
+                                        <i class="bi bi-cart-plus"></i>
+                                    </button>
+                </div>
+            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 2 -->
+                <div class="col product-item" data-category="toys">
+                    <div class="product-card rounded shadow-sm h-100 border-0 position-relative overflow-hidden" style="transition: all 0.3s ease;">
+                        <!-- New Tag -->
+                        <div class="position-absolute p-2 bg-success text-white fw-bold" style="top: 15px; left: 0; z-index: 1;">NEW</div>
+                        
+                        <!-- Wishlist Button -->
+                        <button class="position-absolute btn btn-sm btn-light rounded-circle wishlist-toggle p-2" style="top: 15px; right: 15px; z-index: 1;" data-bs-toggle="tooltip" data-bs-placement="left" title="Add to Wishlist">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                        
+                        <!-- Product Image with Hover Effect -->
+                        <div class="product-img-container position-relative overflow-hidden">
+                            <img src="images/toys.jpg" class="product-img w-100 rounded-top" alt="Interactive Pet Toys" loading="lazy" style="height: 250px; object-fit: cover; transition: transform 0.5s ease;">
+                            
+                            <!-- Quick View Overlay -->
+                            <div class="quick-view-overlay position-absolute start-0 end-0 bottom-0 p-3 d-flex justify-content-center align-items-end" style="background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%); opacity: 0; transition: opacity 0.3s ease; height: 100%;">
+                                <button class="btn btn-sm btn-light quick-view-btn" data-bs-toggle="modal" data-bs-target="#productModal">
+                                    <i class="bi bi-eye me-1"></i> Quick View
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Product Details -->
+                        <div class="card-body p-4">
+                            <!-- Product Category -->
+                            <div class="product-category mb-2">
+                                <span class="badge bg-light text-secondary">Pet Toys</span>
+                                <span class="badge bg-info ms-2">Interactive</span>
+                            </div>
+                            
+                            <!-- Product Title & Rating -->
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h4 class="card-title product-title mb-0">Interactive Pet Toys</h4>
+
+                            </div>
+                            
+                            <!-- Product Description -->
+                            <p class="card-text product-description text-muted">Engaging toys for dogs and cats, including squeaky balls, tug ropes, and puzzle feeders. Durable, safe, and promotes exercise.</p>
+                            
+                            <!-- Product Variants -->
+                            <div class="product-variants mb-3">
+                                <div class="d-flex align-items-center">
+                                    <small class="text-muted me-2">Type:</small>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="radio" name="toyType" id="typeBall" value="ball" checked>
+                                        <label class="form-check-label" for="typeBall">Ball</label>
+                                    </div>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="radio" name="toyType" id="typeRope" value="rope">
+                                        <label class="form-check-label" for="typeRope">Rope</label>
+                                    </div>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="radio" name="toyType" id="typePuzzle" value="puzzle">
+                                        <label class="form-check-label" for="typePuzzle">Puzzle</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Product Price & Cart -->
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="product-price">
+                                    <span class="fw-bold fs-5">Rs.10</span>
+                                    <span class="text-success ms-2">In Stock</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <input type="number" class="form-control form-control-sm quantity-input me-2" value="1" min="1">
+                                    <button class="btn btn-primary cart-btn" onclick="addToCart('Interactive Pet Toys', 10, this)">
+                                        <i class="bi bi-cart-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 3 -->
+                <div class="col product-item" data-category="accessories">
+                    <div class="product-card rounded shadow-sm h-100 border-0 position-relative overflow-hidden" style="transition: all 0.3s ease;">
+                        <!-- Best Seller Tag -->
+                        <div class="position-absolute p-2 bg-warning text-dark fw-bold" style="top: 15px; left: 0; z-index: 1;">BEST SELLER</div>
+                        
+                        <!-- Wishlist Button -->
+                        <button class="position-absolute btn btn-sm btn-light rounded-circle wishlist-toggle p-2" style="top: 15px; right: 15px; z-index: 1;" data-bs-toggle="tooltip" data-bs-placement="left" title="Add to Wishlist">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                        
+                        <!-- Product Image with Hover Effect -->
+                        <div class="product-img-container position-relative overflow-hidden">
+                            <img src="images/bed1.jpg" class="product-img w-100 rounded-top" alt="Comfort Pet Bed" loading="lazy" style="height: 250px; object-fit: cover; transition: transform 0.5s ease;">
+                            
+                            <!-- Quick View Overlay -->
+                            <div class="quick-view-overlay position-absolute start-0 end-0 bottom-0 p-3 d-flex justify-content-center align-items-end" style="background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%); opacity: 0; transition: opacity 0.3s ease; height: 100%;">
+                                <button class="btn btn-sm btn-light quick-view-btn" data-bs-toggle="modal" data-bs-target="#productModal">
+                                    <i class="bi bi-eye me-1"></i> Quick View
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Product Details -->
+                        <div class="card-body p-4">
+                            <!-- Product Category -->
+                            <div class="product-category mb-2">
+                                <span class="badge bg-light text-secondary">Pet Beds</span>
+                                <span class="badge bg-danger ms-2">Orthopedic</span>
+                            </div>
+                            
+                            <!-- Product Title & Rating -->
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h4 class="card-title product-title mb-0">Comfort Pet Bed</h4>
+
+                            </div>
+                            
+                            <!-- Product Description -->
+                            <p class="card-text product-description text-muted">Cozy, orthopedic bed with memory foam for dogs and cats. Perfect for rest, relaxation, and joint support.</p>
+                            
+                            <!-- Product Variants -->
+                            <div class="product-variants mb-3">
+                                <div class="d-flex align-items-center">
+                                    <small class="text-muted me-2">Size:</small>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="radio" name="bedSize" id="sizeSmall" value="small" checked>
+                                        <label class="form-check-label" for="sizeSmall">Small</label>
+                                    </div>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="radio" name="bedSize" id="sizeMedium" value="medium">
+                                        <label class="form-check-label" for="sizeMedium">Medium</label>
+                                    </div>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="radio" name="bedSize" id="sizeLarge" value="large">
+                                        <label class="form-check-label" for="sizeLarge">Large</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Product Price & Cart -->
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="product-price">
+                                    <span class="fw-bold fs-5">Rs.40</span>
+                                    <span class="text-success ms-2">Free Shipping</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <input type="number" class="form-control form-control-sm quantity-input me-2" value="1" min="1">
+                                    <button class="btn btn-primary cart-btn" onclick="addToCart('Comfort Pet Bed', 40, this)">
+                                        <i class="bi bi-cart-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- View More Products Button -->
+            <div class="text-center mt-5">
+                <a href="pet-essence.html" class="btn btn-lg btn-outline-primary px-4 py-2 animated-btn">
+                    <span>Browse More Products</span>
+                    <i class="bi bi-arrow-right-circle ms-2"></i>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Product Quick View Modal -->
+        <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="productModalLabel">Product Quick View</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <img src="images/food.jpg" class="img-fluid rounded" alt="Product" id="modalProductImage">
+                            </div>
+                            <div class="col-md-6">
+                                <h4 id="modalProductTitle">Product Title</h4>
+                                <div class="product-rating text-warning mb-2">
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-half"></i>
+                                    <span class="rating-count text-muted ms-1">(42)</span>
+                                </div>
+                                <p class="text-muted" id="modalProductDescription">Product description will appear here.</p>
+                                <h5 class="mb-3">Rs.<span id="modalProductPrice">25</span></h5>
+                                
+                                <h5 class="mb-3">$<span id="modalProductPrice">25</span></h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Size</label>
+                                    <div class="btn-group" role="group" aria-label="Size options">
+                                        <input type="radio" class="btn-check" name="modalSize" id="modalSizeS" autocomplete="off" checked>
+                                        <label class="btn btn-outline-secondary" for="modalSizeS">Small</label>
+                                        
+                                        <input type="radio" class="btn-check" name="modalSize" id="modalSizeM" autocomplete="off">
+                                        <label class="btn btn-outline-secondary" for="modalSizeM">Medium</label>
+                                        
+                                        <input type="radio" class="btn-check" name="modalSize" id="modalSizeL" autocomplete="off">
+                                        <label class="btn btn-outline-secondary" for="modalSizeL">Large</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Quantity</label>
+                                    <div class="input-group" style="width: 140px;">
+                                        <button class="btn btn-outline-secondary qty-btn" type="button" id="decrementBtn">-</button>
+                                        <input type="number" class="form-control text-center" id="modalQuantity" value="1" min="1">
+                                        <button class="btn btn-outline-secondary qty-btn" type="button" id="incrementBtn">+</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-primary" id="modalAddToCart">
+                                        <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                    </button>
+                                    <button class="btn btn-outline-primary">
+                                        <i class="bi bi-heart me-2"></i>Add to Wishlist
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transition between Featured Products and Contact section -->
+    <div class="section-transition position-relative" style="height: 150px; overflow: hidden; margin-top: -1px; margin-bottom: -1px;">
+        <!-- Light to dark gradient -->
+        <div class="position-absolute w-100 h-100" style="background: linear-gradient(to bottom, #f5f7fa 0%, #1a2a6c 100%);"></div>
+        
+        <!-- Zigzag separator -->
+        <svg viewBox="0 0 1440 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position: absolute; bottom: 0; width: 100%; height: 50px;">
+            <path d="M0,0 L48,25 L96,0 L144,25 L192,0 L240,25 L288,0 L336,25 L384,0 L432,25 L480,0 L528,25 L576,0 L624,25 L672,0 L720,25 L768,0 L816,25 L864,0 L912,25 L960,0 L1008,25 L1056,0 L1104,25 L1152,0 L1200,25 L1248,0 L1296,25 L1344,0 L1392,25 L1440,0 L1440,100 L0,100 Z" fill="#1a2a6c"></path>
+        </svg>
+        
+        <!-- Floating product-themed icons -->
+        <div class="position-absolute" style="top: 25%; left: 10%;">
+            <i class="bi bi-box-seam" style="font-size: 26px; color: rgba(26, 42, 108, 0.6); transform: rotate(-10deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 55%; left: 25%;">
+            <i class="bi bi-bag-heart" style="font-size: 22px; color: rgba(26, 42, 108, 0.5); transform: rotate(15deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 30%; left: 45%;">
+            <i class="bi bi-gift" style="font-size: 28px; color: rgba(26, 42, 108, 0.7); transform: rotate(-5deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 60%; left: 65%;">
+            <i class="bi bi-shop" style="font-size: 24px; color: rgba(26, 42, 108, 0.6); transform: rotate(10deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 35%; left: 85%;">
+            <i class="bi bi-cart" style="font-size: 22px; color: rgba(26, 42, 108, 0.5); transform: rotate(-15deg);"></i>
+        </div>
+        
+        <!-- Animated dots - will look better with some CSS animation in a real implementation -->
+        <div class="position-absolute rounded-circle" style="width: 10px; height: 10px; background-color: rgba(255, 126, 46, 0.6); top: 20%; left: 20%; box-shadow: 0 0 10px rgba(255, 126, 46, 0.4);"></div>
+        <div class="position-absolute rounded-circle" style="width: 8px; height: 8px; background-color: rgba(255, 126, 46, 0.5); top: 40%; left: 40%; box-shadow: 0 0 8px rgba(255, 126, 46, 0.3);"></div>
+        <div class="position-absolute rounded-circle" style="width: 12px; height: 12px; background-color: rgba(255, 126, 46, 0.7); top: 30%; left: 60%; box-shadow: 0 0 12px rgba(255, 126, 46, 0.5);"></div>
+        <div class="position-absolute rounded-circle" style="width: 6px; height: 6px; background-color: rgba(255, 126, 46, 0.4); top: 50%; left: 80%; box-shadow: 0 0 6px rgba(255, 126, 46, 0.2);"></div>
+        
+        <!-- Decorative elements -->
+        <div class="position-absolute" style="width: 50px; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent); top: 45%; left: 15%; transform: rotate(30deg);"></div>
+        <div class="position-absolute" style="width: 70px; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent); top: 35%; left: 55%; transform: rotate(-45deg);"></div>
+        <div class="position-absolute" style="width: 40px; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent); top: 65%; left: 75%; transform: rotate(60deg);"></div>
+    </div>
+
+    <section class="contact py-5" id="contact" style="background: linear-gradient(135deg, #1a2a6c, #2a4858); color: white; border-radius: 0;">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-5 mb-4 mb-lg-0">
+                    <div class="contact-info p-4 bg-white shadow-lg rounded text-dark">
+                        <h2 class="section-title mb-4 text-primary border-bottom pb-3">Get In Touch</h2>
+                        <div class="mb-4">
+                            <h5><i class="bi bi-geo-alt-fill text-primary me-2"></i>Our Location</h5>
+                            <p>Imadol, Lalitpur, Nepal</p>
+                        </div>
+                        <div class="mb-4">
+                            <h5><i class="bi bi-telephone-fill text-primary me-2"></i>Call Us</h5>
+                            <p>+977 9843095670</p>
+                        </div>
+                        <div class="mb-4">
+                            <h5><i class="bi bi-envelope-fill text-primary me-2"></i>Email Us</h5>
+                            <p>filesfooty@gmail.com</p>
+                        </div>
+                        <div class="mb-4">
+                            <h5><i class="bi bi-clock-fill text-primary me-2"></i>Open Hours</h5>
+                            <p>Monday - Saturday: 9:00 AM - 6:00 PM</p>
+                        </div>
+                        <div class="social-links">
+                            <a href="https://www.facebook.com/profile.php?id=100093013092622" class="text-primary me-3 fs-4" target="_blank"><i class="bi bi-facebook"></i></a>
+                            <a href="#" class="text-primary me-3 fs-4"><i class="bi bi-instagram"></i></a>
+                            <a href="#" class="text-primary me-3 fs-4"><i class="bi bi-twitter"></i></a>
+                            <a href="https://youtube.com/@footy-files" class="text-primary fs-4" target="_blank"><i class="bi bi-youtube"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="contact-form bg-white p-4 shadow-lg rounded text-dark">
+                        <h2 class="section-title mb-4 text-primary border-bottom pb-3">Send Us A Message</h2>
+                        <form id="contactForm" onsubmit="return false;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="nameInput" name="name" placeholder="Your Name" required>
+                                        <label for="nameInput">Your Name</label>
+                                    </div>
+                    </div>
+                    <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="email" class="form-control" id="emailInput" name="email" placeholder="Your Email" required>
+                                        <label for="emailInput">Your Email</label>
+                                    </div>
+                    </div>
+                    <div class="col-12">
+                                    <div class="form-floating mb-3">
+                                        <input type="tel" class="form-control" id="phoneInput" name="phone" placeholder="Your Phone" pattern="[0-9]{10}">
+                                        <label for="phoneInput">Your Phone (Optional)</label>
+                                    </div>
+                    </div>
+                    <div class="col-12">
+                                    <div class="form-floating mb-3">
+                                        <select class="form-select" id="subjectSelect" name="subject">
+                                            <option value="" selected disabled>Select a subject</option>
+                                            <option value="general">General Inquiry</option>
+                                            <option value="support">Customer Support</option>
+                                            <option value="order">Order Status</option>
+                                            <option value="feedback">Feedback</option>
+                                        </select>
+                                        <label for="subjectSelect">Subject</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-floating mb-3">
+                                        <textarea class="form-control" id="messageInput" name="message" placeholder="Your Message" style="height: 150px" required></textarea>
+                                        <label for="messageInput">Your Message</label>
+                                    </div>
+                    </div>
+                    <div class="col-12 text-center">
+                                    <button type="button" id="sendMessageBtn" class="btn btn-primary btn-lg px-5 animated-btn">
+                                        <i class="bi bi-send me-2"></i>Send Message
+                                    </button>
+                    </div>
+                </div>
+            </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Form Submission Script -->
+    <script>
+        // Use a unique submission ID to prevent duplicates
+        const submissionId = Date.now() + '-' + Math.random().toString(36).substring(2, 15);
+        let hasSubmitted = false;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get the send message button
+            const sendMessageBtn = document.getElementById('sendMessageBtn');
+            const contactForm = document.getElementById('contactForm');
+            const nameInput = document.getElementById('nameInput');
+            const emailInput = document.getElementById('emailInput');
+            const phoneInput = document.getElementById('phoneInput');
+            const messageInput = document.getElementById('messageInput');
+            
+            // Auto-fill form with user data if available
+            autoFillFormWithUserData();
+            
+            // Function to auto-fill form fields with user data
+            function autoFillFormWithUserData() {
+                try {
+                    const storedUserData = localStorage.getItem('user');
+                    if (storedUserData) {
+                        const userData = JSON.parse(storedUserData);
+                        console.log('Auto-filling form with user data:', userData);
+                        
+                        // Fill in the form fields with user data if they exist
+                        if (userData.name && nameInput) nameInput.value = userData.name;
+                        if (userData.email && emailInput) emailInput.value = userData.email;
+                        if (userData.phone && phoneInput) phoneInput.value = userData.phone;
+                    }
+                } catch (error) {
+                    console.error('Error auto-filling form with user data:', error);
+                }
+            }
+            
+            if (sendMessageBtn) {
+                // Add click event listener to the button
+                sendMessageBtn.addEventListener('click', function() {
+                    // Validate the form
+                    
+                    // Check required fields
+                    if (!nameInput.value || !emailInput.value || !messageInput.value) {
+                        alert('Please fill out all required fields (name, email, message)');
+                        return;
+                    }
+                    
+                    // Prevent multiple submissions
+                    if (hasSubmitted) {
+                        console.log('Form has already been submitted');
+                        alert('Your message has already been sent. Thank you!');
+                        return;
+                    }
+                    
+                    // Set the flag to indicate submission has happened
+                    hasSubmitted = true;
+                    
+                    // Disable the button
+                    sendMessageBtn.disabled = true;
+                    const originalButtonText = sendMessageBtn.innerHTML;
+                    sendMessageBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Sending...';
+                    
+                    // Get form data
+                    const formData = {
+                        name: nameInput.value,
+                        email: emailInput.value,
+                        phone: phoneInput.value,
+                        subject: document.getElementById('subjectSelect').value,
+                        message: messageInput.value,
+                        submissionId: submissionId // Include the unique submission ID
+                    };
+                    
+                    // Use XMLHttpRequest instead of fetch to ensure only one request is sent
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', '/contact/submit', true);
+                    xhr.setRequestHeader('Content-Type', 'application/json');
+                    
+                    xhr.onload = function() {
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            try {
+                                const data = JSON.parse(xhr.responseText);
+                                if (data.success) {
+                                    // Show success message
+                                    alert(data.message || 'Your message has been sent successfully!');
+                                    
+                                    // Reset form
+                                    contactForm.reset();
+                                    // Re-fill with user data after reset
+                                    autoFillFormWithUserData();
+                                } else {
+                                    // Show error message
+                                    alert(data.message || 'There was an error sending your message. Please try again.');
+                                }
+                            } catch (e) {
+                                console.error('Error parsing response:', e);
+                                alert('There was an error processing the server response.');
+                            }
+                        } else {
+                            console.error('Server returned error status:', xhr.status);
+                            alert('There was an error sending your message. Please try again.');
+                        }
+                        
+                        // Reset button state but keep hasSubmitted flag true
+                        sendMessageBtn.disabled = false;
+                        sendMessageBtn.innerHTML = originalButtonText;
+                    };
+                    
+                    xhr.onerror = function() {
+                        console.error('Request failed');
+                        alert('There was a network error. Please try again later.');
+                        
+                        // Reset button state but keep hasSubmitted flag true
+                        sendMessageBtn.disabled = false;
+                        sendMessageBtn.innerHTML = originalButtonText;
+                    };
+                    
+                    // Send the request
+                    xhr.send(JSON.stringify(formData));
+                });
+            }
+        });
+    </script>
+
+    <!-- Wave transition between contact and footer -->
+    <div class="wave-transition" style="background: linear-gradient(135deg, #1a2a6c, #2a4858 70%, #333 100%); height: 150px; overflow: hidden; position: relative; margin-bottom: 0;">
+        <svg viewBox="0 0 500 150" preserveAspectRatio="none" style="height: 100%; width: 100%;">
+            <path d="M0.00,49.98 C149.99,150.00 349.20,-49.98 500.00,49.98 L500.00,150.00 L0.00,150.00 Z" 
+                  style="stroke: none; fill: #222;"></path>
+        </svg>
+        <!-- Decorative dots -->
+        <div class="position-absolute" style="width: 100%; height: 100%; top: 0; left: 0; overflow: hidden;">
+            <div class="position-absolute rounded-circle bg-white bg-opacity-10" style="width: 20px; height: 20px; top: 20%; left: 15%;"></div>
+            <div class="position-absolute rounded-circle bg-white bg-opacity-10" style="width: 35px; height: 35px; top: 30%; left: 60%;"></div>
+            <div class="position-absolute rounded-circle bg-white bg-opacity-10" style="width: 15px; height: 15px; top: 60%; left: 30%;"></div>
+            <div class="position-absolute rounded-circle bg-white bg-opacity-10" style="width: 25px; height: 25px; top: 40%; left: 80%;"></div>
+        </div>
+    </div>
+
+    <div class="back-to-top">
+        <a href="#top" class="btn animated-btn"><i class="bi bi-arrow-up-circle"></i></a>
+    </div>
+
+    <footer class="footer py-5 text-white">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <h3 class="footer-title">Our Story</h3>
+                    <p>Tail Waggers was founded in 2020 with a mission to connect pet lovers with healthy, happy pets and top-quality care products. Based in Nepal, we've grown into a trusted name in the pet industry, driven by our love for animals and commitment to customer satisfaction.</p>
+                    <a href="about.html" class="footer-link text-primary animated-link">Learn More</a>
+                </div>
+                <div class="col-md-3">
+                    <h3 class="footer-title">Shop with Us</h3>
+                    <a href="index.html#popular" class="footer-link text-primary animated-link">Popular Pets</a>
+                    <a href="index.html#rare" class="footer-link text-primary animated-link">Rare Pets</a>
+                    <a href="index.html#products" class="footer-link text-primary animated-link">Pet Products</a>
+                    
+                </div>
+                <div class="col-md-3">
+                    <h3 class="footer-title">Customer Support</h3>
+                    <a href="index.html#contact" class="footer-link text-primary animated-link">Contact Us</a>
+                    <a href="faq.html" class="footer-link text-primary animated-link">FAQ</a>
+                    <a href="returns.html" class="footer-link text-primary animated-link">Returns & Refunds</a>
+                    <a href="shipping.html" class="footer-link text-primary animated-link">Shipping Info</a>
+                </div>
+                <div class="col-md-3">
+                    <h3 class="footer-title">Pet Care Tips</h3>
+                    <p>Learn how to care for your pets with our free guides on nutrition, grooming, training, and health. Visit our blog for expert advice!</p>
+                    <a href="tips.html" class="footer-link text-primary animated-link">View Tips</a>
+                </div>
+            </div>
+            <div class="footer-bottom py-3">
+                <div class="row justify-content-center">
+                    <div class="col-12 text-center mb-3">
+                        <img src="images/heading.png" alt="Tail Waggers Logo" class="footer-logo">
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <p>© 2025 Tail Waggers. All rights reserved.</p>
+                    <a href="terms.html" class="footer-link text-primary animated-link d-inline-block mx-2">Terms of Service</a> | 
+                    <a href="privacy.html" class="footer-link text-primary animated-link d-inline-block mx-2">Privacy Policy</a> | 
+                    <a href="cookies.html" class="footer-link text-primary animated-link d-inline-block mx-2">Cookie Preferences</a> | 
+                    <a href="legal.html" class="footer-link text-primary animated-link d-inline-block mx-2">Legal Notices</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Notification area for displaying messages -->
+    <div id="notificationArea" class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Add Socket.IO for real-time notifications -->
+    <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+    <script src="client.js"></script>
+
+    <script>
+        // Back to Top Button Visibility
+        window.onscroll = function() {
+            const backToTop = document.querySelector('.back-to-top');
+            if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
+                backToTop.style.display = "block";
+            } else {
+                backToTop.style.display = "none";
+            }
+        };
+    </script>
+
+    <!-- Add this modal at the end of the body, before the closing body tag -->
+    <div class="modal fade" id="petInfoModal" tabindex="-1" aria-labelledby="petInfoModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header" style="background-color: var(--primary-color); color: white;">
+            <h5 class="modal-title" id="petInfoModalLabel">Pet Information</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-5">
+                <img id="petModalImage" src="" alt="Pet" class="img-fluid rounded" style="height: 250px; object-fit: cover; width: 100%;">
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                  <span class="badge bg-primary px-3 py-2" id="petModalPrice">Rs.0</span>
+                  <div>
+
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-7">
+                <h3 id="petModalName" class="mb-3">Pet Name</h3>
+                <p id="petModalDescription" class="text-muted">Pet description will appear here.</p>
+                
+                <h5 class="mt-4 mb-3">Characteristics</h5>
+                <div class="row">
+                  <div class="col-6">
+                    <div class="mb-3">
+                      <label class="form-label fw-bold"><i class="bi bi-rulers me-2"></i>Weight</label>
+                      <p id="petModalWeight" class="text-muted">0 lbs</p>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="mb-3">
+                      <label class="form-label fw-bold"><i class="bi bi-clock me-2"></i>Lifespan</label>
+                      <p id="petModalLifespan" class="text-muted">0 years</p>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="mb-3">
+                      <label class="form-label fw-bold"><i class="bi bi-activity me-2"></i>Energy Level</label>
+                      <p id="petModalEnergy" class="text-muted">Unknown</p>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="mb-3">
+                      <label class="form-label fw-bold"><i class="bi bi-house me-2"></i>Good For</label>
+                      <p id="petModalGoodFor" class="text-muted">All homes</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add these modals before the closing body tag, after the existing petInfoModal -->
+    <!-- Pet Comparison Modal -->
+    <div class="modal fade" id="petCompareModal" tabindex="-1" aria-labelledby="petCompareModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" style="background: #1e2124; color: white;">
+          <div class="modal-header" style="border-bottom-color: #2c3035;">
+            <h5 class="modal-title" id="petCompareModalLabel">Pet Comparison</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-6 border-end border-dark">
+                <div class="text-center mb-3">
+                  <img id="compareLeftImage" src="" alt="Pet" class="img-fluid rounded" style="height: 200px; object-fit: cover;">
+                  <h4 id="compareLeftName" class="mt-3">Pet Name</h4>
+                  <span id="compareLeftPrice" class="badge bg-danger px-3 py-2">Rs.0</span>
+                </div>
+                <div class="mt-4">
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Weight:</span>
+                    <span id="compareLeftWeight" class="text-white">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Lifespan:</span>
+                    <span id="compareLeftLifespan" class="text-white">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Energy Level:</span>
+                    <span id="compareLeftEnergy" class="text-white">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Good For:</span>
+                    <span id="compareLeftGoodFor" class="text-white">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Care Level:</span>
+                    <span id="compareLeftCare" class="text-white">-</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="text-center mb-3">
+                  <img id="compareRightImage" src="" alt="Pet" class="img-fluid rounded" style="height: 200px; object-fit: cover;">
+                  <h4 id="compareRightName" class="mt-3">Common Alternative</h4>
+                  <span id="compareRightPrice" class="badge bg-primary px-3 py-2">Rs.0</span>
+                </div>
+                <div class="mt-4">
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Weight:</span>
+                    <span id="compareRightWeight" class="text-white">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Lifespan:</span>
+                    <span id="compareRightLifespan" class="text-white">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Energy Level:</span>
+                    <span id="compareRightEnergy" class="text-white">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Good For:</span>
+                    <span id="compareRightGoodFor" class="text-white">-</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Care Level:</span>
+                    <span id="compareRightCare" class="text-white">-</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row mt-4">
+              <div class="col-12">
+                <h5 class="mb-3">Key Differences</h5>
+                <ul id="compareDifferences" class="list-group list-group-flush" style="background: transparent;">
+                  <!-- Comparison points will be inserted here -->
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer" style="border-top-color: #2c3035;">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pet Video Modal -->
+    <div class="modal fade" id="petVideoModal" tabindex="-1" aria-labelledby="petVideoModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="background: #1e2124; color: white;">
+          <div class="modal-header" style="border-bottom-color: #2c3035;">
+            <h5 class="modal-title" id="petVideoModalLabel">Pet Video</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="ratio ratio-16x9">
+              <iframe id="petVideoFrame" src="" title="Pet Video" allowfullscreen></iframe>
+            </div>
+            <div class="mt-3">
+              <h4 id="videoTitle" class="mb-2">Video Title</h4>
+              <p id="videoDescription" class="text-muted">Video description will appear here.</p>
+            </div>
+          </div>
+          <div class="modal-footer" style="border-top-color: #2c3035;">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add this JavaScript at the end of your script tag, before the closing </script> tag -->
+    <script>
+      // Pet information database
+      const petInfo = {
+        "labrador": {
+          id: "labrador_retriever",
+          name: "Labrador Retriever",
+          image: "images/box3_image.jpg",
+          description: "Friendly, energetic, and perfect for families. Available in black, yellow, and chocolate, they're loyal, love outdoor activities, and are easy to train.",
+          price: "Rs.800–Rs.1,200",
+          weight: "55–80 lbs",
+          lifespan: "10–12 years",
+          energy: "High Energy",
+          goodFor: "Active families",
+
+          link: "shop-by-pet.html#labrador"
+        },
+        "golden": {
+          id: "golden_retriever",
+          name: "Golden Retriever",
+          image: "images/box8_image.jpg",
+          description: "Loyal, intelligent, and gentle. Ideal for active families, they excel in obedience, are great with kids, and love swimming.",
+          price: "Rs.900–Rs.1,500",
+          weight: "55–75 lbs",
+          lifespan: "10–12 years",
+          energy: "High Energy",
+          goodFor: "Families with children",
+
+          link: "shop-by-pet.html#golden"
+        },
+        "pug": {
+          id: "pug_female",
+          name: "Pug Female",
+          image: "images/box5_image.jpg",
+          description: "Charming, playful, and low-maintenance with a distinctive face. Great for apartments, they're affectionate, social, and love cuddling.",
+          price: "Rs.600–Rs.1,000",
+          weight: "14–18 lbs",
+          lifespan: "12–15 years",
+          energy: "Low Energy",
+          goodFor: "Apartment living",
+
+          link: "shop-by-pet.html#pug"
+        }
+      };
+
+      // Initialize tooltips
+      document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Bootstrap tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+          return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Add event listeners to Quick Info buttons
+        const infoButtons = document.querySelectorAll('.pet-info-btn');
+        infoButtons.forEach((button, index) => {
+          button.addEventListener('click', function() {
+            // Find the pet info based on index
+            let petKey;
+            switch(index) {
+              case 0:
+                petKey = "labrador";
+                break;
+              case 1:
+                petKey = "golden";
+                break;
+              case 2:
+                petKey = "pug";
+                break;
+              default:
+                petKey = "labrador";
+            }
+            
+            // Get pet data
+            const pet = petInfo[petKey];
+            
+            // Update modal with pet info
+            document.getElementById('petModalName').textContent = pet.name;
+            document.getElementById('petModalImage').src = pet.image;
+            document.getElementById('petModalImage').alt = pet.name;
+            document.getElementById('petModalDescription').textContent = pet.description;
+            document.getElementById('petModalPrice').textContent = pet.price;
+            document.getElementById('petModalWeight').textContent = pet.weight;
+            document.getElementById('petModalLifespan').textContent = pet.lifespan;
+            document.getElementById('petModalEnergy').textContent = pet.energy;
+            document.getElementById('petModalGoodFor').textContent = pet.goodFor;
+            document.getElementById('petModalRating').textContent = pet.rating;
+            document.getElementById('petModalStars').textContent = pet.stars;
+            // The petModalLink element no longer exists, so we don't need to set its href
+            
+            // Show the modal
+            const modal = new bootstrap.Modal(document.getElementById('petInfoModal'));
+            modal.show();
+          });
+        });
+        
+        // Add event listeners to Wishlist buttons
+        const wishlistButtons = document.querySelectorAll('.wishlist-btn');
+        wishlistButtons.forEach((button, index) => {
+          button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Check if user is logged in
+            if (typeof AppState !== 'undefined' && !AppState.isAuthenticated) {
+              // Show login notification
+              AppState.showNotification('Please log in to add items to your wishlist', 'warning');
+              setTimeout(() => {
+                window.location.href = '/login.html';
+              }, 1500);
+              return;
+            }
+            
+            // Find the pet info based on index
+            let petKey;
+            switch(index) {
+              case 0:
+                petKey = "labrador";
+                break;
+              case 1:
+                petKey = "golden";
+                break;
+              case 2:
+                petKey = "pug";
+                break;
+              default:
+                petKey = "labrador";
+            }
+            
+            // Get pet data
+            const pet = petInfo[petKey];
+            
+            // Convert pet info to product format for wishlist
+            const product = {
+              id: pet.id,
+              name: pet.name,
+              price: pet.price.replace('Rs.', '').split('–')[0], // Get the lower price without Rs.
+              image: pet.image
+            };
+            
+            // Add to wishlist
+            if (typeof AppState !== 'undefined') {
+              AppState.addToWishlist(product);
+              
+              // Update button appearance
+              button.classList.add('active');
+              button.innerHTML = '<i class="bi bi-heart-fill"></i>';
+              
+              // Show tooltip
+              const tooltip = bootstrap.Tooltip.getInstance(button);
+              if (tooltip) {
+                tooltip.hide();
+                button.setAttribute('data-bs-original-title', 'Added to Wishlist');
+                tooltip.show();
+              }
+            } else {
+              console.error('AppState is not defined');
+            }
+          });
+        });
+        
+        // Check if pets are already in wishlist and update UI
+        if (typeof AppState !== 'undefined' && AppState.wishlist && AppState.wishlist.length > 0) {
+          wishlistButtons.forEach((button, index) => {
+            // Find the pet info based on index
+            let petKey;
+            switch(index) {
+              case 0:
+                petKey = "labrador";
+                break;
+              case 1:
+                petKey = "golden";
+                break;
+              case 2:
+                petKey = "pug";
+                break;
+              default:
+                petKey = "labrador";
+            }
+            
+            // Get pet data
+            const pet = petInfo[petKey];
+            
+            // Check if this pet is in the wishlist
+            const inWishlist = AppState.wishlist.some(item => item.id === pet.id || item.name === pet.name);
+            
+            if (inWishlist) {
+              button.classList.add('active');
+              button.innerHTML = '<i class="bi bi-heart-fill"></i>';
+              button.setAttribute('data-bs-original-title', 'Added to Wishlist');
+            }
+          });
+        }
+      });
+    </script>
+
+    <!-- Add this JavaScript at the end of your script tag, before the closing </script> tag -->
+    <script>
+      // ... existing code (pet info database and event listeners) ...
+
+      // Rare pets information database
+      const rarePetsInfo = {
+        "rottweiler": {
+          id: "rottweiler_female",
+          name: "Rottweiler Female",
+          image: "images/box2_image.jpg",
+          description: "Powerful, loyal, and protective. Requires experienced owners, training, and exercise, but they're excellent guard dogs and family protectors.",
+          price: "Rs.1,200–Rs.2,000",
+          weight: "80–135 lbs",
+          lifespan: "8–10 years",
+          energy: "High Energy",
+          goodFor: "Experienced owners, security",
+          careLevel: "Moderate",
+          videoId: "TS-1D3CrJuo", // YouTube video ID
+          videoTitle: "Rottweiler - The Perfect Guard Dog",
+          videoDescription: "Learn about the temperament, training needs, and proper care for Rottweilers.",
+          link: "shop-by-pet.html#rottweiler",
+          // Common alternative for comparison
+          compareWith: {
+            name: "German Shepherd",
+            image: "images/box6_image.jpg",
+            price: "Rs.800–Rs.1,500",
+            weight: "50–90 lbs",
+            lifespan: "9–13 years",
+            energy: "High Energy",
+            goodFor: "Active families, service work",
+            careLevel: "Moderate",
+            differences: [
+              "Rottweilers have a more intimidating appearance but often calmer demeanor",
+              "German Shepherds are more commonly used in police and service work",
+              "Rottweilers require less grooming than German Shepherds",
+              "Rottweilers typically weigh more than German Shepherds"
+            ]
+          }
+        },
+        "lhasa": {
+          id: "lhasa_apso_female",
+          name: "Lhasa Apso Female",
+          image: "images/box4_image.jpg",
+          description: "Rare, small breed from Tibet with a long, silky coat. Alert, independent, and watchful, they require regular grooming.",
+          price: "Rs.1,000–Rs.1,800",
+          weight: "12–18 lbs",
+          lifespan: "12–15 years",
+          energy: "Moderate Energy",
+          goodFor: "Apartment living, smaller homes",
+          careLevel: "High (regular grooming)",
+          videoId: "5s5HVI0U2yY", // YouTube video ID
+          videoTitle: "Lhasa Apso - The Tibetan Sentinel",
+          videoDescription: "Discover the unique traits and proper care techniques for the ancient Tibetan breed, the Lhasa Apso.",
+          link: "shop-by-pet.html#lhasa",
+          // Common alternative for comparison
+          compareWith: {
+            name: "Shih Tzu",
+            image: "images/box5_image.jpg",
+            price: "Rs.750–Rs.1,200",
+            weight: "9–16 lbs",
+            lifespan: "10–16 years",
+            energy: "Low to Moderate Energy",
+            goodFor: "Apartment living, families",
+            careLevel: "High (regular grooming)",
+            differences: [
+              "Lhasa Apsos were historically guard dogs, while Shih Tzus were bred as companions",
+              "Lhasa Apsos tend to be more independent and watchful",
+              "Shih Tzus are typically more friendly with strangers",
+              "Lhasa Apsos have a slightly sturdier build than Shih Tzus"
+            ]
+          }
+        },
+        "spitz": {
+          id: "japanese_spitz_male",
+          name: "Male Japanese Spitz",
+          image: "images/box10_image.jpg",
+          description: "Elegant, rare breed with a fluffy white coat. Intelligent, affectionate, and playful, they're less common but highly sought after.",
+          price: "Rs.1,200–Rs.2,200",
+          weight: "10–25 lbs",
+          lifespan: "12–16 years",
+          energy: "Moderate to High Energy",
+          goodFor: "Families, active individuals",
+          careLevel: "High (coat care)",
+          videoId: "HimfsDQUVAw", // YouTube video ID
+          videoTitle: "Japanese Spitz - The Cloud-Like Companion",
+          videoDescription: "Learn about the energetic and friendly Japanese Spitz, including care tips for their distinctive white coat.",
+          link: "shop-by-pet.html#spitz",
+          // Common alternative for comparison
+          compareWith: {
+            name: "Samoyed",
+            image: "images/box8_image.jpg",
+            price: "Rs.1,500–Rs.3,000",
+            weight: "35–65 lbs",
+            lifespan: "12–14 years",
+            energy: "High Energy",
+            goodFor: "Active families, cold climates",
+            careLevel: "Very High (extensive grooming)",
+            differences: [
+              "Japanese Spitz are much smaller than Samoyeds",
+              "Samoyeds were bred as working dogs, Japanese Spitz as companions",
+              "Japanese Spitz require less exercise than Samoyeds",
+              "Japanese Spitz are easier to maintain despite both having white fluffy coats"
+            ]
+          }
+        }
+      };
+
+      // Initialize tooltips and add event listeners once DOM is loaded
+      document.addEventListener('DOMContentLoaded', function() {
+        // Initialize tooltips (code already present)
+        
+        // Add event listeners to pet info buttons (code already present)
+
+        // Add event listeners to Compare buttons
+        const compareButtons = document.querySelectorAll('.pet-compare-btn');
+        compareButtons.forEach((button, index) => {
+          button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Find the rare pet info based on index
+            let petKey;
+            switch(index) {
+              case 0:
+                petKey = "rottweiler";
+                break;
+              case 1:
+                petKey = "lhasa";
+                break;
+              case 2:
+                petKey = "spitz";
+                break;
+              default:
+                petKey = "rottweiler";
+            }
+            
+            // Get pet data
+            const pet = rarePetsInfo[petKey];
+            const alternative = pet.compareWith;
+            
+            // Update left side (rare pet)
+            document.getElementById('compareLeftName').textContent = pet.name;
+            document.getElementById('compareLeftImage').src = pet.image;
+            document.getElementById('compareLeftImage').alt = pet.name;
+            document.getElementById('compareLeftPrice').textContent = pet.price;
+            document.getElementById('compareLeftWeight').textContent = pet.weight;
+            document.getElementById('compareLeftLifespan').textContent = pet.lifespan;
+            document.getElementById('compareLeftEnergy').textContent = pet.energy;
+            document.getElementById('compareLeftGoodFor').textContent = pet.goodFor;
+            document.getElementById('compareLeftCare').textContent = pet.careLevel;
+            
+            // Update right side (alternative)
+            document.getElementById('compareRightName').textContent = alternative.name;
+            document.getElementById('compareRightImage').src = alternative.image;
+            document.getElementById('compareRightImage').alt = alternative.name;
+            document.getElementById('compareRightPrice').textContent = alternative.price;
+            document.getElementById('compareRightWeight').textContent = alternative.weight;
+            document.getElementById('compareRightLifespan').textContent = alternative.lifespan;
+            document.getElementById('compareRightEnergy').textContent = alternative.energy;
+            document.getElementById('compareRightGoodFor').textContent = alternative.goodFor;
+            document.getElementById('compareRightCare').textContent = alternative.careLevel;
+            
+            // Update differences list
+            const differencesList = document.getElementById('compareDifferences');
+            differencesList.innerHTML = '';
+            alternative.differences.forEach(difference => {
+              const li = document.createElement('li');
+              li.className = 'list-group-item border-0 text-white-50';
+              li.style.backgroundColor = 'transparent';
+              li.innerHTML = `<i class="bi bi-arrow-right-circle text-danger me-2"></i>${difference}`;
+              differencesList.appendChild(li);
+            });
+            
+            // The compareDetailsLink element no longer exists, so we don't need to set its href
+            
+            // Show the modal
+            const modal = new bootstrap.Modal(document.getElementById('petCompareModal'));
+            modal.show();
+          });
+        });
+        
+        // Add event listeners to Video buttons
+        const videoButtons = document.querySelectorAll('.pet-video-btn');
+        videoButtons.forEach((button, index) => {
+          button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Find the rare pet info based on index
+            let petKey;
+            switch(index) {
+              case 0:
+                petKey = "rottweiler";
+                break;
+              case 1:
+                petKey = "lhasa";
+                break;
+              case 2:
+                petKey = "spitz";
+                break;
+              default:
+                petKey = "rottweiler";
+            }
+            
+            // Get pet data
+            const pet = rarePetsInfo[petKey];
+            
+            // Update video modal
+            document.getElementById('petVideoModalLabel').textContent = `${pet.name} Video`;
+            document.getElementById('petVideoFrame').src = `https://www.youtube.com/embed/${pet.videoId}`;
+            document.getElementById('videoTitle').textContent = pet.videoTitle;
+            document.getElementById('videoDescription').textContent = pet.videoDescription;
+            // The videoDetailsLink element no longer exists, so we don't need to set its href
+            
+            // Show the modal
+            const modal = new bootstrap.Modal(document.getElementById('petVideoModal'));
+            modal.show();
+            
+            // Add event to close video when modal is hidden
+            const videoModal = document.getElementById('petVideoModal');
+            videoModal.addEventListener('hidden.bs.modal', function () {
+              document.getElementById('petVideoFrame').src = '';
+            });
+          });
+        });
+      });
+    </script>
+
+    <!-- Add this JavaScript at the end of your script tag, before the closing </script> tag -->
+    <script>
+      // Product filter functionality
+      document.addEventListener('DOMContentLoaded', function() {
+        // Get all filter buttons and product items
+        const filterButtons = document.querySelectorAll('.product-filter-btn');
+        const productItems = document.querySelectorAll('.product-item');
+        
+        // Add click event listeners to each filter button
+        filterButtons.forEach(button => {
+          button.addEventListener('click', function() {
+            // Get the filter value
+            const filterValue = this.getAttribute('data-filter');
+            
+            // Remove 'active' class from all buttons
+            filterButtons.forEach(btn => {
+              btn.classList.remove('active');
+            });
+            
+            // Add 'active' class to the clicked button
+            this.classList.add('active');
+            
+            // Filter the products
+            productItems.forEach(item => {
+              // Get the category of the product
+              const category = item.getAttribute('data-category');
+              
+              // If filter is 'all' or matches the category, show the product
+              if (filterValue === 'all' || filterValue === category) {
+                item.style.display = 'block';
+                
+                // Add animation for appearing items
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                  item.style.opacity = '1';
+                  item.style.transform = 'translateY(0)';
+                  item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                }, 50);
+              } else {
+                // Otherwise, hide the product with animation
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                  item.style.display = 'none';
+                }, 500);
+              }
+            });
+          });
+        });
+        
+        // Initialize hover effects for product cards
+        const productCards = document.querySelectorAll('.product-card');
+        productCards.forEach(card => {
+          // Get the image and overlay elements
+          const imgContainer = card.querySelector('.product-img-container');
+          const img = imgContainer.querySelector('.product-img');
+          const overlay = imgContainer.querySelector('.quick-view-overlay');
+          
+          // Add mouse event listeners
+          imgContainer.addEventListener('mouseenter', function() {
+            img.style.transform = 'scale(1.05)';
+            overlay.style.opacity = '1';
+          });
+          
+          imgContainer.addEventListener('mouseleave', function() {
+            img.style.transform = 'scale(1)';
+            overlay.style.opacity = '0';
+          });
+        });
+        
+        // Handle wishlist toggle buttons
+        const wishlistButtons = document.querySelectorAll('.wishlist-toggle');
+        wishlistButtons.forEach(button => {
+          button.addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            if (icon.classList.contains('bi-heart')) {
+              icon.classList.remove('bi-heart');
+              icon.classList.add('bi-heart-fill');
+              icon.style.color = '#ff6b6b';
+              
+              // Check if AppState exists (from client.js)
+              if (typeof AppState !== 'undefined') {
+                // Get product info from nearest product card
+                const productCard = this.closest('.product-card');
+                const productTitle = productCard.querySelector('.product-title').textContent;
+                const productPrice = productCard.querySelector('.product-price .fw-bold').textContent.replace('$', '');
+                const productImage = productCard.querySelector('.product-img').getAttribute('src');
+                
+                // Create product object
+                const product = {
+                  id: productTitle.toLowerCase().replace(/\s+/g, '_'),
+                  name: productTitle,
+                  price: productPrice,
+                  image: productImage
+                };
+                
+                // Add to wishlist using AppState
+                if (AppState.isAuthenticated) {
+                  AppState.addToWishlist(product);
+                } else {
+                  // If not authenticated, show login notification
+                  AppState.showNotification('Please log in to add items to your wishlist', 'warning');
+                }
+              }
+            } else {
+              icon.classList.remove('bi-heart-fill');
+              icon.classList.add('bi-heart');
+              icon.style.color = '';
+            }
+          });
+        });
+        
+        // Initialize tooltips for wishlist buttons
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+          return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Add CSS transitions for smoother filtering
+        productItems.forEach(item => {
+          item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        });
+      });
+      
+      // ... existing code ...
+    </script>
+
+    <!-- Add this JavaScript at the end of your script tag, before the closing </script> tag -->
+    <script>
+      // ... existing code ...
+      
+      // Add to cart functionality for featured products
+      document.addEventListener('DOMContentLoaded', function() {
+        // Get all cart buttons
+        const cartButtons = document.querySelectorAll('.cart-btn');
+        
+        cartButtons.forEach(button => {
+          button.addEventListener('click', function(e) {
+            e.preventDefault(); // Prevent default behavior
+            
+            // Get product information from the card
+            const productCard = this.closest('.product-card');
+            const productName = productCard.querySelector('.product-title').textContent;
+            let productPrice = productCard.querySelector('.product-price .fw-bold').textContent.replace('Rs.', '');
+            productPrice = parseFloat(productPrice);
+            const productImage = productCard.querySelector('.product-img').getAttribute('src');
+            const quantityInput = productCard.querySelector('.quantity-input');
+            const quantity = quantityInput ? parseInt(quantityInput.value) : 1;
+            
+            // Create product object
+            const product = {
+              id: productName.toLowerCase().replace(/\s+/g, '_'),
+              name: productName,
+              price: productPrice,
+              image: productImage,
+              quantity: quantity
+            };
+            
+            // Check if user is logged in
+            const isLoggedIn = localStorage.getItem('user') !== null;
+            
+            if (!isLoggedIn) {
+              // Redirect to login page if not logged in
+              window.location.href = 'login.html?redirect=index.html';
+              return;
+            }
+            
+            // Check if AppState exists (from client.js)
+            if (typeof AppState !== 'undefined' && typeof AppState.addToCart === 'function') {
+              // Add to cart using AppState
+              AppState.addToCart(product, quantity);
+              
+              // Show success animation on button
+              this.classList.add('btn-success');
+              this.innerHTML = '<i class="bi bi-check"></i>';
+              
+              setTimeout(() => {
+                this.classList.remove('btn-success');
+                this.innerHTML = '<i class="bi bi-cart-plus"></i>';
+              }, 1500);
+            } else {
+              console.error('AppState or addToCart function not found');
+              // Fallback implementation if AppState is not available
+              
+              // Get cart from localStorage or initialize empty array
+              let cart = JSON.parse(localStorage.getItem('cart')) || [];
+              
+              // Check if product already exists in cart
+              const existingProductIndex = cart.findIndex(item => item.id === product.id);
+              
+              if (existingProductIndex > -1) {
+                // Update quantity if product exists
+                cart[existingProductIndex].quantity += quantity;
+              } else {
+                // Add new product to cart
+                cart.push(product);
+              }
+              
+              // Save cart to localStorage
+              localStorage.setItem('cart', JSON.stringify(cart));
+              
+              // Show success animation on button
+              this.classList.add('btn-success');
+              this.innerHTML = '<i class="bi bi-check"></i>';
+              
+              setTimeout(() => {
+                this.classList.remove('btn-success');
+                this.innerHTML = '<i class="bi bi-cart-plus"></i>';
+              }, 1500);
+              
+              // Update cart count in UI (simple implementation)
+              const cartCount = document.querySelectorAll('.cart-count');
+              if (cartCount.length > 0) {
+                const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+                cartCount.forEach(badge => {
+                  badge.textContent = totalItems;
+                });
+              }
+            }
+          });
+        });
+        
+        // Fix the inline onclick handlers by removing them
+        document.querySelectorAll('.cart-btn[onclick]').forEach(button => {
+          // Get the original onclick value for reference (we already set up proper event listeners above)
+          const onclickValue = button.getAttribute('onclick');
+          
+          // Remove the onclick attribute to prevent conflicts
+          button.removeAttribute('onclick');
+        });
+      });
+      
+      // ... existing code ...
+    </script>
+
+    <!-- Fix for cart button functionality -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Direct fix for cart button on index page
+            const cartBtn = document.getElementById('cartBtn');
+            if (cartBtn) {
+                // Make sure no other event handlers interfere by using a direct click function
+                cartBtn.onclick = function(e) {
+                    // Only prevent default for unauthenticated users
+                    if (window.AppState && !window.AppState.isAuthenticated) {
+                        e.preventDefault();
+                        if (window.AppState && typeof window.AppState.showNotification === 'function') {
+                            window.AppState.showNotification('Please login to view your cart', 'warning');
+                        }
+                        setTimeout(() => {
+                            window.location.href = 'login.html';
+                        }, 1500);
+                    } else {
+                        // For authenticated users, navigate to cart.html
+                        window.location.href = 'cart.html';
+                    }
+                };
+            }
+        });
+    </script>
+
+    <!-- Handle Add to Cart buttons for pet cards -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all add to cart buttons
+            const addToCartButtons = document.querySelectorAll('.add-to-cart-btn');
+            
+            // Add click event listeners to each button
+            addToCartButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Check if user is logged in
+                    const isLoggedIn = localStorage.getItem('user') !== null;
+                    
+                    if (!isLoggedIn) {
+                        // Redirect to login page if not logged in
+                        window.location.href = 'login.html?redirect=index.html';
+                        return;
+                    }
+                    
+                    // Get product data from data attributes
+                    const product = {
+                        id: this.dataset.id,
+                        name: this.dataset.name,
+                        price: parseFloat(this.dataset.price),
+                        image: this.dataset.image,
+                        quantity: 1
+                    };
+                    
+                    console.log('Adding to cart:', product);
+                    
+                    // Check if AppState exists (from client.js)
+                    if (typeof AppState !== 'undefined' && typeof AppState.addToCart === 'function') {
+                        // Add to cart using AppState
+                        AppState.addToCart(product, 1);
+                        
+                        // Show success animation on button
+                        const originalClass = this.className;
+                        const originalHTML = this.innerHTML;
+                        
+                        this.className = 'btn btn-success btn-lg animated-btn';
+                        this.innerHTML = '<i class="bi bi-check-lg me-2"></i>Added to Cart';
+                        
+                        setTimeout(() => {
+                            this.className = originalClass;
+                            this.innerHTML = originalHTML;
+                        }, 1500);
+                    } else {
+                        console.error('AppState or addToCart function not found');
+                        // Fallback implementation
+                        
+                        // Get cart from localStorage or initialize empty array
+                        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+                        
+                        // Check if product already exists in cart
+                        const existingProductIndex = cart.findIndex(item => item.id === product.id);
+                        
+                        if (existingProductIndex > -1) {
+                            // Update quantity if product exists
+                            cart[existingProductIndex].quantity += 1;
+                        } else {
+                            // Add new product to cart
+                            cart.push(product);
+                        }
+                        
+                        // Save cart to localStorage
+                        localStorage.setItem('cart', JSON.stringify(cart));
+                        
+                        // Show success animation
+                        const originalClass = this.className;
+                        const originalHTML = this.innerHTML;
+                        
+                        this.className = 'btn btn-success btn-lg animated-btn';
+                        this.innerHTML = '<i class="bi bi-check-lg me-2"></i>Added to Cart';
+                        
+                        setTimeout(() => {
+                            this.className = originalClass;
+                            this.innerHTML = originalHTML;
+                        }, 1500);
+                        
+                        // Update cart count in UI
+                        const cartCount = document.querySelectorAll('.cart-count');
+                        if (cartCount.length > 0) {
+                            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+                            cartCount.forEach(badge => {
+                                badge.textContent = totalItems;
+                            });
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+    
+    <!-- Fix quantity input handling -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Fix for increment/decrement buttons in the modal
+            const incrementBtn = document.getElementById('incrementBtn');
+            const decrementBtn = document.getElementById('decrementBtn');
+            const modalQuantity = document.getElementById('modalQuantity');
+            
+            if (incrementBtn && modalQuantity) {
+                incrementBtn.addEventListener('click', function() {
+                    let value = parseInt(modalQuantity.value) || 1;
+                    modalQuantity.value = value + 1;
+                });
+            }
+            
+            if (decrementBtn && modalQuantity) {
+                decrementBtn.addEventListener('click', function() {
+                    let value = parseInt(modalQuantity.value) || 1;
+                    modalQuantity.value = Math.max(1, value - 1); // Ensure minimum value is 1
+                });
+            }
+            
+            // Fix for all quantity inputs to prevent negative values
+            const quantityInputs = document.querySelectorAll('.quantity-input');
+            quantityInputs.forEach(input => {
+                // Fix any existing negative values
+                if (parseInt(input.value) < 1) {
+                    input.value = 1;
+                }
+                
+                // Prevent negative values on input change
+                input.addEventListener('change', function() {
+                    if (parseInt(this.value) < 1) {
+                        this.value = 1;
+                    }
+                });
+                
+                // Prevent typing negative values
+                input.addEventListener('input', function() {
+                    if (this.value === '-' || parseInt(this.value) < 1) {
+                        this.value = 1;
+                    }
+                });
+            });
+        });
+    </script>
+    <!-- Pet Video Modal -->
+    <div class="modal fade" id="petVideoModal" tabindex="-1" aria-labelledby="petVideoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="petVideoModalLabel">Pet Video</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="ratio ratio-16x9">
+                        <iframe width="560" height="315" src="https://www.youtube.com/embed/wE8s993ZV-8?si=M3VU6iKDEc-2fFaB" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

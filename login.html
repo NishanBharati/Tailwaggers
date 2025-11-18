@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tail Waggers - Login</title>
+  <link rel="icon" type="image/png" href="images/heading.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .error-message {
+      display: none;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    body {
+      background-color: #f8f9fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #c2e59c, #64b3f4);
+      z-index: -2;
+    }
+    
+    .paw-print {
+      position: absolute;
+      opacity: 0.1;
+      z-index: -1;
+    }
+    
+    .container {
+      width: 900px;
+      height: 550px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      display: flex;
+    }
+    
+    .left-panel {
+      flex: 1;
+      background: linear-gradient(135deg, #6d4c41 0%, #8d6e63 100%);
+      padding: 40px;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .left-panel h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .left-panel p {
+      font-size: 1.1rem;
+      margin-bottom: 30px;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .pet-illustration {
+      position: absolute;
+      bottom: -40px;
+      right: -40px;
+      width: 300px;
+      height: 300px;
+      opacity: 0.3;
+    }
+    
+    .right-panel {
+      flex: 1;
+      padding: 60px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    
+    .login-form h2 {
+      font-size: 1.8rem;
+      color: #333;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    
+    .input-group {
+      margin-bottom: 25px;
+      position: relative;
+    }
+    
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: #666;
+    }
+    
+    .input-group input {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .input-group input:focus {
+      border-color: #64b3f4;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(100, 179, 244, 0.2);
+    }
+    
+    .options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      font-size: 0.9rem;
+    }
+    
+    .remember-me {
+      display: flex;
+      align-items: center;
+    }
+    
+    .remember-me input {
+      margin-right: 5px;
+    }
+    
+    .forgot-password {
+      color: #64b3f4;
+      text-decoration: none;
+    }
+    
+    .forgot-password:hover {
+      text-decoration: underline;
+    }
+    
+    .login-btn {
+      background: linear-gradient(to right, #FF8C00, #FFA500);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 15px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    
+    .login-btn:hover {
+      background: linear-gradient(to right, #FFA500, #FF8C00);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 140, 0, 0.3);
+    }
+    
+    .register-link {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #666;
+    }
+    
+    .register-link a {
+      color: #64b3f4;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    
+    .register-link a:hover {
+      text-decoration: underline;
+    }
+    
+    .social-login {
+      margin-top: 30px;
+      text-align: center;
+    }
+    
+    .social-login p {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 15px;
+      position: relative;
+    }
+    
+    .social-login p::before,
+    .social-login p::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 30%;
+      height: 1px;
+      background-color: #ddd;
+    }
+    
+    .social-login p::before {
+      left: 0;
+    }
+    
+    .social-login p::after {
+      right: 0;
+    }
+    
+    .social-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+    
+    .social-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .social-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .social-btn.facebook {
+      background-color: #3b5998;
+      color: white;
+    }
+    
+    .social-btn.google {
+      background-color: white;
+      color: #db4437;
+      border-color: #db4437;
+    }
+    
+    .social-btn.twitter {
+      background-color: #1da1f2;
+      color: white;
+    }
+    
+    .social-btn i {
+      font-size: 1.2rem;
+    }
+    
+    .back-to-home {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      z-index: 10;
+      transition: all 0.3s ease;
+    }
+    
+    .back-to-home i {
+      margin-right: 5px;
+    }
+    
+    .back-to-home:hover {
+      transform: translateX(-5px);
+    }
+    
+    .error-message {
+      background-color: #f8d7da;
+      color: #721c24;
+      border-radius: 5px;
+      padding: 10px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .container {
+        width: 90%;
+        height: auto;
+        flex-direction: column;
+      }
+      
+      .left-panel {
+        padding: 30px;
+      }
+      
+      .right-panel {
+        padding: 30px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Add Email.js library -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <script type="text/javascript">
+    // ==================== EMAIL.JS SETUP INSTRUCTIONS ====================
+    // To make the password reset emails work:
+    // 1. Create a free account at https://www.emailjs.com
+    // 2. Add an email service:
+    //    - Go to "Email Services" and click "Add New Service"
+    //    - Choose your email provider (Gmail, Outlook, etc.)
+    //    - Connect your account and name the service (e.g., "reset_service")
+    //    - Copy the Service ID (you'll need it below)
+    // 
+    // 3. Create an email template:
+    //    - Go to "Email Templates" and click "Create New Template"
+    //    - Choose a template (e.g., "Notification") and name it (e.g., "password_reset")
+    //    - Edit the template to include password reset content like:
+    //      Subject: Password Reset for Tail Waggers
+    //      Content: Hello,
+    //               Please click the link below to reset your password:
+    //               {{reset_link}}
+    //               This link will expire in 24 hours.
+    //               If you didn't request this, please ignore this email.
+    //    - In the "To Email" field, use {{to_email}}
+    //    - Save the template and copy the Template ID
+    //
+    // 4. Update the code below with your details:
+    //    - Replace YOUR_EMAILJS_PUBLIC_KEY with your EmailJS public key
+    //    - In the callEmailService function below:
+    //      - Replace 'service_pwdreset' with your actual service ID
+    //      - Replace 'template_pwdreset' with your actual template ID
+    
+    // Initialize EmailJS with your public key
+    (function() {
+      // Initialize with your EmailJS public key
+      emailjs.init("PE3IXrFZxhG6582gC");
+    })();
+  </script>
+</head>
+<body>
+  <div class="background"></div>
+  
+  <!-- Decorative Paw Prints -->
+  <div class="paw-print" style="top: 15%; left: 10%; transform: rotate(20deg);">
+    <svg width="60" height="60" viewBox="0 0 100 100" fill="#fff">
+      <path d="M50,0 C60,10 70,15 85,15 C95,15 100,10 100,0 C100,30 85,55 50,90 C15,55 0,30 0,0 C0,10 5,15 15,15 C30,15 40,10 50,0"></path>
+    </svg>
+  </div>
+  <div class="paw-print" style="top: 25%; right: 15%; transform: rotate(-30deg);">
+    <svg width="40" height="40" viewBox="0 0 100 100" fill="#fff">
+      <path d="M50,0 C60,10 70,15 85,15 C95,15 100,10 100,0 C100,30 85,55 50,90 C15,55 0,30 0,0 C0,10 5,15 15,15 C30,15 40,10 50,0"></path>
+    </svg>
+  </div>
+  <div class="paw-print" style="bottom: 20%; left: 20%; transform: rotate(60deg);">
+    <svg width="50" height="50" viewBox="0 0 100 100" fill="#fff">
+      <path d="M50,0 C60,10 70,15 85,15 C95,15 100,10 100,0 C100,30 85,55 50,90 C15,55 0,30 0,0 C0,10 5,15 15,15 C30,15 40,10 50,0"></path>
+    </svg>
+  </div>
+  <div class="paw-print" style="bottom: 10%; right: 10%; transform: rotate(-10deg);">
+    <svg width="45" height="45" viewBox="0 0 100 100" fill="#fff">
+      <path d="M50,0 C60,10 70,15 85,15 C95,15 100,10 100,0 C100,30 85,55 50,90 C15,55 0,30 0,0 C0,10 5,15 15,15 C30,15 40,10 50,0"></path>
+    </svg>
+  </div>
+  
+  <a href="index.html" class="back-to-home">
+    <i class="fas fa-arrow-left"></i> Back to Home
+  </a>
+  
+  <div class="container">
+    <div class="left-panel">
+      <h1>Welcome Back!</h1>
+      <p>Sign in to your Tail Waggers account to access your personalized pet shopping experience, manage your orders, and discover new products for your furry friends.</p>
+      <p>Don't have an account? <a href="signup.html" style="color: #FF8C00; text-decoration: none; font-weight: bold;">Sign up now</a> to join our pet-loving community!</p>
+      
+      <!-- Pet Illustration -->
+      <div class="pet-illustration">
+        <svg viewBox="0 0 100 100" fill="#ffffff">
+          <path d="M15,60 C15,50 25,40 35,40 C45,40 50,50 50,60" stroke="#ffffff" stroke-width="3" fill="none"></path>
+          <path d="M50,60 C50,50 55,40 65,40 C75,40 85,50 85,60" stroke="#ffffff" stroke-width="3" fill="none"></path>
+          <circle cx="35" cy="35" r="5" fill="#ffffff"></circle>
+          <circle cx="65" cy="35" r="5" fill="#ffffff"></circle>
+          <path d="M45,65 Q50,70 55,65" stroke="#ffffff" stroke-width="2" fill="none"></path>
+        </svg>
+      </div>
+    </div>
+    
+    <div class="right-panel">
+      <form class="login-form" id="loginForm">
+        <h2>Sign In</h2>
+        
+        <div class="input-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        
+        <div class="input-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required>
+        </div>
+        
+        <div class="options">
+          <div class="remember-me">
+            <input type="checkbox" id="remember" name="remember">
+            <label for="remember">Remember me</label>
+          </div>
+          <a href="#" class="forgot-password">Forgot password?</a>
+        </div>
+        
+        <button type="submit" class="login-btn">Sign In</button>
+        
+        <div class="register-link">
+          Don't have an account? <a href="signup.html">Sign up</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <div id="notificationArea" class="position-fixed bottom-0 end-0 p-3" style="z-index: 5;"></div>
+  
+  <!-- Forgot Password Modal -->
+  <div class="password-reset-modal" id="passwordResetModal">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <h2>Reset Your Password</h2>
+      <p>Enter your email address below and we'll send you instructions to reset your password.</p>
+      
+      <div class="reset-error-message" id="reset-error-message"></div>
+      <div class="reset-success-message" id="reset-success-message"></div>
+      
+      <form id="resetPasswordForm">
+        <div class="input-group">
+          <label for="reset-email">Email Address</label>
+          <input type="email" id="reset-email" name="reset-email" required>
+          <span class="email-error" id="reset-email-error"></span>
+        </div>
+        
+        <button type="submit" class="reset-btn">Send Verification Code</button>
+      </form>
+      
+      <div class="back-to-login">
+        <a href="#" id="backToLoginBtn">Back to Login</a>
+      </div>
+    </div>
+  </div>
+  
+  <script src="client.js"></script>
+  <script>
+    // Forgot Password Modal Functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check URL parameters for verification success and redirect
+      const urlParams = new URLSearchParams(window.location.search);
+      const verified = urlParams.get('verified');
+      const email = urlParams.get('email');
+      const redirect = urlParams.get('redirect');
+      
+      // These elements will be initialized later in the code
+      
+      // Store redirect URL in localStorage if present
+      if (redirect) {
+        localStorage.setItem('loginRedirect', redirect);
+      }
+      
+      // Auto-fill email if provided in URL
+      if (email) {
+        document.getElementById('email').value = email;
+        document.getElementById('password').focus();
+      }
+      // Handle login form submission
+      const loginForm = document.getElementById('loginForm');
+      
+      loginForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value.trim();
+        
+        // Basic validation
+        if (!email || !password) {
+          // Use console.log instead of displaying error
+          console.log('Please enter both email and password');
+          return;
+        }
+        
+        try {
+          // Make login request to server
+          const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, password })
+          });
+          
+          const data = await response.json();
+          
+          if (response.ok) {
+            // Store user data in localStorage
+            localStorage.setItem('user', JSON.stringify(data.user));
+            
+            // Add a class to the body to indicate we're redirecting
+            document.body.classList.add('redirecting');
+            
+            // Skip displaying any messages and redirect immediately
+            const redirectUrl = localStorage.getItem('loginRedirect');
+            
+            // Immediate redirect without any delay
+            if (redirectUrl) {
+              // Clear the stored redirect URL
+              localStorage.removeItem('loginRedirect');
+              // Redirect to the stored URL
+              window.location.href = redirectUrl;
+            } else {
+              // Default redirect to index page
+              window.location.href = 'index.html';
+            }
+          } else {
+            // Just log the error to console instead of displaying it
+            console.error('Login failed:', data.message || 'Invalid email or password');
+            // Stay on login page for incorrect password
+            // Clear the password field
+            document.getElementById('password').value = '';
+            // Focus on the password field
+            document.getElementById('password').focus();
+          }
+        } catch (error) {
+          console.error('Login error:', error);
+          // Stay on login page for errors
+          // Clear the password field
+          document.getElementById('password').value = '';
+          // Focus on the password field
+          document.getElementById('password').focus();
+        }
+      });
+      
+      const modal = document.getElementById('passwordResetModal');
+      const forgotPasswordLink = document.querySelector('.forgot-password');
+      const closeModal = document.querySelector('.close-modal');
+      const backToLoginBtn = document.getElementById('backToLoginBtn');
+      const resetForm = document.getElementById('resetPasswordForm');
+      const resetEmail = document.getElementById('reset-email');
+      const resetEmailError = document.getElementById('reset-email-error');
+      const resetErrorMessage = document.getElementById('reset-error-message');
+      const resetSuccessMessage = document.getElementById('reset-success-message');
+      
+      // Open modal when forgot password link is clicked
+      forgotPasswordLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        modal.style.display = 'flex';
+        
+        // Clear any previous messages
+        resetErrorMessage.style.display = 'none';
+        resetSuccessMessage.style.display = 'none';
+        resetEmailError.textContent = '';
+        
+        // Auto-fill the email from the login form if it exists
+        const loginEmail = document.getElementById('email').value.trim();
+        if (loginEmail) {
+          resetEmail.value = loginEmail;
+        }
+        
+        resetEmail.focus();
+      });
+      
+      // Close modal when X is clicked
+      closeModal.addEventListener('click', function() {
+        modal.style.display = 'none';
+      });
+      
+      // Close modal when "Back to Login" is clicked
+      backToLoginBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        modal.style.display = 'none';
+      });
+      
+      // Close modal when clicking outside of it
+      window.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          modal.style.display = 'none';
+        }
+      });
+      
+      // Email validation function
+      function validateEmail(email) {
+        const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+        return re.test(email.toLowerCase());
+      }
+      
+      // Reset form submission - Real implementation
+      resetForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Clear previous messages
+        resetErrorMessage.style.display = 'none';
+        resetSuccessMessage.style.display = 'none';
+        resetEmailError.textContent = '';
+        
+        const email = resetEmail.value.trim();
+        
+        // Validate email
+        if (!email) {
+          resetEmailError.textContent = 'Email is required';
+          return;
+        }
+        
+        if (!validateEmail(email)) {
+          resetEmailError.textContent = 'Please enter a valid email address';
+          return;
+        }
+        
+        // Change button text to show processing
+        const resetBtn = resetForm.querySelector('.reset-btn');
+        const originalText = resetBtn.textContent;
+        resetBtn.disabled = true;
+        resetBtn.textContent = 'Sending...';
+        
+        // Create request data
+        const requestData = {
+          email: email,
+          baseUrl: window.location.origin // For building the reset URL in the email
+        };
+        
+        // Make the actual API call to the server
+        fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email: email })
+        })
+          .then(response => response.json())
+          .then(response => {
+            resetBtn.disabled = false;
+            resetBtn.textContent = originalText;
+            
+            if (response.success) {
+              // Show success message
+              resetSuccessMessage.style.display = 'block';
+              resetSuccessMessage.textContent = 'A verification code has been sent to your email address. Please check your inbox.';
+              
+              // Redirect to the reset code page
+              setTimeout(function() {
+                window.location.href = `reset-code.html?email=${encodeURIComponent(email)}`;
+              }, 2000);
+              
+              // Close the modal
+              modal.style.display = 'none';
+            } else {
+              // Show error message
+              resetErrorMessage.style.display = 'block';
+              resetErrorMessage.textContent = response.message || 'An error occurred while sending the verification code. Please try again.';
+            }
+          })
+          .catch(error => {
+            console.error('Password reset error:', error);
+            resetBtn.disabled = false;
+            resetBtn.textContent = originalText;
+            
+            resetErrorMessage.style.display = 'block';
+            resetErrorMessage.textContent = 'An error occurred while sending the verification code. Please try again later.';
+          });
+      });
+      
+      // Function to make the API call to the server for password reset
+      async function sendPasswordResetRequest(data) {
+        try {
+          // First approach: Use the server API if it exists
+          const response = await fetch('/api/auth/password-reset', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+          
+          // If the API exists and responds properly, return the result
+          if (response.ok) {
+            return await response.json();
+          }
+          
+          // If the API endpoint doesn't exist or returns an error, use the email service directly
+          return await sendPasswordResetEmail(data.email);
+        } catch (error) {
+          console.error('Error in password reset request:', error);
+          
+          // Fallback to direct email sending if API fails
+          return await sendPasswordResetEmail(data.email);
+        }
+      }
+      
+      // Function to send the password reset email directly
+      async function sendPasswordResetEmail(email) {
+        try {
+          // Generate a secure token
+          const token = generateSecureToken();
+          
+          // Store the token in localStorage with expiration time (24 hours)
+          const resetData = {
+            email: email,
+            token: token,
+            expires: Date.now() + (24 * 60 * 60 * 1000) // 24 hours from now
+          };
+          
+          // Store in localStorage (in a real implementation, this would be in a database)
+          const resetRequests = JSON.parse(localStorage.getItem('passwordResetRequests') || '[]');
+          
+          // Remove any existing reset requests for this email
+          const filteredRequests = resetRequests.filter(req => req.email !== email);
+          filteredRequests.push(resetData);
+          localStorage.setItem('passwordResetRequests', JSON.stringify(filteredRequests));
+          
+          // Build the reset URL - make sure to use the correct path
+          const baseUrl = window.location.origin;
+          const resetUrl = `${baseUrl}/reset-password.html?token=${token}&email=${encodeURIComponent(email)}`;
+          
+          // Log the reset URL for development purposes
+          console.log('Password reset URL (for development):', resetUrl);
+          
+          // Send the email using EmailJS
+          const emailContent = `Click the link below to reset your password: <br><br> <a href="${resetUrl}">Reset Password</a> <br><br> This link will expire in 24 hours.`;
+          const email_service_response = await callEmailService(email, 'Password Reset Request', emailContent);
+          
+          if (!email_service_response.success) {
+            throw new Error(email_service_response.message || 'Failed to send email');
+          }
+          
+          return { 
+            success: true, 
+            message: 'Password reset link has been sent to your email address.' 
+          };
+        } catch (error) {
+          console.error('Error in sendPasswordResetEmail:', error);
+          return { 
+            success: false, 
+            message: 'Failed to send password reset email. Please try again later.' 
+          };
+        }
+      }
+      
+      // Function to call the email service
+      async function callEmailService(to, subject, htmlBody) {
+        try {
+          // Extract the reset link from the HTML body
+          const resetLinkMatch = htmlBody.match(/<a href="([^"]+)">Reset Password<\/a>/);
+          const resetLink = resetLinkMatch ? resetLinkMatch[1] : 'Link not found';
+          
+          // Create a very simple template params object with all possible parameter names
+          // This ensures compatibility with different EmailJS template configurations
+          const templateParams = {
+            // Standard EmailJS parameters
+            email: to,                // Common parameter name
+            to_email: to,            // Alternative parameter name
+            recipient: to,           // Another alternative
+            to: to,                  // Another alternative
+            
+            // Content parameters
+            subject: subject,
+            message: `Click the link below to reset your password for your Tail Waggers account.`,
+            content: `Click the link below to reset your password for your Tail Waggers account.`,
+            reset_link: resetLink,
+            link: resetLink,
+            url: resetLink,
+            
+            // Metadata
+            from_name: 'Tail Waggers Pet Shop',
+            from: 'Tail Waggers Pet Shop',
+            reply_to: 'noreply@tailwaggers.com',
+            notes: 'This link will expire in 24 hours.'
+          };
+          
+          console.log('Sending reset password email to:', to);
+          console.log('Template params:', templateParams);
+          
+          // Send the email using EmailJS with your configured service and template IDs
+          const response = await emailjs.send(
+            'service_5pbhi7t', 
+            'template_pomcgg8', 
+            templateParams
+          );
+          
+          console.log('Email sent successfully:', response);
+          return { success: true };
+        } catch (error) {
+          console.error('Email sending failed:', error);
+          return { success: false, message: 'Failed to send email: ' + error.message };
+        }
+      }
+      
+      // Function to generate a secure token
+      function generateSecureToken() {
+        // In a real implementation, this would use a more secure method
+        // For this demo, we'll create a reasonably unique token
+        const tokenLength = 32;
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        let token = '';
+        
+        // Generate a random string
+        for (let i = 0; i < tokenLength; i++) {
+          token += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        
+        // Add timestamp for uniqueness
+        return token + '_' + Date.now();
+      }
+      
+      // Show notification function
+      function showNotification(message, type = 'info') {
+        const notificationArea = document.getElementById('notificationArea');
+        if (!notificationArea) return;
+        
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type} alert-dismissible fade show`;
+        notification.role = 'alert';
+        notification.innerHTML = `
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        
+        notificationArea.appendChild(notification);
+        
+        // Remove after 5 seconds
+        setTimeout(() => {
+          notification.classList.remove('show');
+          setTimeout(() => {
+            if (notification.parentNode) {
+              notification.parentNode.removeChild(notification);
+            }
+          }, 300);
+        }, 5000);
+      }
+      
+      // Check URL for password reset token
+      function checkForPasswordResetToken() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        const email = urlParams.get('email');
+        
+        if (token && email) {
+          // This means the user clicked a reset link
+          // In a real app, you'd redirect to a password reset page
+          // For this demo, we'll show a form to enter a new password
+          showResetPasswordForm(token, email);
+        }
+      }
+      
+      // Function to handle password reset tokens
+      function showResetPasswordForm(token, email) {
+        // Redirect to the reset password page with token and email
+        window.location.href = `reset-password.html?token=${token}&email=${encodeURIComponent(email)}`;
+      }
+      
+      // Call this function when the page loads
+      checkForPasswordResetToken();
+    });
+  </script>
+  
+  <style>
+    /* Forgot Password Modal Styles */
+    .password-reset-modal {
+      display: none;
+      position: fixed;
+      z-index: 100;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-content {
+      background-color: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+      width: 90%;
+      max-width: 500px;
+      position: relative;
+      animation: modalFadeIn 0.3s ease;
+    }
+    
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #aaa;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    
+    .close-modal:hover {
+      color: #555;
+    }
+    
+    .modal-content h2 {
+      margin-bottom: 15px;
+      color: #333;
+      text-align: center;
+    }
+    
+    .modal-content p {
+      margin-bottom: 25px;
+      color: #666;
+      text-align: center;
+      line-height: 1.5;
+    }
+    
+    .reset-error-message,
+    .reset-success-message {
+      padding: 12px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      display: none;
+    }
+    
+    .reset-error-message {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .reset-success-message {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .email-error {
+      color: #dc3545;
+      font-size: 14px;
+      margin-top: 5px;
+      display: block;
+    }
+    
+    .reset-btn {
+      background: linear-gradient(to right, #FF8C00, #FFA500);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 15px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      font-weight: bold;
+      margin-top: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .reset-btn:hover {
+      background: linear-gradient(to right, #FFA500, #FF8C00);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 140, 0, 0.3);
+    }
+    
+    .reset-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .back-to-login {
+      text-align: center;
+      margin-top: 20px;
+    }
+    
+    .back-to-login a {
+      color: #64b3f4;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    
+    .back-to-login a:hover {
+      color: #3498db;
+      text-decoration: underline;
+    }
+    
+    /* Responsive styles */
+    @media (max-width: 576px) {
+      .modal-content {
+        padding: 25px;
+        width: 95%;
+      }
+    }
+  </style>
+</body>
+</html>

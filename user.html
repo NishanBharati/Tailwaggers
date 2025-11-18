@@ -1,0 +1,4115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tail Waggers - User Profile</title>
+    <link rel="icon" type="image/png" href="images/heading.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Add diagnostic script at the very top -->
+    <script>
+        // Immediate check for user authentication
+        (function() {
+            console.log('AUTH-DEBUG: Starting immediate authentication check');
+            const storedUser = localStorage.getItem('user');
+            console.log('AUTH-DEBUG: localStorage user data:', storedUser);
+            
+            // Create global debugging function
+            window.debugUserAuth = function() {
+                console.log('===== USER AUTH DEBUG =====');
+                console.log('LocalStorage user:', localStorage.getItem('user'));
+                if (typeof AppState !== 'undefined') {
+                    console.log('AppState.isAuthenticated:', AppState.isAuthenticated);
+                    console.log('AppState.user:', AppState.user);
+                } else {
+                    console.log('AppState is not defined');
+                }
+                console.log('profile-content display:', document.getElementById('profile-content')?.style.display);
+                console.log('not-logged-in display:', document.getElementById('not-logged-in')?.style.display);
+                console.log('===========================');
+            };
+            
+            // Set up observer to ensure profile elements are shown properly
+            document.addEventListener('DOMContentLoaded', function() {
+                // Define a specific target for the observer rather than the entire document
+                const profileContentEl = document.getElementById('profile-content');
+                const notLoggedInEl = document.getElementById('not-logged-in');
+                
+                if (profileContentEl && notLoggedInEl) {
+                    // Only observe these specific elements
+                    const observer = new MutationObserver(function(mutations) {
+                        const storedUser = localStorage.getItem('user');
+                        if (storedUser) {
+                            if (profileContentEl.style.display === 'none') {
+                                console.log('AUTH-DEBUG: Observer detected profile hidden, forcing display');
+                                profileContentEl.style.display = 'block';
+                                notLoggedInEl.style.display = 'none';
+                                
+                                // Try to update UI with user data
+                                try {
+                                    const userData = JSON.parse(storedUser);
+                                    if (typeof updateProfileUI === 'function') {
+                                        updateProfileUI(userData);
+                                    }
+                                } catch (e) {
+                                    console.error('AUTH-DEBUG: Error updating profile:', e);
+                                }
+                            }
+                        }
+                    });
+                    
+                    // Only observe the specific elements and only relevant attributes
+                    observer.observe(profileContentEl, { 
+                        attributes: true,
+                        attributeFilter: ['style', 'class']
+                    });
+                    observer.observe(notLoggedInEl, { 
+                        attributes: true,
+                        attributeFilter: ['style', 'class']
+                    });
+                }
+                
+                // Initial debug
+                setTimeout(window.debugUserAuth, 500);
+            });
+        })();
+    </script>
+    <style>
+        :root {
+            --primary-color: #ff7e2e;
+            --secondary-color: #4a9d5c;
+            --dark-color: #333333;
+            --light-color: #f8f9fa;
+            --accent-color: #6547ff;
+            --bg-gradient: linear-gradient(135deg, #f9f9f9 0%, #f0f0f0 100%);
+            --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--dark-color);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #333 0%, #222 100%);
+            padding: 0.5rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+        }
+        
+        .brand-text {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: white;
+            margin-left: 12px;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-link {
+            color: #e0e0e0 !important;
+            font-weight: 500;
+            padding: 0.8rem 1.2rem !important;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-link i {
+            font-size: 1.1rem;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary-color);
+            color: white !important;
+        }
+        
+        /* Add orange background on click */
+        .nav-link.clicked {
+            background-color: var(--primary-color);
+            color: white !important;
+        }
+        
+        /* User Profile Styles - Enhanced */
+        .profile-header {
+            position: relative;
+            border-radius: 20px;
+            padding: 50px 40px;
+            margin-bottom: 40px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #ff7e2e 0%, #be44ff 100%);
+        }
+        
+        .profile-header:hover {
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.15);
+            transform: translateY(-5px);
+        }
+        
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 1;
+            animation: pulse 8s infinite alternate ease-in-out;
+        }
+        
+        .profile-header::after {
+            content: '';
+            position: absolute;
+            bottom: -50px;
+            left: -50px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 1;
+            animation: float 10s infinite alternate ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.05); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 0.3; }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(15px); }
+            100% { transform: translateY(0); }
+        }
+        
+        .profile-header-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .profile-avatar-wrapper {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 5px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), 0 0 0 8px rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background-color: #f5f5f5;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+        }
+        
+        .profile-avatar:hover {
+            transform: scale(1.05) rotate(3deg);
+            border-color: white;
+        }
+        
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: transform 0.5s ease;
+        }
+        
+        .profile-avatar:hover img {
+            transform: scale(1.1);
+        }
+        
+        .avatar-edit {
+            position: absolute;
+            right: 5px;
+            bottom: 5px;
+            background: rgba(0, 0, 0, 0.6);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+        }
+        
+        .avatar-edit:hover {
+            background: var(--primary-color);
+            transform: scale(1.1) translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .profile-name {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+        
+        .profile-membership {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.25);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: white;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .profile-membership:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: translateY(-2px);
+        }
+        
+        .profile-email {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            font-weight: 400;
+            transition: all 0.3s ease;
+        }
+        
+        .profile-stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 25px;
+            padding: 20px 30px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .profile-stats:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 0 15px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 70%;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .stat-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-item:hover .stat-value {
+            transform: scale(1.1);
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .profile-actions {
+            position: absolute;
+            right: 40px;
+            top: 40px;
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+        
+        .action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .action-btn i {
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .action-btn:hover i {
+            transform: scale(1.2);
+        }
+        
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            height: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            color: var(--primary-color);
+        }
+        
+        .profile-nav {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .profile-nav-item {
+            padding: 12px 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--dark-color);
+            text-decoration: none;
+        }
+        
+        .profile-nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .profile-nav-item.active i {
+            color: white;
+        }
+        
+        .profile-nav-item:hover:not(.active) {
+            background-color: #f7f7f7;
+        }
+        
+        .profile-nav-item i {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+        
+        /* Avatar Edit and Action Button Effects */
+        .action-btn.clicked, .avatar-edit.clicked {
+            transform: scale(0.9);
+            background: var(--primary-color) !important;
+        }
+        
+        .action-btn, .avatar-edit {
+            transition: transform 0.2s ease, background 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .avatar-edit:active {
+            transform: scale(0.9);
+            background: var(--primary-color) !important;
+        }
+        
+        /* Debug styles to ensure avatar is visible */
+        #user-avatar {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            display: block !important;
+        }
+        
+        .profile-avatar {
+            overflow: hidden !important;
+            background-color: #e0e0e0 !important;
+        }
+        
+        /* Responsive styles */
+        @media (max-width: 992px) {
+            .profile-header {
+                padding: 30px;
+            }
+            
+            .profile-actions {
+                position: relative;
+                right: auto;
+                top: auto;
+                margin-top: 20px;
+                justify-content: center;
+            }
+            
+            .profile-stats {
+                flex-wrap: wrap;
+                gap: 20px;
+                padding: 15px;
+            }
+            
+            .stat-item:not(:last-child)::after {
+                display: none;
+            }
+            
+            .profile-card {
+                margin-bottom: 20px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .profile-avatar {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .profile-name {
+                font-size: 1.8rem;
+            }
+            
+            .profile-stats {
+                padding: 15px 10px;
+                gap: 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.8rem;
+        }
+        
+            .stat-label {
+                font-size: 0.8rem;
+        }
+        }
+        
+        @media (max-width: 576px) {
+            .profile-header {
+                padding: 25px 15px;
+        }
+        
+            .profile-avatar {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .avatar-edit {
+                width: 32px;
+                height: 32px;
+                right: 0;
+                bottom: 0;
+        }
+        
+            .profile-name {
+                font-size: 1.5rem;
+            }
+            
+            .profile-membership {
+                font-size: 0.8rem;
+                padding: 5px 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+        /* End of responsive styles */
+    </style>
+    <script>
+        // Replace previous window.onload with a better approach
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('AUTH-DEBUG: DOMContentLoaded event fired, checking user authentication');
+            
+            // Force check auth status and update UI
+            const forceCheckAuth = function() {
+            const storedUser = localStorage.getItem('user');
+                console.log('AUTH-DEBUG: Forced auth check, localStorage user:', storedUser);
+                
+            if (storedUser) {
+                    try {
+                const userData = JSON.parse(storedUser);
+                        console.log('AUTH-DEBUG: User found in localStorage, displaying profile');
+                
+                        // Set user data in AppState
+                if (typeof AppState !== 'undefined') {
+                    AppState.isAuthenticated = true;
+                    AppState.user = userData;
+                }
+                
+                        // Force display profile content
+                    const profileContent = document.getElementById('profile-content');
+                        const notLoggedIn = document.getElementById('not-logged-in');
+                        
+                        if (profileContent) {
+                            profileContent.style.display = 'block';
+                            if (notLoggedIn) notLoggedIn.style.display = 'none';
+                            
+                            // Update user profile information
+                            document.getElementById('user-name').textContent = userData.name || 'User';
+                            document.getElementById('user-email').textContent = userData.email || '';
+                            
+                            // Update profile section title if found
+                            const profileMembership = document.querySelector('.profile-membership');
+                            if (profileMembership) {
+                                profileMembership.textContent = userData.role === 'admin' ? 'Admin' : 'Member';
+                        }
+                    }
+                    } catch (error) {
+                        console.error('AUTH-DEBUG: Error parsing user data from localStorage:', error);
+                    }
+            } else {
+                    console.log('AUTH-DEBUG: No user found in localStorage, showing login screen');
+                    document.getElementById('not-logged-in').style.display = 'block';
+                    document.getElementById('profile-content').style.display = 'none';
+            }
+        };
+            
+            // Run auth check immediately and after a delay
+            forceCheckAuth();
+            setTimeout(forceCheckAuth, 300);
+            setTimeout(forceCheckAuth, 1000);
+        });
+    </script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="images/heading.png" alt="Tail Waggers Logo" width="100" height="80">
+                <span class="brand-text">Tail Waggers</span>
+            </a>
+            
+            <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="bi bi-house-fill"></i>
+                            Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">
+                            <i class="bi bi-info-circle-fill"></i>
+                            About Us
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">
+                            <i class="bi bi-envelope-fill"></i>
+                            Contact
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="shop-by-pet.html">
+                            <i class="bi bi-shop"></i>
+                            Shop by Pet
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pet-essence.html">
+                            <i class="bi bi-droplet-fill"></i>
+                            PetEssence
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">
+                            <i class="bi bi-person-circle"></i>
+                            User
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+            <div class="row">
+            <!-- User Profile Sidebar - should only be visible when authenticated -->
+            <div class="col-lg-3 mb-4">
+                <div class="profile-nav">
+                    <a href="#profile-tab" class="profile-nav-item active" data-tab="profile-tab" onclick="showTab('profile-tab', this)">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#orders-tab" class="profile-nav-item" data-tab="orders-tab" onclick="showOrdersTab(this)">
+                        <i class="bi bi-box-seam"></i>
+                        <span>Orders</span>
+                    </a>
+                    <a href="#wishlist-tab" class="profile-nav-item" data-tab="wishlist-tab" onclick="showTab('wishlist-tab', this)">
+                        <i class="bi bi-bookmark-heart"></i>
+                        <span>Wishlist</span>
+                    </a>
+                    <a href="#settings-tab" class="profile-nav-item" data-tab="settings-tab" onclick="showTab('settings-tab', this)">
+                        <i class="bi bi-gear"></i>
+                        <span>Account Settings</span>
+                    </a>
+                    <a href="#" id="logoutBtn" class="profile-nav-item" onclick="handleLogout()">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </a>
+                    <!-- Admin Dashboard Link - only visible for admin users -->
+                    <a href="admin.html" id="adminDashboardLink" class="profile-nav-item" style="display: none;">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Admin Dashboard</span>
+                    </a>
+            </div>
+            
+                <div class="profile-card mt-4 p-4">
+                    <div class="d-flex flex-column align-items-center">
+                        <div class="mb-3">Need help?</div>
+                        <a href="#" class="btn btn-outline-primary w-100 mb-2" onclick="showContactSupportModal()">Contact Support</a>
+                        <a href="#" class="btn btn-outline-secondary w-100" onclick="showFAQs()">FAQs</a>
+                            </div>
+                                    </div>
+                                </div>
+                                
+            <!-- Not logged in message -->
+            <div class="col-lg-9" id="not-logged-in">
+                <div class="profile-card text-center py-5">
+                    <div class="py-4">
+                        <i class="bi bi-lock-fill text-muted" style="font-size: 5rem;"></i>
+                        <h2 class="mt-4">Please Log In</h2>
+                        <p class="text-muted mb-4">You need to be logged in to view your profile</p>
+                        <a href="login.html" class="btn btn-primary me-2" id="loginPageBtn" onclick="directLogin()">Login</a>
+                        <a href="signup.html" class="btn btn-outline-primary" id="signupPageBtn">Create Account</a>
+                        
+                        <!-- Add debug button for users having issues -->
+                        <div class="mt-4 pt-3 border-top">
+                            <p class="text-muted small">Already logged in but can't see your profile?</p>
+                            <button id="force-profile-btn" class="btn btn-sm btn-secondary" onclick="forceShowProfile()">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Force Show Profile
+                            </button>
+                            <button id="make-admin-btn" class="btn btn-sm btn-danger ms-2" onclick="makeUserAdmin()">
+                                <i class="bi bi-shield-lock me-1"></i> Make Admin
+                            </button>
+                        </div>
+                                    </div>
+                                    </div>
+                                </div>
+                                
+            <!-- Main Content Area - Show when logged in -->
+            <div class="col-lg-9" id="profile-content" style="display: none;">
+                <!-- Profile Tab -->
+                <div class="tab-content" id="profile-tab">
+                    <div class="profile-header">
+                        <div class="profile-header-content">
+                            <div class="profile-avatar-wrapper">
+                        <div class="profile-avatar">
+                            <img src="images/default-user.jpg" alt="User Avatar" id="user-avatar">
+                                </div>
+                            <div class="avatar-edit" id="avatar-edit-btn" onclick="document.getElementById('avatar-upload').click();">
+                                <i class="bi bi-pencil-fill"></i>
+                                    </div>
+                            <!-- Hidden file input for avatar upload -->
+                            <input type="file" id="avatar-upload" accept="image/jpeg, image/png, image/gif" style="display: none;" onchange="displaySelectedImage(this)">
+                                </div>
+                        <h2 class="profile-name" id="user-name">John Doe</h2>
+                        <div class="profile-membership">Premium Member</div>
+                            <p class="profile-email" id="user-email">john.doe@example.com</p>
+                        
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="orders-count">12</div>
+                                <div class="stat-label">Orders</div>
+                                    </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="wishlist-count">8</div>
+                                <div class="stat-label">Wishlist</div>
+                                    </div>
+                                </div>
+                                    </div>
+                    
+                    <div class="profile-actions">
+                        <button class="action-btn" id="edit-profile-btn" title="Edit Profile" onclick="showEditProfileForm()">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="action-btn" id="settings-btn" title="Settings" onclick="showSettingsTab()">
+                            <i class="bi bi-gear"></i>
+                        </button>
+                        </div>
+                    </div>
+                    
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <!-- Replace My Pets card with a new useful element -->
+                        <div class="profile-card">
+                            <div class="card-header">
+                                <h5 class="card-title">
+                                    <i class="bi bi-star"></i>
+                                    Featured Products
+                                </h5>
+                                </div>
+                            <div class="text-center py-4">
+                                <i class="bi bi-bag-heart text-muted" style="font-size: 3rem;"></i>
+                                <p class="mt-3 text-muted">Check out our latest featured products</p>
+                                <a href="shop-by-pet.html" class="btn btn-primary btn-sm mt-2">Shop Now</a>
+                                            </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+            <!-- Other tabs will be added here -->
+            <div class="tab-content" id="orders-tab" style="display: none;">
+                <!-- Orders tab content with enhanced UI -->
+                                <div class="profile-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                                            <i class="bi bi-box-seam"></i>
+                            Order History
+                                        </h5>
+                        <div>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="refresh-orders-btn">
+                                <i class="bi bi-arrow-clockwise"></i> Refresh
+                            </button>
+                                    </div>
+                                        </div>
+                    <div class="card-body">
+                        <div class="orders-container">
+                            <!-- Loading indicator -->
+                            <div class="text-center py-4" id="orders-loading">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-3 text-muted">Loading order history...</p>
+                                    </div>
+                                    
+                            <!-- Empty state (will be shown/hidden by JS) -->
+                            <div class="text-center py-5 empty-orders-message" style="display: none;">
+                                <i class="bi bi-bag-x display-1 text-muted"></i>
+                                <h4 class="mt-3">No orders yet</h4>
+                                <p class="text-muted mb-4">Your order history will appear here once you make a purchase.</p>
+                                <div class="d-flex justify-content-center">
+                                    <button class="btn btn-outline-primary me-2" onclick="window.location.href='shop-by-pet.html'">Browse Products</button>
+                                    <button class="btn btn-outline-secondary btn-sm mt-2 ms-2" id="demo-order-btn" onclick="createTestOrder()">Create Test Order</button>
+                                    <button class="btn btn-outline-danger btn-sm mt-2 ms-2" id="debug-storage-btn" onclick="debugLocalStorage()">Debug Storage</button>
+                                    <button class="btn btn-outline-success btn-sm mt-2 ms-2" id="force-fetch-orders-btn" onclick="forceDirectFetchOrders()">Force Fetch Orders</button>
+                                    <!-- Direct Display Orders button removed as orders now display automatically -->
+                                        </div>
+                                        </div>
+                            
+                            <!-- Order list will be inserted here by JavaScript -->
+                            <div class="order-list-container"></div>
+                                        </div>
+                                        </div>
+                </div>
+                
+                <!-- Order templates -->
+                <template id="order-item-template">
+                    <div class="order-item card mb-3 border-0 shadow-sm">
+                        <div class="card-header bg-light d-flex justify-content-between">
+                            <div>
+                                <span class="text-muted">Order #:</span>
+                                <strong class="order-id ms-2"></strong>
+                            </div>
+                            <div>
+                                <span class="order-date"></span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="order-products"></div>
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <div class="order-total fw-bold mb-3"></div>
+                                    <div class="order-status mb-3"></div>
+                                    <button class="btn btn-sm btn-outline-primary view-order-btn">
+                                        <i class="bi bi-eye"></i> View Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                                    </div>
+                                    
+            <div class="tab-content" id="wishlist-tab" style="display: none;">
+                <!-- Wishlist tab content with enhanced styling -->
+                                <div class="profile-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-bookmark-heart text-danger"></i>
+                            My Wishlist
+                                        </h5>
+                        <div>
+                            <a href="shop-by-pet.html" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-plus-circle"></i> Add Items
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Wishlist items will be inserted here by JavaScript -->
+                        <div class="wishlist-items-container">
+                            <!-- Loading indicator -->
+                            <div class="text-center py-4" id="wishlist-loading">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-3 text-muted">Loading wishlist items...</p>
+                            </div>
+                            
+                            <!-- Empty state (will be shown/hidden by JS) -->
+                            <div class="text-center py-5 empty-wishlist-message" style="display: none;">
+                                <i class="bi bi-bookmark-heart text-muted" style="font-size: 4rem;"></i>
+                                <h4 class="mt-3">Your wishlist is empty</h4>
+                                <p class="text-muted mb-4">Add items to your wishlist to save them for later!</p>
+                                <a href="shop-by-pet.html" class="btn btn-primary">
+                                    <i class="bi bi-shop"></i> Browse Products
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Related products section -->
+                <div class="profile-card mt-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-award"></i>
+                            You Might Also Like
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3" id="related-products">
+                            <!-- Sample related products -->
+                            <div class="col-md-4 col-sm-6">
+                                <div class="card h-100 product-card">
+                                    <img src="images/dogp.jpg" class="card-img-top" alt="Premium Dog Food" style="height: 140px; object-fit: cover;">
+                                    <div class="card-body d-flex flex-column">
+                                        <h6 class="card-title">Premium Dog Food</h6>
+                                        <p class="card-text text-primary mb-2">Rs.24.99</p>
+                                        <div class="mt-auto d-flex">
+                                            <button class="btn btn-sm btn-outline-primary me-2 flex-grow-1">
+                                                <i class="bi bi-bookmark-heart"></i> Save
+                                            </button>
+                                            <button class="btn btn-sm btn-primary flex-grow-1">
+                                                <i class="bi bi-cart-plus"></i> Add
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 col-sm-6">
+                                <div class="card h-100 product-card">
+                                    <img src="images/toys.jpg" class="card-img-top" alt="Cat Toy Set" style="height: 140px; object-fit: cover;">
+                                    <div class="card-body d-flex flex-column">
+                                        <h6 class="card-title">Cat Toy Set</h6>
+                                        <p class="card-text text-primary mb-2">Rs.19.99</p>
+                                        <div class="mt-auto d-flex">
+                                            <button class="btn btn-sm btn-outline-primary me-2 flex-grow-1">
+                                                <i class="bi bi-bookmark-heart"></i> Save
+                                            </button>
+                                            <button class="btn btn-sm btn-primary flex-grow-1">
+                                                <i class="bi bi-cart-plus"></i> Add
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 col-sm-6">
+                                <div class="card h-100 product-card">
+                                    <img src="images/box.jpg" class="card-img-top" alt="Bird Cage" style="height: 140px; object-fit: cover;">
+                                    <div class="card-body d-flex flex-column">
+                                        <h6 class="card-title">Bird Cage</h6>
+                                        <p class="card-text text-primary mb-2">Rs.34.99</p>
+                                        <div class="mt-auto d-flex">
+                                            <button class="btn btn-sm btn-outline-primary me-2 flex-grow-1">
+                                                <i class="bi bi-bookmark-heart"></i> Save
+                                            </button>
+                                            <button class="btn btn-sm btn-primary flex-grow-1">
+                                                <i class="bi bi-cart-plus"></i> Add
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                                    </div>
+                                        </div>
+                                    </div>
+                                    
+            <div class="tab-content" id="settings-tab" style="display: none;">
+                <!-- Settings tab content -->
+                        <div class="profile-card">
+                            <div class="card-header">
+                                <h5 class="card-title">
+                            <i class="bi bi-gear"></i>
+                            Account Settings
+                                </h5>
+                            </div>
+                            
+                    <form id="accountSettingsForm">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="name" value="John Doe">
+                                </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" value="john.doe@example.com">
+                            </div>
+                            
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" value="+1 (555) 123-4567">
+                            </div>
+                            
+                        <div class="mb-4">
+                            <label for="address" class="form-label">Address</label>
+                            <textarea class="form-control" id="address" rows="3">123 Pet Street, Anytown, CA 12345</textarea>
+                            </div>
+                            
+                        <button type="button" class="btn btn-save" onclick="saveAccountSettings()">Save Changes</button>
+                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+    <!-- Add notification area for displaying messages -->
+    <div id="notificationArea" class="position-fixed bottom-0 end-0 p-3" style="z-index: 5;"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="client.js"></script>
+    <script src="fixed_user.js"></script>
+    <script>
+        // Direct implementation of tab functions to ensure they work
+        function showTab(tabId, clickedNavItem) {
+            try {
+                console.log("showTab called with tabId:", tabId);
+                
+                // Hide all tab contents
+                const allTabs = document.querySelectorAll('.tab-content');
+                allTabs.forEach(tab => {
+                    tab.style.display = 'none';
+                });
+                
+                // Show the selected tab
+                const selectedTab = document.getElementById(tabId);
+                if (selectedTab) {
+                    selectedTab.style.display = 'block';
+                    console.log("Displayed tab:", tabId);
+                } else {
+                    console.error("Could not find tab with ID:", tabId);
+                }
+                
+                // Update active class on navigation items
+                const navItems = document.querySelectorAll('.profile-nav-item');
+                navItems.forEach(item => item.classList.remove('active'));
+                
+                // Add active class to clicked item
+                if (clickedNavItem) {
+                    clickedNavItem.classList.add('active');
+                }
+                
+                // If it's the settings tab, update the UI but do it async
+                if (tabId === 'settings-tab' && typeof updateAllUserUI === 'function') {
+                    setTimeout(updateAllUserUI, 10);
+                }
+                
+                // If it's the wishlist tab, refresh the wishlist display
+                if (tabId === 'wishlist-tab' && typeof AppState !== 'undefined') {
+                    console.log("Refreshing wishlist display");
+                    AppState.updateWishlistDisplay();
+                }
+                
+                // If it's the orders tab, load and display orders
+                if (tabId === 'orders-tab') {
+                    console.log("Loading order history");
+                    // Force a fresh load by clearing any cached orders first
+                    const orderListContainer = document.querySelector('.order-list-container');
+                    if (orderListContainer) {
+                        orderListContainer.innerHTML = '';
+                    }
+                    
+                    // Show loading indicator
+                    const loadingIndicator = document.getElementById('orders-loading');
+                    if (loadingIndicator) {
+                        loadingIndicator.style.display = 'block';
+                    }
+                    
+                    // Load orders with a slight delay to ensure UI updates first
+                    setTimeout(loadOrderHistory, 50);
+                }
+            } catch (err) {
+                console.error("Error in showTab:", err);
+            }
+        }
+        
+        function showSettingsTab() {
+            try {
+                showTab('settings-tab', document.querySelector('.profile-nav-item[data-tab="settings-tab"]'));
+            } catch (err) {
+                console.error("Error in showSettingsTab:", err);
+            }
+        }
+        
+        // Function specifically for showing the orders tab and loading orders
+        function showOrdersTab(clickedNavItem) {
+            console.log('showOrdersTab called - dedicated function for orders tab');
+            
+            // First show the tab using the regular tab function
+            showTab('orders-tab', clickedNavItem);
+            
+            // Clear any cached data to ensure fresh fetch
+            localStorage.removeItem('orders_cache');
+            
+            // Show loading indicator
+            const loadingIndicator = document.getElementById('orders-loading');
+            if (loadingIndicator) {
+                loadingIndicator.style.display = 'block';
+            }
+            
+            // Hide empty message while loading
+            const emptyMessage = document.querySelector('.empty-orders-message');
+            if (emptyMessage) {
+                emptyMessage.style.display = 'none';
+            }
+            
+            // Force a fresh fetch of orders from the database
+            console.log('Forcing fresh fetch of orders from database');
+            
+            // Get user data
+            const userData = localStorage.getItem('user');
+            if (userData) {
+                const parsedUser = JSON.parse(userData);
+                if (parsedUser.email) {
+                    // Skip notification to avoid cluttering the UI
+                    console.log(`Fetching orders for user: ${parsedUser.email}`);
+                    
+                    // Call both order loading functions to ensure orders are displayed
+                    loadOrderHistory();
+                    
+                    // Use directDisplayOrders as a backup to ensure orders are shown
+                    setTimeout(() => {
+                        directDisplayOrders();
+                    }, 500);
+                }
+            }
+        }
+        
+        // Make sure these functions are globally available
+        window.showTab = showTab;
+        window.showSettingsTab = showSettingsTab;
+        window.showOrdersTab = showOrdersTab;
+        
+        // Login function optimized for server performance
+        function directLogin() {
+            try {
+                // Create a mock user directly without reloading
+                const mockUser = {
+                    id: Date.now(),
+                    name: "Demo User",
+                    email: "demo@example.com",
+                    role: "member",
+                    petPoints: 85,
+                    createdAt: new Date().toISOString()
+                };
+                
+                // Save to localStorage
+                localStorage.setItem('user', JSON.stringify(mockUser));
+                
+                // Update UI directly without complex processing
+                document.getElementById('not-logged-in').style.display = 'none';
+                document.getElementById('profile-content').style.display = 'block';
+                document.getElementById('user-name').textContent = mockUser.name;
+                document.getElementById('user-email').textContent = mockUser.email;
+                
+                console.log("Mock user created and UI updated directly");
+                return false;
+            } catch (err) {
+                console.error("Login error:", err);
+                return true;
+            }
+        }
+        
+        // Make sure we show the exact same username as index.html
+        (function ensureConsistentUserDisplay() {
+            // Get the raw stored user data from localStorage
+            const storedUser = localStorage.getItem('user');
+            if (storedUser) {
+                try {
+                    // Parse the stored user data
+                    const userData = JSON.parse(storedUser);
+                    console.log('Found user in localStorage. Synchronizing display...', userData);
+                    
+                    // Force this data into AppState
+                    AppState.isAuthenticated = true;
+                    AppState.user = userData;
+                    
+                    // Update the UI immediately
+                    AppState.updateAuthUI();
+                } catch (e) {
+                    console.error('Error processing stored user data:', e);
+                }
+            }
+        })();
+        
+        // Check localStorage directly at the start
+        console.log("Checking localStorage on page load:", localStorage.getItem('user'));
+        
+        // Function to handle direct login
+        function directLogin() {
+            // Check if we have a user in localStorage but aren't showing the profile
+            const storedUser = localStorage.getItem('user');
+            const profileContent = document.getElementById('profile-content');
+            
+            if (storedUser && profileContent && profileContent.style.display === 'none') {
+                console.log("User exists in localStorage but profile not showing. Forcing login...");
+                const user = JSON.parse(storedUser);
+                AppState.isAuthenticated = true;
+                AppState.user = user;
+                
+                // Use the updateProfileUI function
+                updateProfileUI(user);
+                
+                // Refresh page after a short delay
+                setTimeout(() => {
+                    window.location.reload();
+                }, 100);
+                return false;
+            }
+            
+            // Create a mock user login in localStorage if needed for testing
+            if (!storedUser) {
+                const mockUser = {
+                    id: Date.now(),
+                    name: "User" + Math.floor(Math.random() * 1000),
+                    email: "user@example.com",
+                    role: 'user',
+                    createdAt: new Date().toISOString()
+                };
+                localStorage.setItem('user', JSON.stringify(mockUser));
+                console.log("Created mock user:", mockUser);
+                
+                // Update the AppState
+                AppState.isAuthenticated = true;
+                AppState.user = mockUser;
+                
+                // Use the updateProfileUI function
+                updateProfileUI(mockUser);
+                
+                setTimeout(() => {
+                    window.location.reload();
+                }, 100);
+                return false;
+            }
+            return true;
+        }
+        
+        // Run authentication check immediately, not waiting for DOMContentLoaded
+        if (typeof AppState !== 'undefined') {
+            // Initialize AppState if available
+            AppState.init();
+            // Run authentication check immediately
+            checkAndUpdateAuth();
+        } else {
+            console.error("AppState not available! Client.js might not be loaded correctly.");
+        }
+        
+        // Function to update UI based on authentication status
+        async function checkAndUpdateAuth() {
+            console.log("Starting authentication check...");
+            
+            // Get user data directly from localStorage first
+            const storedUserData = localStorage.getItem('user');
+            console.log("Direct localStorage check:", storedUserData);
+            
+            // Check if there's a user in localStorage
+            if (storedUserData) {
+                const storedUser = JSON.parse(storedUserData);
+                console.log("Using localStorage user data:", storedUser);
+                
+                // Set the user data in AppState for consistency
+                AppState.isAuthenticated = true;
+                AppState.user = storedUser;
+                
+                // Update UI with the localStorage data - now with await
+                await updateProfileUI(storedUser);
+                return;
+            }
+            
+            // If no localStorage data, try the API check
+            try {
+                const authData = await AppState.checkAuthStatus();
+                console.log("Auth check response:", authData);
+                console.log("AppState after check:", AppState);
+                
+                if (AppState.isAuthenticated && AppState.user) {
+                    console.log("User authenticated via API, updating UI with:", AppState.user);
+                    await updateProfileUI(AppState.user);
+                } else {
+                    console.log("User not authenticated, showing login prompt");
+                    document.getElementById('not-logged-in').style.display = 'block';
+                    document.getElementById('profile-content').style.display = 'none';
+                }
+            } catch (error) {
+                console.error("Error during authentication check:", error);
+                // Show error notification
+                AppState.showNotification('Error checking authentication status', 'danger');
+            }
+        }
+        
+        // Function to update the profile UI with user data - now async to support database fetching
+        async function updateProfileUI(userData) {
+            try {
+                // Update user info in the header
+                const userName = document.getElementById('user-name');
+                const userEmail = document.getElementById('user-email');
+                const userAvatar = document.getElementById('user-avatar');
+                
+                if (userName) {
+                    userName.textContent = userData.name || 'User';
+                }
+                
+                if (userEmail) {
+                    userEmail.textContent = userData.email || '';
+                }
+                
+                if (userAvatar) {
+                    // First check if userData has avatar
+                    if (userData.avatar) {
+                        userAvatar.src = userData.avatar;
+                        console.log('Set avatar from userData');
+                    } else if (userData.id) {
+                        // Try to load from user-specific avatar
+                        const savedAvatar = localStorage.getItem(`avatar_${userData.id}`);
+                        if (savedAvatar) {
+                            userAvatar.src = savedAvatar;
+                            userData.avatar = savedAvatar; // Update in memory
+                            console.log('Set avatar from saved avatar');
+                        }
+                    }
+                }
+                
+                // Show profile content, hide login prompt
+                const profileContent = document.getElementById('profile-content');
+                const loginPrompt = document.getElementById('not-logged-in');
+                
+                if (profileContent) profileContent.style.display = 'block';
+                if (loginPrompt) loginPrompt.style.display = 'none';
+                
+                // Update user stats (orders and wishlist) - now fetches from database
+                await updateUserStats(userData);
+                console.log('User stats updated from database');
+
+                
+                // Show success notification if initial load is complete
+                if (window.initialLoadComplete) {
+                    // Only show notification after first load to avoid spamming
+                    AppState.showNotification('Profile updated successfully!', 'success');
+                } else {
+                    console.log('Initial load complete. Setting flag.');
+                    window.initialLoadComplete = true;
+                }
+            } catch (error) {
+                console.error("Error updating profile UI:", error);
+                AppState.showNotification('Error updating profile', 'danger');
+            }
+        }
+        
+        // Helper function to safely update orders
+        function safelyUpdateOrders(container, noOrdersMessage, userData) {
+            try {
+                console.log("Updating orders with data:", userData.orders);
+                if (userData.orders && Array.isArray(userData.orders) && userData.orders.length > 0) {
+                    // User has orders, display them
+                    if (noOrdersMessage) noOrdersMessage.style.display = 'none';
+                    
+                    // Clear existing orders
+                    const childrenToRemove = Array.from(container.children).filter(child => child !== noOrdersMessage);
+                    childrenToRemove.forEach(child => container.removeChild(child));
+                    
+                    // Add each order - limit to 5 most recent to prevent performance issues
+                    const ordersToShow = userData.orders.slice(0, 5);
+                    ordersToShow.forEach(order => {
+                        try {
+                            console.log("Adding order to UI:", order);
+                        const orderElement = document.createElement('div');
+                            orderElement.className = 'recent-order';
+                        orderElement.innerHTML = `
+                                <div class="order-image">
+                                    <img src="${order.image || 'images/product-placeholder.jpg'}" alt="${order.name || 'Product'}">
+                                </div>
+                                <div class="order-info">
+                                    <div class="order-name">${order.name || 'Unknown Product'}</div>
+                                    <div class="order-date">${order.date || 'Unknown Date'}</div>
+                                </div>
+                                <div class="order-price">Rs.${order.price || '0.00'} 
+                                    <span class="order-status status-${(order.status || 'processing').toLowerCase()}">
+                                        ${order.status || 'Processing'}
+                                    </span>
+                            </div>
+                        `;
+                            container.appendChild(orderElement);
+                        } catch (err) {
+                            console.error("Error creating order element:", err);
+                        }
+                    });
+                } else {
+                    console.log("No orders found or orders not an array");
+                    // No orders, show empty state
+                    if (noOrdersMessage) noOrdersMessage.style.display = 'block';
+                }
+            } catch (error) {
+                console.error("Error updating orders:", error);
+                if (noOrdersMessage) noOrdersMessage.style.display = 'block';
+            }
+        }
+        
+        // Helper function to update user stats - fetches data from database
+        async function updateUserStats(userData) {
+            try {
+                // Get order count directly from the database
+                let orderCount = 0;
+                if (userData.email) {
+                    try {
+                        console.log(`Fetching order count from database for ${userData.email}`);
+                        // Use the same endpoint as loadOrderHistory
+                        const response = await fetch(`/orders/email/${userData.email}?_=${Date.now()}`, {
+                            method: 'GET',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                                'Pragma': 'no-cache',
+                                'Expires': '0'
+                            },
+                            credentials: 'include'
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.success && data.orders && Array.isArray(data.orders)) {
+                                orderCount = data.orders.length;
+                                console.log(`Found ${orderCount} orders in database for ${userData.email}`);
+                            }
+                        } else {
+                            console.error(`Error fetching orders: ${response.status} ${response.statusText}`);
+                        }
+                    } catch (e) {
+                        console.error('Error getting order count from database:', e);
+                    }
+                }
+                
+                // Get wishlist count either from memory or localStorage
+                let wishlistCount = 0;
+                if (typeof AppState !== 'undefined' && AppState.wishlist) {
+                    wishlistCount = AppState.wishlist.length;
+                } else if (userData.id) {
+                    try {
+                        const wishlistData = localStorage.getItem(`wishlist_${userData.id}`);
+                        if (wishlistData) {
+                            const wishlist = JSON.parse(wishlistData);
+                            if (Array.isArray(wishlist)) {
+                                wishlistCount = wishlist.length;
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error getting wishlist count:', e);
+                    }
+                }
+                
+                const statsElements = {
+                    'orders-count': orderCount || '0',
+                    'wishlist-count': wishlistCount || '0'
+                };
+                
+                Object.keys(statsElements).forEach(elementId => {
+                    const element = document.getElementById(elementId);
+                    if (element) {
+                        element.textContent = statsElements[elementId];
+                    }
+                });
+                
+                console.log('Updated user stats:', statsElements);
+            } catch (error) {
+                console.error("Error updating user stats:", error);
+            }
+        }
+
+        // Function to show edit profile form
+        function showEditProfileForm() {
+            console.log("Edit profile button clicked");
+            // Get current user data
+            const userName = document.getElementById('user-name').textContent;
+            const userEmail = document.getElementById('user-email').textContent;
+            
+            // Create a modal for editing
+            const modalHtml = `
+            <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                  <div class="modal-body">
+                    <form id="editProfileForm">
+                      <div class="mb-3">
+                        <label for="editName" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="editName" value="${userName}">
+                            </div>
+                      <div class="mb-3">
+                        <label for="editEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editEmail" value="${userEmail}">
+                        </div>
+                    </form>
+                    </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveProfileChanges()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+            `;
+            
+            // Add the modal to the body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Initialize and show the modal
+            const modal = new bootstrap.Modal(document.getElementById('editProfileModal'));
+            modal.show();
+            
+            // Add event listener to clean up when modal is hidden
+            document.getElementById('editProfileModal').addEventListener('hidden.bs.modal', function () {
+                document.getElementById('editProfileModal').remove();
+            });
+        }
+
+        // Function to save profile changes
+        function saveProfileChanges() {
+            const newName = document.getElementById('editName').value;
+            const newEmail = document.getElementById('editEmail').value;
+            
+            // Update profile display
+            document.getElementById('user-name').textContent = newName;
+            document.getElementById('user-email').textContent = newEmail;
+            
+            // Update localStorage
+            try {
+                const storedUser = localStorage.getItem('user');
+                if (storedUser) {
+                    const userData = JSON.parse(storedUser);
+                    userData.name = newName;
+                    userData.email = newEmail;
+                    localStorage.setItem('user', JSON.stringify(userData));
+                    console.log("User data updated in localStorage");
+                }
+            } catch (error) {
+                console.error("Error updating user data in localStorage:", error);
+            }
+            
+            // Close the modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editProfileModal'));
+            modal.hide();
+            
+            // Show success message
+            alert('Profile updated successfully!');
+        }
+
+        // Function to show settings tab
+        function showSettingsTab() {
+            console.log("Settings button clicked");
+            
+            // Hide all tab contents first
+            const allTabs = document.querySelectorAll('.tab-content');
+            allTabs.forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Show the settings tab
+            const settingsTab = document.getElementById('settings-tab');
+            if (settingsTab) {
+                settingsTab.style.display = 'block';
+                console.log("Settings tab displayed");
+                
+                // Update active class on nav items
+                const navItems = document.querySelectorAll('.profile-nav-item');
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Find and activate the settings nav item
+                const settingsNavItem = document.querySelector('.profile-nav-item[href="#settings-tab"]');
+                if (settingsNavItem) {
+                    settingsNavItem.classList.add('active');
+                    console.log("Settings nav item activated");
+                }
+                
+                // Populate form fields with user data
+                try {
+                    // Get user data from localStorage
+                    const userData = localStorage.getItem('user');
+                    if (userData) {
+                        const user = JSON.parse(userData);
+                        console.log("Populating settings form with user data:", user);
+                        
+                        // Set name and email fields
+                        document.getElementById('name').value = user.name || '';
+                        document.getElementById('email').value = user.email || '';
+                        
+                        // Set phone and address fields if available
+                        document.getElementById('phone').value = user.phone || '';
+                        document.getElementById('address').value = user.address || '';
+                    } else {
+                        console.warn("No user data found in localStorage");
+                    }
+                } catch (error) {
+                    console.error("Error populating settings form:", error);
+                }
+            } else {
+                console.error("Settings tab element not found");
+                alert("Settings tab not found");
+            }
+        }
+
+        // Function to save account settings
+        function saveAccountSettings() {
+            console.log("Save Changes button clicked in settings tab");
+            
+            // Get values from form
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            
+            // Create user data object
+            const userData = {
+                name: name,
+                email: email,
+                phone: phone,
+                address: address
+            };
+            
+            console.log("About to save this data:", userData);
+            
+            // DIRECTLY update profile display elements FIRST
+            document.getElementById('user-name').textContent = name;
+            document.getElementById('user-email').textContent = email;
+            
+            // Then update localStorage
+            try {
+                // Get existing user data from localStorage if available
+                let storedUserData = {};
+                const storedUser = localStorage.getItem('user');
+                
+                if (storedUser) {
+                    storedUserData = JSON.parse(storedUser);
+                    console.log("Found existing user data:", storedUserData);
+                } else {
+                    console.log("No existing user data found, creating new");
+                    // Default values if no user data found
+                    storedUserData = {
+                        id: Date.now(),
+                        role: 'user',
+                        createdAt: new Date().toISOString()
+                    };
+                }
+                
+                // Update with new values
+                storedUserData.name = name;
+                storedUserData.email = email;
+                storedUserData.phone = phone;
+                storedUserData.address = address;
+                
+                // Save back to localStorage
+                const dataToSave = JSON.stringify(storedUserData);
+                localStorage.setItem('user', dataToSave);
+                console.log("Saved to localStorage:", dataToSave);
+                
+                // Also save to user-specific profile storage to persist across sessions
+                if (storedUserData.id) {
+                    const profileData = {
+                        phone: phone,
+                        address: address
+                    };
+                    localStorage.setItem(`profile_${storedUserData.id}`, JSON.stringify(profileData));
+                    console.log("Saved profile data to persistent storage for user ID:", storedUserData.id);
+                }
+                
+                // Send update to server if we have a user ID
+                if (storedUserData.id) {
+                    // Create a function to update user data on the server
+                    updateUserOnServer(storedUserData);
+                }
+                
+                // Verify the save worked
+                const verifyData = localStorage.getItem('user');
+                console.log("Verification - read back from localStorage:", verifyData);
+                
+                // Show success alert
+                alert("Profile updated and saved successfully!");
+                
+            } catch (error) {
+                console.error("Error saving to localStorage:", error);
+                alert("Error saving settings: " + error.message);
+            }
+        }
+        
+        // Function to update user data on the server
+        async function updateUserOnServer(userData) {
+            try {
+                console.log("Sending user update to server:", userData);
+                
+                // Make API call to update user data
+                const response = await fetch('/api/update-user', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userId: userData.id,
+                        name: userData.name,
+                        email: userData.email,
+                        phone: userData.phone,
+                        address: userData.address
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log("Server update successful:", result);
+                } else {
+                    console.error("Server update failed:", response.status);
+                    // Still consider the local save successful
+                }
+            } catch (error) {
+                console.error("Error updating user on server:", error);
+                // Don't alert the user about server errors, local save is still valid
+            }
+        }
+
+        // Skip server fetching and only use localStorage data
+        function updateAllUserUI() {
+            console.log("updateAllUserUI called - updating all UI elements with user data");
+            
+            try {
+                // Get data from localStorage
+                const storedUser = localStorage.getItem('user');
+                console.log("Data from localStorage:", storedUser);
+                
+                if (!storedUser) {
+                    console.log("No user data found in localStorage");
+                    return;
+                }
+                
+                // Parse the user data
+                const userData = JSON.parse(storedUser);
+                console.log("Parsed user data:", userData);
+                
+                // Update profile display - Direct DOM manipulation
+                const userName = document.getElementById('user-name');
+                const userEmail = document.getElementById('user-email');
+                
+                if (userName) {
+                    userName.textContent = userData.name || 'User';
+                    console.log("Updated user-name element to:", userData.name);
+                } else {
+                    console.error("Could not find user-name element");
+                }
+                
+                if (userEmail) {
+                    userEmail.textContent = userData.email || '';
+                    console.log("Updated user-email element to:", userData.email);
+                } else {
+                    console.error("Could not find user-email element");
+                }
+                
+                // Update settings form
+                const nameInput = document.getElementById('name');
+                const emailInput = document.getElementById('email');
+                const phoneInput = document.getElementById('phone');
+                const addressInput = document.getElementById('address');
+                
+                if (nameInput) nameInput.value = userData.name || '';
+                if (emailInput) emailInput.value = userData.email || '';
+                if (phoneInput) phoneInput.value = userData.phone || '';
+                if (addressInput) addressInput.value = userData.address || '';
+                
+                console.log("All UI elements updated successfully");
+            } catch (error) {
+                console.error("Error updating UI with user data:", error);
+            }
+        }
+
+        // Force a clear display of localStorage data for debugging
+        function debugDisplayUserData() {
+            console.log("DEBUG: Current localStorage user data:");
+            const data = localStorage.getItem('user');
+            console.log(data);
+            if (data) {
+                try {
+                    const parsed = JSON.parse(data);
+                    console.table(parsed);
+                } catch (e) {
+                    console.error("Failed to parse:", e);
+                }
+            }
+        }
+
+        // Function to add product to cart with login check
+        function addToCartFromWishlist(productName, productPrice, productImage) {
+            // Check if user is logged in
+            const isLoggedIn = localStorage.getItem('user') !== null;
+            
+            if (!isLoggedIn) {
+                // Redirect to login page with return URL
+                window.location.href = 'login.html?redirect=user.html';
+                return;
+            }
+            
+            // If logged in, proceed with adding to cart
+            console.log(`Adding to cart: ${productName} - Rs.${productPrice}`);
+            
+            // Show success notification
+            if (typeof AppState !== 'undefined' && AppState.showNotification) {
+                AppState.showNotification(`${productName} added to cart!`, 'success');
+            } else {
+                alert(`${productName} added to cart!`);
+            }
+        }
+        
+        // Function to initialize all Add to Cart buttons with login check
+        function initializeAddToCartButtons() {
+            const addButtons = document.querySelectorAll('.btn-primary:has(i.bi-cart-plus)');
+            
+            addButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Get product details from the card
+                    const card = this.closest('.product-card');
+                    if (!card) return;
+                    
+                    const productName = card.querySelector('.card-title').textContent;
+                    const priceText = card.querySelector('.card-text').textContent;
+                    const productPrice = parseFloat(priceText.replace('Rs.', ''));
+                    const productImage = card.querySelector('img').src;
+                    
+                    addToCartFromWishlist(productName, productPrice, productImage);
+                });
+            });
+        }
+        
+        // Immediate invocation to load user data on page load
+        (function() {
+            console.log("Initial user data loading");
+            debugDisplayUserData();
+            updateAllUserUI();
+            
+            // Initialize Add to Cart buttons
+            initializeAddToCartButtons();
+            
+            // Add event listener for the refresh orders button
+            const refreshOrdersBtn = document.getElementById('refresh-orders-btn');
+            if (refreshOrdersBtn) {
+                refreshOrdersBtn.addEventListener('click', function() {
+                    console.log('Refresh orders button clicked');
+                    // Force refresh by setting the flag and then loading orders
+                    localStorage.setItem('forceRefreshOrders', 'true');
+                    loadOrderHistory();
+                });
+            }
+        })();
+        
+        // Call the function when document is fully loaded
+        window.onload = function() {
+            console.log("Window fully loaded, ensuring UI is updated");
+            
+            // DEBUG: Check all localStorage keys
+            console.log("DEBUG - All localStorage keys:");
+            Object.keys(localStorage).forEach(key => {
+                console.log(`- ${key}: ${localStorage.getItem(key).substring(0, 50)}...`);
+            });
+            
+            // DEBUG: Check for user-specific orders
+            const userData = localStorage.getItem('user');
+            if (userData) {
+                try {
+                    const user = JSON.parse(userData);
+                    if (user && user.id) {
+                        const ordersKey = `orders_${user.id}`;
+                        const orders = localStorage.getItem(ordersKey);
+                        console.log(`DEBUG - User orders (${ordersKey}):`, orders ? JSON.parse(orders) : 'No orders found');
+                        
+                        // Update the orders count UI immediately
+                        const ordersCount = document.getElementById('orders-count');
+                        if (ordersCount) {
+                            const ordersList = orders ? JSON.parse(orders) : [];
+                            if (Array.isArray(ordersList)) {
+                                ordersCount.textContent = ordersList.length;
+                                console.log(`DEBUG - Updated orders count to ${ordersList.length}`);
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error("DEBUG - Error checking user orders:", e);
+                }
+            }
+            
+            debugDisplayUserData();
+            updateAllUserUI();
+            
+            // Check if URL has a hash to navigate to a specific tab
+            if (window.location.hash) {
+                const hash = window.location.hash.toLowerCase();
+                console.log("URL contains hash:", hash);
+                
+                // Map common hash values to tab IDs
+                const hashMap = {
+                    '#orders': 'orders-tab',
+                    '#orders-tab': 'orders-tab',
+                    '#wishlist': 'wishlist-tab',
+                    '#wishlist-tab': 'wishlist-tab',
+                    '#profile': 'profile-tab',
+                    '#profile-tab': 'profile-tab',
+                    '#settings': 'settings-tab',
+                    '#settings-tab': 'settings-tab'
+                };
+                
+                // Check if we have a mapping for this hash
+                if (hashMap[hash]) {
+                    // Find the nav item for this tab
+                    const navItem = document.querySelector(`.profile-nav-item[data-tab="${hashMap[hash]}"]`);
+                    if (navItem) {
+                        console.log(`Navigating to ${hashMap[hash]} tab based on URL hash`);
+                        // Simulate a click on the nav item
+                        setTimeout(() => {
+                            showTab(hashMap[hash], navItem);
+                            navItem.classList.add('active');
+                        }, 100);
+                    }
+                }
+            }
+            
+            // Also update when settings tab is shown
+            const settingsBtn = document.getElementById('settings-btn');
+            if (settingsBtn) {
+                settingsBtn.addEventListener('click', function() {
+                    console.log("Settings button clicked");
+                    // Show settings tab and load user data
+                    showSettingsTab();
+                    updateAllUserUI();
+                });
+            } else {
+                console.error("Could not find settings-btn element");
+            }
+            
+            // Handle click on settings nav item
+            const settingsNavItem = document.querySelector('.profile-nav-item[href="#settings-tab"]');
+            if (settingsNavItem) {
+                settingsNavItem.addEventListener('click', function() {
+                    console.log("Settings nav item clicked");
+                    updateAllUserUI();
+                });
+            } else {
+                console.error("Could not find settings nav item");
+            }
+            
+            // Listen for hash changes to handle tab navigation
+            window.addEventListener('hashchange', function() {
+                const hash = window.location.hash.toLowerCase();
+                console.log("Hash changed to:", hash);
+                
+                // Map hash to tab ID
+                const hashMap = {
+                    '#orders': 'orders-tab',
+                    '#orders-tab': 'orders-tab',
+                    '#wishlist': 'wishlist-tab',
+                    '#wishlist-tab': 'wishlist-tab',
+                    '#profile': 'profile-tab',
+                    '#profile-tab': 'profile-tab',
+                    '#settings': 'settings-tab',
+                    '#settings-tab': 'settings-tab'
+                };
+                
+                // Navigate to the tab if we have a mapping
+                if (hashMap[hash]) {
+                    const navItem = document.querySelector(`.profile-nav-item[data-tab="${hashMap[hash]}"]`);
+                    if (navItem) {
+                        showTab(hashMap[hash], navItem);
+                        navItem.classList.add('active');
+                    }
+                }
+            });
+        };
+
+        // Function to handle tab switching
+        function showTab(tabId, clickedNavItem) {
+            console.log("showTab called with tabId:", tabId);
+            
+            // Hide all tab contents
+            const allTabs = document.querySelectorAll('.tab-content');
+            allTabs.forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Show the selected tab
+            const selectedTab = document.getElementById(tabId);
+            if (selectedTab) {
+                selectedTab.style.display = 'block';
+                console.log("Displayed tab:", tabId);
+            } else {
+                console.error("Could not find tab with ID:", tabId);
+            }
+            
+            // Update active class on navigation items
+            const navItems = document.querySelectorAll('.profile-nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to clicked nav item
+            if (clickedNavItem) {
+                clickedNavItem.classList.add('active');
+            }
+            
+            // If it's the settings tab, update the form with latest user data
+            if (tabId === 'settings-tab') {
+                updateAllUserUI();
+            }
+            
+            // If it's the orders tab, automatically display orders
+            if (tabId === 'orders-tab') {
+                console.log('Orders tab selected - automatically displaying orders');
+                // First try to load order history from database
+                loadOrderHistory();
+                // Also call directDisplayOrders as a fallback to ensure orders are shown
+                setTimeout(() => {
+                    directDisplayOrders();
+                }, 300);
+            }
+        }
+
+        // Function for handling logout
+        function handleLogout() {
+            console.log("Logout button clicked");
+            
+            // Clear localStorage
+            localStorage.removeItem('user');
+            
+            // Show success message
+            alert('You have been logged out successfully!');
+            
+            // Redirect to home page or login page
+            window.location.href = 'index.html';
+        }
+
+        // Function to show contact support modal
+        function showContactSupportModal() {
+            console.log("Contact Support button clicked");
+            
+            // Create modal HTML
+            const modalHtml = `
+            <div class="modal fade" id="contactSupportModal" tabindex="-1" aria-labelledby="contactSupportModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                            <h5 class="modal-title" id="contactSupportModalLabel">Contact Support</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                            <form id="supportForm">
+                                <div class="mb-3">
+                                    <label for="supportSubject" class="form-label">Subject</label>
+                                    <input type="text" class="form-control" id="supportSubject" required>
+                    </div>
+                    <div class="mb-3">
+                                    <label for="supportMessage" class="form-label">Message</label>
+                                    <textarea class="form-control" id="supportMessage" rows="5" required></textarea>
+                    </div>
+                            </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary" onclick="submitSupportRequest()">Send Message</button>
+                </div>
+            </div>
+        </div>
+    </div>
+            `;
+            
+            // Add the modal to the document body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Initialize and show the modal
+            const modal = new bootstrap.Modal(document.getElementById('contactSupportModal'));
+            modal.show();
+            
+            // Clean up the modal when it's hidden
+            document.getElementById('contactSupportModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+        }
+
+        // Function to submit support request
+        function submitSupportRequest() {
+            const subject = document.getElementById('supportSubject').value;
+            const message = document.getElementById('supportMessage').value;
+            
+            if (!subject || !message) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            console.log("Support request submitted:", { subject, message });
+            
+            // Show success message
+            alert('Your support request has been submitted. We will get back to you soon!');
+            
+            // Close the modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('contactSupportModal'));
+            modal.hide();
+        }
+
+        // Function to show FAQs
+        function showFAQs() {
+            console.log("FAQs button clicked");
+            
+            // Create modal HTML with FAQ content
+            const modalHtml = `
+            <div class="modal fade" id="faqsModal" tabindex="-1" aria-labelledby="faqsModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="faqsModalLabel">Frequently Asked Questions</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="accordion" id="faqAccordion">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                            How do I update my profile?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>You can update your profile by navigating to the Account Settings tab in your user profile. There, you can edit your personal information such as name, email, phone number, and address.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingTwo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                            How do I use the wishlist feature?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>To add products to your wishlist, look for the heart icon while browsing our products. Click on it to save items to your wishlist. You can view all your saved items by clicking on the "Wishlist" tab in your profile.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                            How can I track my orders?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>You can track your orders by going to the "Orders" tab in your profile. There, you'll find a list of all your orders with their current status. Click on any order to view more details.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFour">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                            How do I update my account settings?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body">
+                                            <p>You can update your account settings by clicking on the "Account Settings" tab in your profile. From there, you can change your personal information, contact details, and notification preferences.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            `;
+            
+            // Add the modal to the document body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Initialize and show the modal
+            const modal = new bootstrap.Modal(document.getElementById('faqsModal'));
+            modal.show();
+            
+            // Clean up the modal when it's hidden
+            document.getElementById('faqsModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+        }
+
+        // Function to force show profile when button is clicked
+        function forceShowProfile() {
+            console.log('AUTH-DEBUG: Force show profile button clicked');
+            
+            // Check localStorage first
+            const storedUser = localStorage.getItem('user');
+            if (storedUser) {
+                try {
+                    const userData = JSON.parse(storedUser);
+                    console.log('AUTH-DEBUG: User found in localStorage, manually showing profile');
+                    
+                    // Update AppState
+                    if (typeof AppState !== 'undefined') {
+                        AppState.isAuthenticated = true;
+                        AppState.user = userData;
+                    }
+                    
+                    // Force show profile content
+                    document.getElementById('not-logged-in').style.display = 'none';
+                    document.getElementById('profile-content').style.display = 'block';
+                    
+                    // Update display with user data
+                    const userName = document.getElementById('user-name');
+                    const userEmail = document.getElementById('user-email');
+                    
+                    if (userName) userName.textContent = userData.name || 'User';
+                    if (userEmail) userEmail.textContent = userData.email || '';
+                    
+                    // Call full updateProfileUI if it exists
+                    if (typeof updateProfileUI === 'function') {
+                        try {
+                            updateProfileUI(userData);
+                        } catch (e) {
+                            console.error('Error in updateProfileUI:', e);
+                        }
+                    }
+                    
+                    AppState.showNotification('Profile loaded successfully!', 'success');
+                    
+                } catch (error) {
+                    console.error('AUTH-DEBUG: Error parsing user data:', error);
+                    AppState.showNotification('Error loading profile: Invalid user data', 'danger');
+                }
+            } else {
+                console.log('AUTH-DEBUG: No user found in localStorage');
+                AppState.showNotification('No login data found. Please log in first.', 'warning');
+            }
+        }
+
+        // Function to make the current user an admin
+        function makeUserAdmin() {
+            // Get current user data
+            const storedUser = localStorage.getItem('user');
+            
+            if (storedUser) {
+                try {
+                    // Parse user data
+                    const userData = JSON.parse(storedUser);
+                    
+                    // Set role to 'admin'
+                    userData.role = 'admin';
+                    
+                    // Save back to localStorage
+                    localStorage.setItem('user', JSON.stringify(userData));
+                    
+                    // Update AppState if available
+                    if (typeof AppState !== 'undefined') {
+                        AppState.user = userData;
+                    }
+                    
+                    // Update UI
+                    updateProfileUI(userData);
+                    
+                    // Show success message
+                    AppState.showNotification('You are now an admin!', 'success');
+                    
+                    console.log('User upgraded to admin role:', userData);
+                    return true;
+                } catch (error) {
+                    console.error('Error making user admin:', error);
+                    AppState.showNotification('Error making user admin: ' + error.message, 'danger');
+                }
+            } else {
+                AppState.showNotification('Please log in first!', 'warning');
+            }
+            
+            return false;
+        }
+
+        // Function to load and display order history - ALWAYS fetches from database
+        async function loadOrderHistory() {
+            console.log("Loading order history data directly from database");
+
+            // Show loading indicator
+            const loadingIndicator = document.getElementById('orders-loading');
+            const emptyMessage = document.querySelector('.empty-orders-message');
+            const orderListContainer = document.querySelector('.order-list-container');
+            
+            if (loadingIndicator) {
+                loadingIndicator.style.display = 'block';
+            }
+            
+            if (emptyMessage) {
+                emptyMessage.style.display = 'none';
+            }
+            
+            // Get the current user email from localStorage (we only need the email to fetch orders)
+            try {
+                const storedUser = localStorage.getItem('user');
+                if (!storedUser) {
+                    console.error("No user found in localStorage");
+                    showEmptyOrderState();
+                    return;
+                }
+                
+                // Parse user data and get user email
+                const userData = JSON.parse(storedUser);
+                const userEmail = userData.email;
+                
+                if (!userEmail) {
+                    console.error("No user email found");
+                    showEmptyOrderState();
+                    return;
+                }
+                
+                console.log(`Fetching orders for user email: ${userEmail} directly from database`);
+                
+                // Skip notification to avoid cluttering the UI
+                // console.log(`Fetching orders for ${userEmail}...`);
+                
+                // IMPORTANT: Always fetch fresh data from the database
+                // Never use localStorage for orders
+                
+                // Use a single, reliable endpoint to fetch orders by email
+                // This is the most reliable way to get orders from the database
+                const endpoint = `/orders/email/${userEmail}?_=${Date.now()}`;
+                
+                let orders = [];
+                let foundOrders = false;
+                let sortedOrders = [];
+                
+                try {
+                    console.log(`Fetching orders directly from database using endpoint: ${endpoint}`);
+                    const response = await fetch(endpoint, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Cache-Control': 'no-cache, no-store, must-revalidate',
+                            'Pragma': 'no-cache',
+                            'Expires': '0'
+                        },
+                        credentials: 'include'
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        console.log('Database response:', data);
+                        
+                        if (data.success && data.orders && Array.isArray(data.orders)) {
+                            orders = data.orders;
+                            foundOrders = true;
+                            console.log(`Found ${orders.length} orders in database for ${userEmail}`);
+                            
+                            // Update the order count in the UI
+                            const orderCountElement = document.getElementById('orders-count');
+                            if (orderCountElement) {
+                                orderCountElement.textContent = orders.length.toString();
+                                console.log(`Updated order count display to ${orders.length}`);
+                            }
+                            
+                            // Skip notification to avoid cluttering the UI
+                            // console.log(`Found ${orders.length} orders in database`);
+                        } else {
+                            console.log('No orders found in database or invalid response format');
+                            // Skip notification to avoid cluttering the UI
+                        }
+                    } else {
+                        console.error(`Database API returned status ${response.status}: ${response.statusText}`);
+                        // Only show notification for critical errors
+                        if (response.status >= 500) {
+                            AppState.showNotification(`Server error: ${response.status}`, "danger");
+                        }
+                    }
+                } catch (error) {
+                    console.error(`Error fetching orders from database:`, error);
+                    // Only show notification for critical errors that prevent functionality
+                    if (error.name === 'TypeError' || error.name === 'SyntaxError') {
+                        // Skip notification to avoid cluttering the UI
+                    }
+                }
+                
+                // If no orders were found in the database, show empty state
+                if (!foundOrders || orders.length === 0) {
+                    console.log("No orders found in database");
+                    showEmptyOrderState();
+                    return;
+                }
+                
+                // Hide loading and empty state
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'none';
+                }
+                
+                if (emptyMessage) {
+                    emptyMessage.style.display = 'none';
+                }
+                
+                // Clear existing orders
+                if (orderListContainer) {
+                    orderListContainer.innerHTML = '';
+                    
+                    // Sort orders by full timestamp (newest first)
+                    sortedOrders = [...orders].sort((a, b) => {
+                        // Extract timestamps from different possible date fields
+                        const getTimestamp = (order) => {
+                            const dateStr = order.createdAt || order.orderDate || order.date;
+                            if (!dateStr) return 0;
+                            
+                            try {
+                                const date = new Date(dateStr);
+                                return isNaN(date.getTime()) ? 0 : date.getTime();
+                            } catch (e) {
+                                console.error('Error parsing date:', dateStr, e);
+                                return 0;
+                            }
+                        };
+                        
+                        // Compare timestamps for sorting (newest first)
+                        const timestampA = getTimestamp(a);
+                        const timestampB = getTimestamp(b);
+                        
+                        return timestampB - timestampA;
+                    });
+                    
+                    // Log sorted orders with their timestamps for debugging
+                    console.log('Orders sorted by full timestamp (newest first):', 
+                        sortedOrders.map(o => {
+                            const dateStr = o.createdAt || o.orderDate || o.date || 'unknown';
+                            let formattedDate = 'unknown';
+                            
+                            try {
+                                const date = new Date(dateStr);
+                                if (!isNaN(date.getTime())) {
+                                    formattedDate = `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
+                                }
+                            } catch (e) {}
+                            
+                            return { 
+                                id: o._id || o.id || 'unknown', 
+                                date: dateStr,
+                                formatted: formattedDate 
+                            };
+                        }));
+                    
+                    // Create orders using the template
+                    sortedOrders.forEach(order => {
+                        const orderElement = createOrderElement(order);
+                        orderListContainer.appendChild(orderElement);
+                    });
+                    
+                    // Add event listeners to the view details buttons
+                    orderListContainer.querySelectorAll('.view-order-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const orderId = this.getAttribute('data-order-id');
+                            showOrderDetails(orderId);
+                        });
+                    });
+                }
+                
+                // Also update the recent orders in the profile tab
+                updateRecentOrders(sortedOrders.slice(0, 3)); // Show only the 3 most recent
+                
+            } catch (error) {
+                console.error("Error loading order history:", error);
+                showEmptyOrderState();
+            }
+            
+            // Helper function to show empty state
+            function showEmptyOrderState() {
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'none';
+                }
+                
+                if (emptyMessage) {
+                    emptyMessage.style.display = 'block';
+                }
+                
+                if (orderListContainer) {
+                    orderListContainer.innerHTML = '';
+                }
+            }
+            
+            // Helper function to show empty state
+            function showEmptyOrderState() {
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'none';
+                }
+                
+                if (emptyMessage) {
+                    emptyMessage.style.display = 'block';
+                }
+                
+                if (orderListContainer) {
+                    orderListContainer.innerHTML = '';
+                }
+            }
+        }
+        
+        // Global function to create an order element from the template
+        function createOrderElement(order) {
+            console.log('Creating order element for:', order);
+            const template = document.getElementById('order-item-template');
+            if (!template) {
+                console.error('Order item template not found!');
+                return document.createElement('div');
+            }
+            
+            const clone = document.importNode(template.content, true);
+            
+            // Get order ID (use orderNumber from our new model)
+            const orderId = order.orderNumber || (order._id ? order._id.toString().slice(-6) : 'Unknown');
+            clone.querySelector('.order-id').textContent = orderId;
+            
+            // Format date and time (use MongoDB createdAt timestamp)
+            let orderDate;
+            try {
+                // CRITICAL: Use the originalCreationDate field which is immutable
+                // This field is specifically designed to preserve the exact creation timestamp
+                const originalDateStr = order.originalCreationDate || order.createdAt;
+                
+                // Log the original creation date for debugging
+                console.log(`Original creation date for order ${orderId}: ${originalDateStr}`);
+                console.log(`Order object:`, JSON.stringify(order, null, 2));
+                
+                if (!originalDateStr) {
+                    orderDate = 'Unknown date';
+                    console.warn(`Order ${orderId} has no originalCreationDate or createdAt timestamp`);
+                } else {
+                    // Parse the original ISO date string
+                    const dateObj = new Date(originalDateStr);
+                    
+                    if (dateObj && !isNaN(dateObj.getTime())) {
+                        // Format date and time
+                        const formattedDate = dateObj.toLocaleDateString();
+                        const formattedTime = dateObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+                        orderDate = `${formattedDate} at ${formattedTime}`;
+                        
+                        // Log the timestamp for debugging
+                        console.log(`Order ${orderId} MongoDB timestamp: ${dateObj.getTime()}, ISO date: ${mongoDbDate}, formatted as ${orderDate}`);
+                    } else {
+                        orderDate = 'Invalid date';
+                        console.error(`Invalid MongoDB date format for order ${orderId}: ${mongoDbDate}`);
+                    }
+                }
+            } catch (e) {
+                console.error(`Error formatting MongoDB date for order ${orderId}:`, e);
+                orderDate = 'Error parsing date';
+            }
+            clone.querySelector('.order-date').textContent = orderDate;
+            
+            // Set order total
+            let total = 'Rs.0.00';
+            if (typeof order.totalAmount === 'number') {
+                total = `Rs.${order.totalAmount.toFixed(2)}`;
+            } else if (order.totalAmount) {
+                total = `Rs.${parseFloat(order.totalAmount).toFixed(2)}`;
+            }
+            clone.querySelector('.order-total').textContent = total;
+            
+            // Set order status with appropriate badge
+            const statusElement = clone.querySelector('.order-status');
+            const status = order.status || 'processing';
+            const statusClasses = {
+                'processing': 'bg-primary',
+                'pending': 'bg-warning',
+                'shipped': 'bg-info',
+                'delivered': 'bg-success',
+                'cancelled': 'bg-danger'
+            };
+                
+                const badgeClass = statusClasses[status.toLowerCase()] || 'bg-secondary';
+            statusElement.innerHTML = `<span class="badge ${badgeClass}">${status}</span>`;
+            
+            // Add products list
+            const productsContainer = clone.querySelector('.order-products');
+            
+            // Use items array from our new model
+            if (order.items && order.items.length) {
+                const productsList = document.createElement('ul');
+                productsList.className = 'list-unstyled';
+                
+                order.items.forEach(item => {
+                    const li = document.createElement('li');
+                    const name = item.name || 'Product';
+                    const quantity = item.quantity || 1;
+                    const price = item.price ? `Rs.${parseFloat(item.price).toFixed(2)}` : '';
+                    
+                    // Create a more detailed product entry
+                    li.innerHTML = `
+                        <div class="d-flex align-items-center mb-1">
+                            <span class="me-auto">${name}</span>
+                            <span class="text-muted me-2">x${quantity}</span>
+                            ${price ? `<span class="text-end">${price}</span>` : ''}
+                        </div>
+                    `;
+                    productsList.appendChild(li);
+                });
+                
+                productsContainer.appendChild(productsList);
+            } 
+            // Fallback for old order format with products array
+            else if (order.products && order.products.length) {
+                const productsList = document.createElement('ul');
+                productsList.className = 'list-unstyled';
+                
+                order.products.forEach(product => {
+                    const li = document.createElement('li');
+                    
+                    // Extract product name from various possible formats
+                    let name = 'Unknown Product';
+                    let quantity = 1;
+                    
+                    // Handle different product data structures
+                    if (typeof product === 'object') {
+                        // Direct product object
+                        if (product.name) {
+                            name = product.name;
+                        } 
+                        // Product reference with populated data
+                        else if (product.product && typeof product.product === 'object') {
+                            name = product.product.name || 'Product';
+                        }
+                        // Product with just an ID or name string
+                        else if (product.product && typeof product.product === 'string') {
+                            name = 'Product';
+                        }
+                        
+                        // Get quantity
+                        quantity = product.quantity || 1;
+                    } else {
+                        // If product is just a string
+                        name = 'Product';
+                    }
+                    
+                    li.textContent = `${name} (x${quantity})`;
+                    productsList.appendChild(li);
+                    });
+                    
+                    productsContainer.appendChild(productsList);
+            } else {
+                productsContainer.textContent = 'No products';
+            }
+            
+            // Set the order ID on the view button
+            const viewButton = clone.querySelector('.view-order-btn');
+            if (viewButton) {
+                viewButton.setAttribute('data-order-id', order._id || orderId);
+            }
+            
+            return clone;
+            }
+            
+            // Update recent orders in profile tab
+            function updateRecentOrders(recentOrders) {
+                const recentOrdersContainer = document.getElementById('recent-orders-container');
+                const noOrdersMessage = document.getElementById('no-orders-message');
+                
+                if (!recentOrdersContainer) return;
+                
+                if (!recentOrders || recentOrders.length === 0) {
+                    if (noOrdersMessage) noOrdersMessage.style.display = 'block';
+                    return;
+                }
+                
+                // Hide no orders message
+                if (noOrdersMessage) noOrdersMessage.style.display = 'none';
+                
+                // Clear existing content (except for the no-orders-message)
+                Array.from(recentOrdersContainer.children).forEach(child => {
+                    if (child !== noOrdersMessage) {
+                        recentOrdersContainer.removeChild(child);
+                    }
+                });
+                
+                // Add recent orders
+                recentOrders.forEach(order => {
+                    const orderElement = document.createElement('div');
+                    orderElement.className = 'recent-order d-flex align-items-center p-2 border-bottom';
+                    
+                    // Get first product image or placeholder
+                    let productImage = 'images/product-placeholder.jpg';
+                    if (order.products && order.products.length && order.products[0].image) {
+                        productImage = order.products[0].image;
+                    }
+                    
+                    // Get the order ID with fallbacks for different order structures
+                    const orderId = order.id || order._id || order.orderNumber || 'unknown';
+                    const orderIdDisplay = typeof orderId === 'string' ? orderId.slice(-6) : String(orderId).slice(-6);
+                    
+                    // CRITICAL: Use the originalCreationDate field which is immutable
+                    // This field is specifically designed to preserve the exact creation timestamp
+                    const originalDateStr = order.originalCreationDate || order.createdAt;
+                    
+                    // Log the original creation date for debugging
+                    console.log(`Original creation date for order ${orderIdDisplay}: ${originalDateStr}`);
+                    console.log(`Order object:`, JSON.stringify(order, null, 2));
+                    
+                    // If no original date is found, log an error
+                    if (!originalDateStr) {
+                        console.error(`Order ${orderIdDisplay} has no originalCreationDate or createdAt timestamp`);
+                    }
+                    
+                    // Parse the original ISO date string
+                    const orderDateTime = originalDateStr ? new Date(originalDateStr) : null;
+                    
+                    // Format date to show both date and time (with null checks)
+                    let formattedDate = 'Unknown date';
+                    let formattedTime = '';
+                    
+                    if (orderDateTime && !isNaN(orderDateTime.getTime())) {
+                        formattedDate = orderDateTime.toLocaleDateString();
+                        formattedTime = orderDateTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+                        
+                        // Log the timestamp for debugging
+                        console.log(`Order ${orderIdDisplay} MongoDB timestamp: ${orderDateTime.getTime()}, ISO date: ${mongoDbDate}, formatted as ${formattedDate} at ${formattedTime}`);
+                    } else {
+                        console.error(`Invalid MongoDB date format for order ${orderIdDisplay}: ${mongoDbDate}`);
+                    }
+                    
+                    // Format price with fallbacks
+                    const totalAmount = order.totalAmount || 0;
+                    const formattedAmount = typeof totalAmount === 'number' ? totalAmount.toFixed(2) : parseFloat(totalAmount).toFixed(2);
+                    
+                    orderElement.innerHTML = `
+                        <div class="me-3">
+                            <img src="${productImage}" alt="Product" width="60" height="60" class="rounded">
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">Order #${orderIdDisplay}</div>
+                            <div class="small text-muted">${formattedDate} at ${formattedTime}</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold">Rs.${formattedAmount}</div>
+                            <div><span class="badge ${getStatusBadgeClass(order.status)}">${order.status || 'processing'}</span></div>
+                        </div>
+                    `;
+                    
+                    // Add a click event to navigate to the orders tab
+                    orderElement.style.cursor = 'pointer';
+                    orderElement.addEventListener('click', function() {
+                        showTab('orders-tab', document.querySelector('.profile-nav-item[data-tab="orders-tab"]'));
+                        // Highlight this order in the order history after a slight delay
+                        setTimeout(() => {
+                            const orderItem = document.querySelector(`.order-id[data-id="${order.id}"]`);
+                            if (orderItem) {
+                                orderItem.closest('.order-item').classList.add('highlight');
+                                setTimeout(() => {
+                                    orderItem.closest('.order-item').classList.remove('highlight');
+                                }, 2000);
+                            }
+                        }, 300);
+                    });
+                    
+                    recentOrdersContainer.appendChild(orderElement);
+                });
+            }
+            
+            // Helper function to get the correct badge class for order status
+            function getStatusBadgeClass(status) {
+                const statusClasses = {
+                    'processing': 'bg-primary',
+                    'pending': 'bg-warning',
+                    'confirmed': 'bg-success',
+                    'delivered': 'bg-success',
+                    'cancelled': 'bg-danger',
+                    'shipped': 'bg-info'
+                };
+                
+                return statusClasses[status?.toLowerCase()] || 'bg-secondary';
+            }
+            
+        // Helper function to get the correct badge class for order status
+        function getStatusBadgeClass(status) {
+            const statusClasses = {
+                'pending': 'bg-warning',
+                'processing': 'bg-primary',
+                'confirmed': 'bg-success',
+                'delivered': 'bg-success',
+                'cancelled': 'bg-danger',
+                'shipped': 'bg-info'
+            };
+            
+            return statusClasses[status?.toLowerCase()] || 'bg-secondary';
+        }
+        
+        // Show order details in a modal
+        function showOrderDetails(orderId) {
+            console.log("Showing details for order:", orderId);
+            
+            // Find the order in localStorage
+            const storedUser = localStorage.getItem('user');
+            if (!storedUser) return;
+            
+            const userData = JSON.parse(storedUser);
+            let order = null;
+            
+            // First try to find in user.orders
+            if (userData.orders && Array.isArray(userData.orders)) {
+                const userOrder = userData.orders.find(o => o.id === orderId);
+                if (userOrder) {
+                    console.log("Found order in user.orders");
+                    
+                    // If this is just a display order without products, create a proper order object
+                    if (!userOrder.products) {
+                        order = {
+                            id: userOrder.id,
+                            date: typeof userOrder.date === 'string' ? userOrder.date : new Date().toISOString(),
+                            status: userOrder.status || 'Processing',
+                            totalAmount: parseFloat(userOrder.price) || 0,
+                            paymentMethod: 'card',
+                            products: [
+                                {
+                                    name: userOrder.name || "Order Item",
+                                    price: parseFloat(userOrder.price) || 0,
+                                    quantity: 1,
+                                    image: userOrder.image || 'images/product-placeholder.jpg'
+                                }
+                            ]
+                        };
+                    } else {
+                        order = userOrder;
+                    }
+                }
+            }
+            
+            // If not found in user.orders, try orders_userId
+            if (!order) {
+                const ordersKey = `orders_${userData.id}`;
+                const ordersData = localStorage.getItem(ordersKey);
+                
+                if (ordersData) {
+                    try {
+                        const orders = JSON.parse(ordersData);
+                        if (Array.isArray(orders)) {
+                            order = orders.find(o => o.id === orderId);
+                            if (order) {
+                                console.log("Found order in orders_userId");
+                            }
+                        }
+                    } catch (e) {
+                        console.error("Error parsing orders from storage:", e);
+                    }
+                }
+            }
+            
+            if (!order) {
+                console.error("Order not found:", orderId);
+                return;
+            }
+            
+            // Ensure the order has all required properties
+            if (!order.products) {
+                order.products = [];
+            }
+            
+            // Create modal HTML
+            const modalHtml = `
+            <div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Order #${order.id ? order.id.toString().slice(-6) : (order.orderNumber || 'Unknown')} Details</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <p><strong>Order Date:</strong> ${order.date ? new Date(order.date).toLocaleDateString() : (order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'Unknown')}</p>
+                                    <p><strong>Status:</strong> <span class="badge ${getStatusBadgeClass(order.status)}">${order.status || 'Processing'}</span></p>
+                                </div>
+                                <div class="col-md-6 text-md-end">
+                                    <p><strong>Order Total:</strong> Rs.${order.totalAmount ? parseFloat(order.totalAmount).toFixed(2) : '0.00'}</p>
+                                    <p><strong>Payment Method:</strong> ${order.paymentMethod || 'Card'}</p>
+                                </div>
+                            </div>
+                            
+                            <h6 class="mt-4 mb-3">Products</h6>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Price</th>
+                                            <th>Quantity</th>
+                                            <th class="text-end">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${order.products && Array.isArray(order.products) ? order.products.map(product => `
+                                            <tr>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <img src="${product.image || 'images/product-placeholder.jpg'}" width="40" height="40" class="me-2 rounded">
+                                                        ${product.name || 'Product'}
+                                                    </div>
+                                                </td>
+                                                <td>Rs.${parseFloat(product.price || 0).toFixed(2)}</td>
+                                                <td>${product.quantity || 1}</td>
+                                                <td class="text-end">Rs.${((product.price || 0) * (product.quantity || 1)).toFixed(2)}</td>
+                                            </tr>
+                                        `).join('') : (order.items && Array.isArray(order.items) ? order.items.map(item => `
+                                            <tr>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <img src="${item.image || 'images/product-placeholder.jpg'}" width="40" height="40" class="me-2 rounded">
+                                                        ${item.name || 'Product'}
+                                                    </div>
+                                                </td>
+                                                <td>Rs.${parseFloat(item.price || 0).toFixed(2)}</td>
+                                                <td>${item.quantity || 1}</td>
+                                                <td class="text-end">Rs.${((item.price || 0) * (item.quantity || 1)).toFixed(2)}</td>
+                                            </tr>
+                                        `).join('') : '<tr><td colspan="4">No product details available</td></tr>')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            `;
+            
+            // Add modal to DOM
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('orderDetailsModal'));
+            modal.show();
+            
+            // Remove modal from DOM when hidden
+            document.getElementById('orderDetailsModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check authentication status when page loads
+            checkAndUpdateAuth();
+            
+            // Load order history immediately
+            loadOrderHistory();
+            
+            // Handle logout button click
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    AppState.logout();
+                });
+            }
+            
+            // Handle account settings form submission
+            const accountSettingsForm = document.getElementById('accountSettingsForm');
+            if (accountSettingsForm) {
+                accountSettingsForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    AppState.showNotification('Account settings updated successfully!', 'success');
+                });
+            }
+            
+            // Handle demo purchase button click
+            const demoPurchaseBtn = document.getElementById('demo-order-btn');
+            if (demoPurchaseBtn) {
+                demoPurchaseBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const storedUser = localStorage.getItem('user');
+                    if (storedUser) {
+                        try {
+                            const user = JSON.parse(storedUser);
+                            
+                            if (!user || !user.id) {
+                                console.error("ERROR: Invalid user data for demo purchase - missing ID");
+                                AppState.showNotification("Error: Invalid user data", "danger");
+                                return;
+                            }
+                            
+                            // Generate a new order
+                            const newOrder = {
+                                id: `order_${Date.now()}`,
+                                date: new Date().toISOString(), // Use ISO string for proper date sorting
+                                status: 'confirmed',
+                                totalAmount: 44.98,
+                                products: [
+                                    {
+                                        id: `prod_${Date.now()}`,
+                                        name: 'Premium Pet Food',
+                                        price: 24.99,
+                                        image: 'images/product-1.jpg',
+                                        quantity: 1
+                                    },
+                                    {
+                                        id: `prod_${Date.now() + 1}`,
+                                        name: 'Interactive Pet Toys',
+                                        price: 19.99,
+                                        image: 'images/product-2.jpg',
+                                        quantity: 1
+                                    }
+                                ]
+                            };
+                            
+                            // Generate full key for orders
+                            const ordersKey = `orders_${user.id}`;
+                            console.log("Saving demo order with key:", ordersKey);
+                            
+                            // Get existing orders from user-specific localStorage key
+                            let existingOrders = [];
+                            try {
+                                const savedOrders = localStorage.getItem(ordersKey);
+                                if (savedOrders) {
+                                    existingOrders = JSON.parse(savedOrders);
+                                    console.log("Found existing orders:", existingOrders.length);
+                                }
+                            } catch (err) {
+                                console.error('Error loading existing orders:', err);
+                            }
+                            
+                            // Add the new order
+                            if (!Array.isArray(existingOrders)) {
+                                console.warn("Existing orders was not an array, resetting");
+                                existingOrders = [];
+                            }
+                            
+                            existingOrders.push(newOrder);
+                            console.log("Adding new demo order. Total orders now:", existingOrders.length);
+                            
+                            // Save orders directly to localStorage - use stringified JSON
+                            try {
+                                const ordersJson = JSON.stringify(existingOrders);
+                                localStorage.setItem(ordersKey, ordersJson);
+                                console.log("Successfully saved orders to localStorage:", ordersJson.substring(0, 100) + "...");
+                                
+                                // CRITICAL: Verify the save actually worked
+                                const verification = localStorage.getItem(ordersKey);
+                                console.log("Verification - orders saved:", verification ? "YES" : "NO", 
+                                    verification ? `(${JSON.parse(verification).length} orders)` : "");
+                            } catch (error) {
+                                console.error("ERROR saving orders to localStorage:", error);
+                                AppState.showNotification("Error saving order data", "danger");
+                            }
+                            
+                            // Update order count directly in the UI
+                            const ordersCountElement = document.getElementById('orders-count');
+                            if (ordersCountElement) {
+                                ordersCountElement.textContent = existingOrders.length;
+                                console.log("Updated orders count in UI to:", existingOrders.length);
+                            }
+                            
+                            // Refresh orders tab if visible
+                            if (document.getElementById('orders-tab').style.display === 'block') {
+                                loadOrderHistory();
+                            } else {
+                                // Force navigation to orders tab to show the result
+                                const ordersNavItem = document.querySelector('.profile-nav-item[data-tab="orders-tab"]');
+                                if (ordersNavItem) {
+                                    showTab('orders-tab', ordersNavItem);
+                                    ordersNavItem.classList.add('active');
+                                }
+                            }
+                            
+                            // Show success message
+                            AppState.showNotification(`Demo purchase added to your orders!`, 'success');
+                        } catch (error) {
+                            console.error("ERROR in demo purchase:", error);
+                            AppState.showNotification("Error creating demo purchase: " + error.message, "danger");
+                        }
+                    } else {
+                        AppState.showNotification("Please log in first to create orders", "warning");
+                    }
+                });
+            }
+            
+            // Handle tab switching with menu items
+            const menuItems = document.querySelectorAll('.profile-nav-item');
+            menuItems.forEach(item => {
+                if (item.id !== 'logoutBtn') {
+                    item.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        
+                        // Get the tab id from the href
+                        const tabId = this.getAttribute('href');
+                        
+                        // Remove active class from all menu items
+                        menuItems.forEach(mi => mi.classList.remove('active'));
+                        
+                        // Add active class to clicked menu item
+                        this.classList.add('active');
+                        
+                        // Hide all tab contents
+                        const tabContents = document.querySelectorAll('.tab-content');
+                        tabContents.forEach(tab => tab.style.display = 'none');
+                        
+                        // Show the selected tab content
+                        const selectedTab = document.querySelector(tabId);
+                        if (selectedTab) {
+                            selectedTab.style.display = 'block';
+                        }
+                        
+                        console.log('Tab switched to:', tabId);
+                    });
+                }
+            });
+            
+            // Handle "View All" buttons to switch to respective tabs
+            const viewAllOrdersBtn = document.querySelector('.view-all-orders');
+            if (viewAllOrdersBtn) {
+                viewAllOrdersBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Find the Orders menu item and trigger a click
+                    const ordersMenuItem = document.querySelector('.profile-nav-item[href="#orders-tab"]');
+                    if (ordersMenuItem) {
+                        ordersMenuItem.click();
+                    }
+                });
+            }
+            
+            // Add event listeners for profile-related buttons
+            // Avatar edit button
+            const avatarEditBtn = document.getElementById('avatar-edit-btn');
+            const avatarUpload = document.getElementById('avatar-upload');
+            const userAvatar = document.getElementById('user-avatar');
+            
+            if (avatarEditBtn && avatarUpload) {
+                // When pencil icon is clicked, trigger file input
+                avatarEditBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    avatarUpload.click();
+                    console.log("Avatar edit button clicked");
+                });
+                
+                // When a file is selected
+                avatarUpload.addEventListener('change', function(e) {
+                    console.log("File selected:", e.target.files);
+                    const file = e.target.files[0];
+                    if (file) {
+                        // Check if file is an image
+                        if (!file.type.match('image.*')) {
+                            alert('Please select an image file');
+                            return;
+                        }
+                        
+                        // Check file size (max 2MB)
+                        if (file.size > 2 * 1024 * 1024) {
+                            alert('Image must be less than 2MB');
+                            return;
+                        }
+                        
+                        // Read file as data URL
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const imageDataUrl = e.target.result;
+                            
+                            // Update avatar in UI
+                            userAvatar.src = imageDataUrl;
+                            
+                            // Save to localStorage (with user data)
+                            const storedUser = localStorage.getItem('user');
+                            if (storedUser) {
+                                try {
+                                    const userData = JSON.parse(storedUser);
+                                    
+                                    // Save in both places for redundancy
+                                    userData.avatar = imageDataUrl;
+                                    localStorage.setItem('user', JSON.stringify(userData));
+                                    
+                                    // Save avatar separately for better persistence through logout/login
+                                    if (userData.id) {
+                                        localStorage.setItem(`avatar_${userData.id}`, imageDataUrl);
+                                        console.log('Avatar saved separately for user:', userData.id);
+                                    }
+                                    
+                                    // Show success message with standard alert since AppState might not be available
+                                    alert('Profile picture updated successfully!');
+                                } catch (error) {
+                                    console.error("Error saving avatar:", error);
+                                    alert('Error saving avatar: ' + error.message);
+                                }
+                            } else {
+                                alert('Please log in to save your profile picture');
+                            }
+                        };
+                        reader.onerror = function(error) {
+                            console.error("Error reading file:", error);
+                            alert('Error reading file: ' + error);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            // Edit profile button in header
+            const editProfileBtn = document.getElementById('edit-profile-btn');
+            if (editProfileBtn) {
+                editProfileBtn.addEventListener('click', function() {
+                    // Find and click the settings tab to navigate there
+                    const settingsMenuItem = document.querySelector('.profile-nav-item[href="#settings-tab"]');
+                    if (settingsMenuItem) {
+                        settingsMenuItem.click();
+                    }
+                });
+            }
+            
+            // Settings button in header
+            const settingsBtn = document.getElementById('settings-btn');
+            if (settingsBtn) {
+                settingsBtn.addEventListener('click', function() {
+                    console.log("Settings button clicked");
+                    // Show settings tab and load user data
+                    showSettingsTab();
+                    updateAllUserUI();
+                });
+            } else {
+                console.error("Could not find settings-btn element");
+            }
+            
+            // Handle click on settings nav item
+            const settingsNavItem = document.querySelector('.profile-nav-item[href="#settings-tab"]');
+            if (settingsNavItem) {
+                settingsNavItem.addEventListener('click', function() {
+                    console.log("Settings nav item clicked");
+                    updateAllUserUI();
+                });
+            } else {
+                console.error("Could not find settings nav item");
+            }
+            
+            // Make all action buttons visibly change when clicked
+            const actionButtons = document.querySelectorAll('.action-btn, .avatar-edit');
+            actionButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Add a visual feedback class
+                    this.classList.add('clicked');
+                    
+                    // Remove it after animation completes
+                    setTimeout(() => {
+                        this.classList.remove('clicked');
+                    }, 300);
+                });
+            });
+        });
+
+        // Function to display the selected image immediately
+        function displaySelectedImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const imageDataUrl = e.target.result;
+                    document.getElementById('user-avatar').src = imageDataUrl;
+                    
+                    // Also save the avatar for persistence
+                    const storedUser = localStorage.getItem('user');
+                    if (storedUser) {
+                        try {
+                            const userData = JSON.parse(storedUser);
+                            // Save to user data
+                            userData.avatar = imageDataUrl;
+                            localStorage.setItem('user', JSON.stringify(userData));
+                            
+                            // Save separately for better persistence
+                            if (userData.id) {
+                                localStorage.setItem(`avatar_${userData.id}`, imageDataUrl);
+                                console.log('Avatar saved separately by displaySelectedImage function');
+                            }
+                            
+                    alert('Image uploaded successfully!');
+                        } catch (error) {
+                            console.error("Error saving displayed image:", error);
+                            alert('Image displayed but not saved. Please try again.');
+                        }
+                    } else {
+                        alert('Image uploaded for preview only. Please log in to save.');
+                    }
+                };
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Function to add product to cart from wishlist with login check
+        function addToCartFromWishlist(button, productName, productPrice, productImage) {
+            // Check if user is logged in
+            const isLoggedIn = localStorage.getItem('user') !== null;
+            
+            if (!isLoggedIn) {
+                // Redirect to login page with return URL
+                window.location.href = 'login.html?redirect=user.html';
+                return;
+            }
+            
+            // If logged in, proceed with adding to cart
+            // This is a placeholder for the actual cart functionality
+            console.log(`Adding to cart: ${productName} - Rs.${productPrice}`);
+            
+            // Show success notification
+            if (typeof AppState !== 'undefined' && AppState.showNotification) {
+                AppState.showNotification(`${productName} added to cart!`, 'success');
+            } else {
+                alert(`${productName} added to cart!`);
+            }
+        }
+        
+        // Debug function for localStorage
+        function debugLocalStorage() {
+            try {
+                console.log("------- DEBUG LOCALSTORAGE -------");
+                
+                // Show all keys
+                console.log("All localStorage keys:");
+                let allKeys = Object.keys(localStorage);
+                allKeys.forEach((key, i) => {
+                    try {
+                        let value = localStorage.getItem(key);
+                        let preview = value;
+                        if (value && value.length > 50) {
+                            preview = value.substring(0, 50) + "...";
+                        }
+                        console.log(`${i+1}. ${key}: ${preview}`);
+                    } catch (e) {
+                        console.log(`${i+1}. ${key}: [ERROR READING]`);
+                    }
+                });
+                
+                // Check user data
+                const userData = localStorage.getItem('user');
+                if (userData) {
+                    try {
+                        const user = JSON.parse(userData);
+                        console.log("Current user:", user);
+                        
+                        if (user && user.id) {
+                            // Check for user orders
+                            const ordersKey = `orders_${user.id}`;
+                            const ordersData = localStorage.getItem(ordersKey);
+                            
+                            if (ordersData) {
+                                try {
+                                    const orders = JSON.parse(ordersData);
+                                    console.log(`User orders (${ordersKey}):`, orders);
+                                    
+                                    // Create a test order directly
+                                    const testOrder = {
+                                        id: `debug_order_${Date.now()}`,
+                                        date: new Date().toISOString(),
+                                        status: 'test',
+                                        totalAmount: 99.99,
+                                        products: [{
+                                            id: 'debug_product',
+                                            name: 'Debug Test Product',
+                                            price: 99.99,
+                                            quantity: 1
+                                        }]
+                                    };
+                                    
+                                    // Add the test order
+                                    if (Array.isArray(orders)) {
+                                        orders.push(testOrder);
+                                        // Save directly to localStorage
+                                        localStorage.setItem(ordersKey, JSON.stringify(orders));
+                                        console.log("Added debug test order, now have", orders.length, "orders");
+                                        
+                                        // Force refresh the orders tab
+                                        loadOrderHistory();
+                                        
+                                        // Show notification
+                                        AppState.showNotification("Debug test order added successfully!", "success");
+                                    } else {
+                                        console.error("Orders is not an array:", orders);
+                                        AppState.showNotification("Error: Orders data is not an array", "danger");
+                                    }
+                                } catch (error) {
+                                    console.error("Error parsing orders:", error);
+                                    AppState.showNotification("Error parsing orders data", "danger");
+                                }
+                            } else {
+                                console.log("No orders found, creating first test order");
+                                
+                                // Create first test order
+                                const testOrders = [{
+                                    id: `first_order_${Date.now()}`,
+                                    date: new Date().toISOString(),
+                                    status: 'confirmed',
+                                    totalAmount: 99.99,
+                                    products: [{
+                                        id: 'debug_product',
+                                        name: 'First Debug Test Product',
+                                        price: 99.99,
+                                        quantity: 1
+                                    }]
+                                }];
+                                
+                                // Save directly to localStorage
+                                localStorage.setItem(ordersKey, JSON.stringify(testOrders));
+                                console.log("Created first test order with key:", ordersKey);
+                                
+                                // Force refresh the orders tab
+                                loadOrderHistory();
+                                
+                                // Show notification
+                                AppState.showNotification("First debug test order created!", "success");
+                            }
+                        } else {
+                            console.error("User data invalid or missing ID:", user);
+                            AppState.showNotification("Error: Invalid user data", "danger");
+                        }
+                    } catch (e) {
+                        console.error("Failed to parse user data:", e);
+                    }
+                } else {
+                    console.log("No user data found");
+                    AppState.showNotification("No user data found. Please log in first.", "warning");
+                }
+                
+                console.log("------- DEBUG COMPLETE -------");
+            } catch (error) {
+                console.error("Debug function error:", error);
+                AppState.showNotification("Debug function error: " + error.message, "danger");
+            }
+        }
+        
+        // Function to directly display orders in the UI bypassing normal rendering
+        async function directDisplayOrders() {
+            try {
+                console.log("===== DIRECT DISPLAY ORDERS =====\n");
+                // Skip notification to avoid cluttering the UI
+                
+                // Get user data
+                const userData = localStorage.getItem('user');
+                if (!userData) {
+                    console.error("No user data found");
+                    AppState.showNotification("No user data found. Please log in first.", "warning");
+                    return;
+                }
+                
+                const parsedUser = JSON.parse(userData);
+                const userEmail = parsedUser.email;
+                
+                // Show loading indicator - using orderLoadingIndicator to avoid redeclaration
+                const orderLoadingIndicator = document.getElementById('order-loading-indicator');
+                if (orderLoadingIndicator) {
+                    orderLoadingIndicator.style.display = 'block';
+                }
+                
+                // Hide empty message while we're loading - using orderEmptyMessage to avoid redeclaration
+                const orderEmptyMessage = document.getElementById('no-orders-message');
+                if (orderEmptyMessage) {
+                    orderEmptyMessage.style.display = 'none';
+                }
+                
+                if (!userEmail) {
+                    console.error("No user email found");
+                    AppState.showNotification("No user email found in profile.", "warning");
+                    return;
+                }
+                
+                AppState.showNotification(`Fetching orders for ${userEmail}...`, "info");
+                console.log(`Directly fetching orders for user email: ${userEmail}`);
+                
+                // Fetch orders using the email endpoint
+                console.log(`DEBUG: Sending request to: /orders/email/${userEmail}?_=${Date.now()}`);
+                
+                let response;
+                try {
+                    response = await fetch(`/orders/email/${userEmail}?_=${Date.now()}`, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Cache-Control': 'no-cache, no-store, must-revalidate',
+                            'Pragma': 'no-cache',
+                            'Expires': '0'
+                        },
+                        credentials: 'include'
+                    });
+                    
+                    console.log('DEBUG: Response status:', response.status, response.statusText);
+                    
+                    if (!response.ok) {
+                        console.error(`API returned status ${response.status}: ${response.statusText}`);
+                        AppState.showNotification(`Error: ${response.status} ${response.statusText}`, "danger");
+                        return;
+                    }
+                } catch (fetchError) {
+                    console.error('Fetch error:', fetchError);
+                    AppState.showNotification(`Network error: ${fetchError.message}`, "danger");
+                    return;
+                }
+                
+                let data;
+                try {
+                    const responseText = await response.text();
+                    console.log('Raw API response:', responseText);
+                    
+                    try {
+                        data = JSON.parse(responseText);
+                        console.log('Parsed order data from API:', data);
+                    } catch (jsonError) {
+                        console.error('Failed to parse JSON response:', jsonError);
+                        AppState.showNotification("Error: Invalid response format from server", "danger");
+                        return;
+                    }
+                    
+                    // Check if the response has the expected structure
+                    if (!data) {
+                        console.error("API returned empty response");
+                        AppState.showNotification("Error: Empty response from server", "warning");
+                        return;
+                    }
+                    
+                    if (!data.success) {
+                        console.error("API returned unsuccessful response:", data.message || 'No error message');
+                        AppState.showNotification(data.message || "Server returned an error", "warning");
+                        return;
+                    }
+                    
+                    if (!data.orders) {
+                        console.error("API response missing orders array:", data);
+                        AppState.showNotification("Error: Response missing orders data", "warning");
+                        return;
+                    }
+                    
+                    if (!Array.isArray(data.orders)) {
+                        console.error("API orders is not an array:", typeof data.orders, data.orders);
+                        AppState.showNotification("Error: Orders data is not in the expected format", "warning");
+                        return;
+                    }
+                } catch (responseError) {
+                    console.error('Error processing response:', responseError);
+                    AppState.showNotification(`Error processing server response: ${responseError.message}`, "danger");
+                    return;
+                }
+                
+                const orders = data.orders;
+                console.log(`Found ${orders.length} orders for ${userEmail}`);
+                
+                if (orders.length === 0) {
+                    console.log("No orders found");
+                    AppState.showNotification("No orders found for your account", "warning");
+                    return;
+                }
+                
+                // Get the order container
+                const orderListContainer = document.querySelector('.order-list-container');
+                const ordersEmptyMessage = document.querySelector('.empty-orders-message');
+                
+                if (!orderListContainer) {
+                    console.error("Order list container not found");
+                    AppState.showNotification("Error: Order container not found", "danger");
+                    return;
+                }
+                
+                // Hide empty message and clear container
+                if (ordersEmptyMessage) ordersEmptyMessage.style.display = 'none';
+                orderListContainer.innerHTML = '';
+                
+                // Create a simple direct display of orders
+                const ordersList = document.createElement('div');
+                ordersList.className = 'direct-orders-list';
+                
+                // Add some basic styling
+                const style = document.createElement('style');
+                style.textContent = `
+                    .direct-orders-list { margin-top: 20px; }
+                    .direct-order-item { 
+                        border: 1px solid #ddd; 
+                        border-radius: 8px; 
+                        padding: 15px; 
+                        margin-bottom: 15px; 
+                        background-color: #fff;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+                    }
+                    .direct-order-header { 
+                        display: flex; 
+                        justify-content: space-between; 
+                        border-bottom: 1px solid #eee; 
+                        padding-bottom: 10px; 
+                        margin-bottom: 10px; 
+                    }
+                    .direct-order-id { font-weight: bold; }
+                    .direct-order-date { color: #666; }
+                    .direct-order-status { 
+                        display: inline-block; 
+                        padding: 3px 8px; 
+                        border-radius: 4px; 
+                        font-size: 12px; 
+                        color: white; 
+                    }
+                    .direct-order-items { margin-top: 10px; }
+                    .direct-order-item-row { 
+                        display: flex; 
+                        justify-content: space-between; 
+                        margin-bottom: 5px; 
+                        padding-bottom: 5px; 
+                        border-bottom: 1px dashed #eee; 
+                    }
+                    .direct-order-total { 
+                        text-align: right; 
+                        font-weight: bold; 
+                        margin-top: 10px; 
+                        padding-top: 10px; 
+                        border-top: 1px solid #eee; 
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                // Process each order
+                orders.forEach(order => {
+                    console.log('Processing order:', order);
+                    
+                    const orderItem = document.createElement('div');
+                    orderItem.className = 'direct-order-item';
+                    
+                    // Create order header
+                    const orderHeader = document.createElement('div');
+                    orderHeader.className = 'direct-order-header';
+                    
+                    // Order ID
+                    const orderIdSpan = document.createElement('span');
+                    orderIdSpan.className = 'direct-order-id';
+                    // Safely get order ID with multiple fallbacks
+                    let orderId = 'Unknown';
+                    if (order.orderNumber) {
+                        orderId = order.orderNumber;
+                    } else if (order._id) {
+                        try {
+                            orderId = typeof order._id === 'string' ? order._id.slice(-6) : order._id.toString().slice(-6);
+                        } catch (e) {
+                            console.error('Error formatting order ID:', e);
+                        }
+                    } else if (order.id) {
+                        try {
+                            orderId = typeof order.id === 'string' ? order.id.slice(-6) : order.id.toString().slice(-6);
+                        } catch (e) {
+                            console.error('Error formatting order ID:', e);
+                        }
+                    }
+                    orderIdSpan.textContent = `Order: ${orderId}`;
+                    orderHeader.appendChild(orderIdSpan);
+                    
+                    // Order Date
+                    const orderDateSpan = document.createElement('span');
+                    orderDateSpan.className = 'direct-order-date';
+                    const orderDate = order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 
+                                    (order.orderDate ? new Date(order.orderDate).toLocaleDateString() : 'Unknown date');
+                    orderDateSpan.textContent = orderDate;
+                    orderHeader.appendChild(orderDateSpan);
+                    
+                    orderItem.appendChild(orderHeader);
+                    
+                    // Order Status
+                    const orderStatusDiv = document.createElement('div');
+                    const status = order.status || 'processing';
+                    const statusClasses = {
+                        'processing': 'bg-primary',
+                        'pending': 'bg-warning',
+                        'shipped': 'bg-info',
+                        'delivered': 'bg-success',
+                        'cancelled': 'bg-danger'
+                    };
+                    const statusClass = statusClasses[status.toLowerCase()] || 'bg-secondary';
+                    orderStatusDiv.innerHTML = `Status: <span class="direct-order-status ${statusClass}">${status}</span>`;
+                    orderItem.appendChild(orderStatusDiv);
+                    
+                    // Order Items
+                    const orderItemsDiv = document.createElement('div');
+                    orderItemsDiv.className = 'direct-order-items';
+                    orderItemsDiv.innerHTML = '<h6>Order Items:</h6>';
+                    
+                    // Check if order has items
+                    if (order.items && Array.isArray(order.items) && order.items.length > 0) {
+                        order.items.forEach(item => {
+                            const itemRow = document.createElement('div');
+                            itemRow.className = 'direct-order-item-row';
+                            
+                            const itemName = document.createElement('span');
+                            itemName.textContent = `${item.name || 'Product'} x${item.quantity || 1}`;
+                            
+                            const itemPrice = document.createElement('span');
+                            itemPrice.textContent = `Rs.${(item.price || 0).toFixed(2)}`;
+                            
+                            itemRow.appendChild(itemName);
+                            itemRow.appendChild(itemPrice);
+                            orderItemsDiv.appendChild(itemRow);
+                        });
+                    } else {
+                        orderItemsDiv.innerHTML += '<p>No items found</p>';
+                    }
+                    
+                    orderItem.appendChild(orderItemsDiv);
+                    
+                    // Order Total
+                    const orderTotalDiv = document.createElement('div');
+                    orderTotalDiv.className = 'direct-order-total';
+                    orderTotalDiv.textContent = `Total: Rs.${(order.totalAmount || 0).toFixed(2)}`;
+                    orderItem.appendChild(orderTotalDiv);
+                    
+                    // Add to list
+                    ordersList.appendChild(orderItem);
+                });
+                
+                // Add the orders list to the container
+                orderListContainer.appendChild(ordersList);
+                
+                // Update order count
+                const ordersCount = document.getElementById('orders-count');
+                if (ordersCount) {
+                    ordersCount.textContent = orders.length;
+                }
+                
+                // Show the orders tab
+                const ordersTab = document.getElementById('orders-tab');
+                if (ordersTab) {
+                    const allTabs = document.querySelectorAll('.tab-content');
+                    allTabs.forEach(tab => { tab.style.display = 'none'; });
+                    ordersTab.style.display = 'block';
+                }
+                
+                AppState.showNotification(`Successfully displayed ${orders.length} orders`, "success");
+                return true;
+            } catch (error) {
+                console.error("Direct display orders error:", error);
+                AppState.showNotification(`Error displaying orders: ${error.message}`, "danger");
+                return false;
+            }
+        }
+        
+        // Function to force direct fetch of orders from database
+        async function forceDirectFetchOrders() {
+            try {
+                console.log("===== FORCE DIRECT ORDER FETCH =====\n");
+                
+                // Get user data
+                const userData = localStorage.getItem('user');
+                if (!userData) {
+                    console.error("No user data found");
+                    AppState.showNotification("No user data found. Please log in first.", "warning");
+                    return;
+                }
+                
+                const parsedUser = JSON.parse(userData);
+                const userEmail = parsedUser.email;
+                
+                if (!userEmail) {
+                    console.error("No user email found");
+                    AppState.showNotification("No user email found in profile.", "warning");
+                    return;
+                }
+                
+                AppState.showNotification(`Fetching orders for ${userEmail}...`, "info");
+                console.log(`Directly fetching orders for user email: ${userEmail}`);
+                
+                // Clear any cached data first
+                localStorage.removeItem('forceRefreshOrders');
+                
+                // Try both endpoints to see which one works
+                const endpoints = [
+                    `/orders/email/${userEmail}?_=${Date.now()}`,
+                    `/orders/user/${userEmail}?_=${Date.now()}`,
+                    `/orders/user/${parsedUser.id}?_=${Date.now()}`
+                ];
+                
+                let successfulFetch = false;
+                let orders = [];
+                
+                for (const endpoint of endpoints) {
+                    try {
+                        console.log(`Trying endpoint: ${endpoint}`);
+                        
+                        const response = await fetch(endpoint, {
+                            method: 'GET',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                                'Pragma': 'no-cache',
+                                'Expires': '0'
+                            },
+                            credentials: 'include'
+                        });
+                        
+                        console.log(`Response status from ${endpoint}:`, response.status);
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            console.log(`Data from ${endpoint}:`, data);
+                            
+                            if (data.success && data.orders && Array.isArray(data.orders) && data.orders.length > 0) {
+                                orders = data.orders;
+                                successfulFetch = true;
+                                console.log(`Successfully fetched ${orders.length} orders from ${endpoint}`);
+                                break; // Exit the loop if we found orders
+                            }
+                        }
+                    } catch (endpointError) {
+                        console.error(`Error fetching from ${endpoint}:`, endpointError);
+                    }
+                }
+                
+                if (successfulFetch && orders.length > 0) {
+                    AppState.showNotification(`Found ${orders.length} orders! Displaying them now.`, "success");
+                    
+                    // Process and display the orders
+                    const orderListContainer = document.querySelector('.order-list-container');
+                    const emptyMessage = document.querySelector('.empty-orders-message');
+                    const loadingIndicator = document.getElementById('orders-loading');
+                    
+                    if (loadingIndicator) loadingIndicator.style.display = 'none';
+                    if (emptyMessage) emptyMessage.style.display = 'none';
+                    
+                    if (orderListContainer) {
+                        orderListContainer.innerHTML = '';
+                        
+                        // Sort orders by date (newest first)
+                        const sortedOrders = [...orders].sort((a, b) => {
+                            const dateA = a.createdAt ? new Date(a.createdAt) : 
+                                       (a.orderDate ? new Date(a.orderDate) : 
+                                       (a.date ? new Date(a.date) : new Date(0)));
+                            
+                            const dateB = b.createdAt ? new Date(b.createdAt) : 
+                                       (b.orderDate ? new Date(b.orderDate) : 
+                                       (b.date ? new Date(b.date) : new Date(0)));
+                            
+                            return dateB - dateA;
+                        });
+                        
+                        // Create and display each order
+                        sortedOrders.forEach(order => {
+                            const orderElement = createOrderElement(order);
+                            orderListContainer.appendChild(orderElement);
+                        });
+                        
+                        // Add event listeners to view details buttons
+                        orderListContainer.querySelectorAll('.view-order-btn').forEach(btn => {
+                            btn.addEventListener('click', function() {
+                                const orderId = this.getAttribute('data-order-id');
+                                showOrderDetails(orderId);
+                            });
+                        });
+                        
+                        // Update order count in profile
+                        const ordersCount = document.getElementById('orders-count');
+                        if (ordersCount) {
+                            ordersCount.textContent = orders.length;
+                        }
+                        
+                        // Update recent orders in profile tab
+                        updateRecentOrders(sortedOrders.slice(0, 3));
+                    }
+                    
+                    // Show the orders tab
+                    const ordersTab = document.getElementById('orders-tab');
+                    if (ordersTab) {
+                        const allTabs = document.querySelectorAll('.tab-content');
+                        allTabs.forEach(tab => { tab.style.display = 'none'; });
+                        ordersTab.style.display = 'block';
+                    }
+                    
+                    return true;
+                } else {
+                    console.error("No orders found in any endpoint");
+                    AppState.showNotification("No orders found in the database.", "warning");
+                    return false;
+                }
+            } catch (error) {
+                console.error("Force fetch orders error:", error);
+                AppState.showNotification("Error fetching orders: " + error.message, "danger");
+                return false;
+            }
+        }
+
+        // Function to create a test order for debugging purposes
+        async function createTestOrder() {
+            try {
+                console.log('Creating test order for debugging...');
+                AppState.showNotification('Creating test order...', 'info');
+                
+                // Get user data
+                const userData = localStorage.getItem('user');
+                if (!userData) {
+                    console.error('No user data found');
+                    AppState.showNotification('Error: Please log in first', 'warning');
+                    return;
+                }
+                
+                const parsedUser = JSON.parse(userData);
+                const userEmail = parsedUser.email;
+                const userId = parsedUser.id || parsedUser._id;
+                const userName = parsedUser.name || 'Test User';
+                
+                if (!userEmail) {
+                    console.error('No user email found');
+                    AppState.showNotification('Error: User email not found', 'warning');
+                    return;
+                }
+                
+                // Create a test order payload
+                const testOrder = {
+                    items: [
+                        {
+                            productId: 'test-product-1',
+                            name: 'Test Dog Food',
+                            price: 1200,
+                            quantity: 1,
+                            image: '/images/product-placeholder.jpg'
+                        }
+                    ],
+                    totalAmount: 1200,
+                    shippingAddress: {
+                        street: 'Test Street',
+                        city: 'Test City',
+                        state: 'Test State',
+                        zip: '12345'
+                    },
+                    paymentMethod: 'khalti', // Using a valid payment method from the enum
+                    userId: userId,
+                    userEmail: userEmail,
+                    userName: userName
+                };
+                
+                console.log('Sending test order to server:', testOrder);
+                
+                // Send the test order to the server
+                const response = await fetch('/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Cache-Control': 'no-cache'
+                    },
+                    body: JSON.stringify(testOrder),
+                    credentials: 'include'
+                });
+                
+                console.log('Test order response status:', response.status);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Error creating test order:', response.status, errorText);
+                    AppState.showNotification(`Error creating test order: ${response.status}`, 'danger');
+                    return;
+                }
+                
+                const data = await response.json();
+                console.log('Test order created successfully:', data);
+                
+                AppState.showNotification('Test order created successfully!', 'success');
+                
+                // Refresh the orders display
+                setTimeout(() => {
+                    loadOrderHistory();
+                    directDisplayOrders();
+                }, 500);
+                
+            } catch (error) {
+                console.error('Error creating test order:', error);
+                AppState.showNotification(`Error creating test order: ${error.message}`, 'danger');
+            }
+        }
+        
+        // Check for URL hash on page load for tab navigation (used after checkout)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get the hash from the URL
+            const hash = window.location.hash;
+            
+            // If hash exists and it's for a tab, show that tab
+            if (hash) {
+                const tabId = hash.replace('#', '');
+                console.log("URL hash found:", hash, "Tab ID:", tabId);
+                
+                // Check if we're coming from payment-success.html (check referrer)
+                const isFromPayment = document.referrer.includes('payment-success.html');
+                if (isFromPayment) {
+                    console.log('Coming from payment success page - will force refresh orders');
+                    localStorage.setItem('forceRefreshOrders', 'true');
+                    
+                    // Force load order history to update the order count
+                    setTimeout(() => {
+                        console.log('Force loading order history after payment');
+                        loadOrderHistory();
+                        
+                        // Also update user stats to ensure order count is updated
+                        const userData = JSON.parse(localStorage.getItem('user') || '{}');
+                        if (userData.email) {
+                            updateUserStats(userData);
+                        }
+                    }, 500);
+                }
+                
+                // Special handling for orders tab
+                if (tabId === 'orders') {
+                    console.log('Orders tab requested via URL hash - ensuring fresh data');
+                    localStorage.setItem('forceRefreshOrders', 'true');
+                    
+                    // Automatically display orders when navigating directly to orders tab
+                    setTimeout(() => {
+                        console.log('Auto-displaying orders from URL hash navigation');
+                        loadOrderHistory();
+                        directDisplayOrders();
+                    }, 500);
+                }
+                
+                // Find the corresponding tab trigger
+                const tabTrigger = document.querySelector(`.profile-nav-item[data-tab="${tabId}"]`);
+                if (tabTrigger) {
+                    console.log("Found matching tab trigger, activating tab:", tabId);
+                    setTimeout(() => {
+                        showTab(tabId, tabTrigger);
+                    }, 300); // Slight delay to ensure DOM is ready
+                }
+            }
+        });
+    
+        // Function to show a tab
+        function showTab(tabId, triggerElement) {
+            try {
+                console.log("showTab called with tabId:", tabId);
+                
+                // Hide all tab contents
+                const allTabs = document.querySelectorAll('.tab-content');
+                allTabs.forEach(tab => {
+                    tab.style.display = 'none';
+                });
+                
+                // Show the selected tab
+                const selectedTab = document.getElementById(tabId);
+                if (selectedTab) {
+                    selectedTab.style.display = 'block';
+                    console.log("Displayed tab:", tabId);
+                    
+                    // If this is the orders tab, load fresh order data
+                    if (tabId === 'orders-tab') {
+                        console.log('Orders tab selected - loading fresh order data');
+                        
+                        // Set force refresh flag to ensure we get fresh data
+                        localStorage.setItem('forceRefreshOrders', 'true');
+                        
+                        // Load order history with fresh data
+                        setTimeout(() => {
+                            loadOrderHistory();
+                        }, 100);
+                    }
+                } else {
+                    console.error("Could not find tab with ID:", tabId);
+                }
+                
+                // Update active class on navigation items
+                const navItems = document.querySelectorAll('.profile-nav-item');
+                navItems.forEach(item => item.classList.remove('active'));
+                
+                // Add active class to clicked item
+                if (triggerElement) {
+                    triggerElement.classList.add('active');
+                }
+                
+                // If it's the settings tab, update the form with latest user data
+                if (tabId === 'settings-tab') {
+                    updateAllUserUI();
+                }
+            } catch (error) {
+                console.error("Error in showTab:", error);
+            }
+        }
+    </script>
+</body>
+</html>

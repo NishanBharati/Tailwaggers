@@ -1,0 +1,36 @@
+{
+  "name": "tail-waggers",
+  "version": "1.0.0",
+  "description": "Pet shop website with Express backend",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "axios": "^1.9.0",
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.20.2",
+    "connect-mongo": "^5.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "ejs": "^3.1.9",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.17.3",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^7.5.2",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^7.0.2",
+    "nodemon": "^3.0.1",
+    "pdfkit": "^0.17.1",
+    "socket.io": "^4.7.2",
+    "stripe": "^14.25.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

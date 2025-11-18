@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tail Waggers - Sign Up</title>
+  <link rel="icon" type="image/png" href="images/heading.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(120deg, #a1c89f, #8bbdd9);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Paw print background elements */
+    .paw-prints {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
+    .paw {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 25px 15px 0 #fff, 
+                  0 30px 0 #fff, 
+                  25px 45px 0 #fff;
+    }
+
+    .paw:nth-child(1) {
+      top: 5%;
+      left: 20%;
+      transform: rotate(45deg) scale(0.6);
+    }
+
+    .paw:nth-child(2) {
+      top: 75%;
+      left: 80%;
+      transform: rotate(-30deg) scale(0.8);
+    }
+
+    .paw:nth-child(3) {
+      top: 40%;
+      left: 10%;
+      transform: rotate(15deg) scale(0.5);
+    }
+
+    .paw:nth-child(4) {
+      top: 15%;
+      left: 85%;
+      transform: rotate(-60deg) scale(0.7);
+    }
+
+    .paw:nth-child(5) {
+      top: 85%;
+      left: 15%;
+      transform: rotate(75deg) scale(0.6);
+    }
+
+    .container {
+      width: 900px;
+      height: 600px;
+      display: flex;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      z-index: 2;
+      background: #fff;
+    }
+
+    .left-panel {
+      width: 40%;
+      background: linear-gradient(135deg, #7d6257, #5d4037);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .welcome-text {
+      text-align: center;
+      line-height: 1.5;
+      margin-bottom: 30px;
+    }
+
+    .pet-animation {
+      position: relative;
+      height: 200px;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .pet-silhouette {
+      position: absolute;
+      bottom: 0;
+      width: 300px;
+      height: 180px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50% 50% 0 0;
+    }
+
+    .cat {
+      left: -40px;
+      transform: rotate(10deg);
+    }
+
+    .dog {
+      right: -40px;
+      transform: rotate(-10deg);
+    }
+
+    .right-panel {
+      width: 60%;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    h2 {
+      font-size: 2rem;
+      color: #333;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    input:focus {
+      border-color: #f9a826;
+      outline: none;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 15px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .pet-selector {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .pet-option {
+      flex: 1;
+      padding: 15px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .pet-option:hover {
+      border-color: #f9a826;
+    }
+
+    .pet-option.active {
+      border-color: #f9a826;
+      background-color: rgba(249, 168, 38, 0.1);
+    }
+
+    .pet-option i {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: #555;
+    }
+
+    .pet-option.active i {
+      color: #f9a826;
+    }
+
+    .pet-option span {
+      font-weight: 500;
+    }
+
+    .signup-btn {
+      background: linear-gradient(to right, #ff8c00, #f9a826);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+
+    .signup-btn:hover {
+      background: linear-gradient(to right, #f9a826, #ff8c00);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(249, 168, 38, 0.3);
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .login-link a {
+      color: #f9a826;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+
+    .back-to-home {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      z-index: 10;
+      transition: all 0.3s ease;
+    }
+
+    .back-to-home i {
+      margin-right: 5px;
+    }
+
+    .back-to-home:hover {
+      transform: translateX(-5px);
+    }
+
+    .error-message {
+      background-color: #f8d7da;
+      color: #721c24;
+      border-radius: 5px;
+      padding: 10px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        width: 90%;
+        height: auto;
+        flex-direction: column;
+      }
+
+      .left-panel {
+        width: 100%;
+        padding: 30px;
+      }
+
+      .pet-silhouette {
+        display: none;
+      }
+
+      .pet-animation {
+        height: 100px;
+      }
+
+      .right-panel {
+        width: 100%;
+        padding: 30px;
+      }
+
+      .form-row {
+        flex-direction: column;
+        gap: 0;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <div class="paw-prints">
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+  </div>
+
+  <a href="index.html" class="back-to-home">
+    <i class="fas fa-arrow-left"></i> Back to Home
+  </a>
+
+  <div class="container">
+    <div class="left-panel">
+      <div class="logo">Tail Waggers</div>
+      <div class="welcome-text">
+        <p>Join our community of pet lovers and gain access to exclusive pet products, personalized recommendations, and special offers.</p>
+        <p>Tell us about your furry friends, and we'll help you find the best products for their needs!</p>
+      </div>
+      <div class="pet-animation">
+        <div class="pet-silhouette cat"></div>
+        <div class="pet-silhouette dog"></div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <h2>Create Account</h2>
+      
+      <div class="error-message" id="error-message"></div>
+      
+      <form id="signupForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+          </div>
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" required>
+          </div>
+        </div>
+
+
+
+        <button type="submit" class="signup-btn">Create Account</button>
+        
+        <div class="login-link">
+          Already have an account? <a href="login.html">Sign in</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="notificationArea" class="position-fixed bottom-0 end-0 p-3" style="z-index: 5;"></div>
+
+  <script src="client.js"></script>
+  <script src="signup-validation.js"></script>
+  <script>
+    // Add pet selector functionality
+    document.querySelectorAll('.pet-option').forEach(option => {
+      option.addEventListener('click', function() {
+        this.classList.toggle('active');
+      });
+    });
+
+    // Form validation
+    document.addEventListener('DOMContentLoaded', function() {
+      const signupForm = document.getElementById('signupForm');
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const confirmPasswordInput = document.getElementById('confirmPassword');
+      const errorMessage = document.getElementById('error-message');
+      
+      // Add validation styles
+      const style = document.createElement('style');
+      style.textContent = `
+        .form-group.error input {
+          border-color: #dc3545;
+          background-color: rgba(220, 53, 69, 0.05);
+          box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+        .form-group.success input {
+          border-color: #28a745;
+          background-color: rgba(40, 167, 69, 0.05);
+          box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        .field-error {
+          color: #dc3545;
+          font-size: 0.8rem;
+          margin-top: 5px;
+          display: none;
+          animation: fadeIn 0.3s;
+        }
+        .form-group.error .field-error {
+          display: block;
+        }
+        
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Accessibility improvements */
+        input:focus {
+          outline: none;
+          box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        
+        /* For screen readers */
+        .sr-only {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+        }
+        
+        .password-strength {
+          margin-top: 5px;
+          height: 5px;
+          background-color: #e9ecef;
+          border-radius: 3px;
+          position: relative;
+        }
+        .password-strength-meter {
+          height: 100%;
+          border-radius: 3px;
+          transition: width 0.3s, background-color 0.3s;
+        }
+        .password-strength-text {
+          font-size: 0.8rem;
+          margin-top: 5px;
+        }
+      `;
+      document.head.appendChild(style);
+      
+      // Add error message elements to each form group
+      const formGroups = signupForm.querySelectorAll('.form-group');
+      formGroups.forEach(group => {
+        const input = group.querySelector('input');
+        if (input) {
+          // Create error message container for each input
+          const errorSpan = document.createElement('span');
+          errorSpan.className = 'field-error';
+          errorSpan.id = `${input.id}-error`;
+          group.appendChild(errorSpan);
+          
+          // Add password strength indicator if it's the password field
+          if (input.id === 'password') {
+            const strengthDiv = document.createElement('div');
+            strengthDiv.className = 'password-strength';
+            strengthDiv.innerHTML = '<div class="password-strength-meter"></div>';
+            group.appendChild(strengthDiv);
+            
+            const strengthText = document.createElement('div');
+            strengthText.className = 'password-strength-text';
+            group.appendChild(strengthText);
+          }
+        }
+      });
+      
+      // Function to show error
+      function showError(input, message) {
+        const formGroup = input.parentElement;
+        formGroup.className = 'form-group error';
+        const errorSpan = document.getElementById(`${input.id}-error`);
+        if (errorSpan) {
+          errorSpan.textContent = message;
+        }
+      }
+      
+      // Function to show success
+      function showSuccess(input) {
+        const formGroup = input.parentElement;
+        formGroup.className = 'form-group success';
+      }
+      
+      // Function to validate email format
+      function validateEmail(email) {
+        const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+        return re.test(email.toLowerCase());
+      }
+      
+      // Function to check password strength
+      function checkPasswordStrength(password) {
+        // Initialize variables
+        let strength = 0;
+        const strengthMeter = document.querySelector('.password-strength-meter');
+        const strengthText = document.querySelector('.password-strength-text');
+        
+        // Length check (weight: 1)
+        if (password.length >= 8) strength += 1;
+        
+        // Lowercase letter check (weight: 1)
+        if (/[a-z]/.test(password)) strength += 1;
+        
+        // Uppercase letter check (weight: 1)
+        if (/[A-Z]/.test(password)) strength += 1;
+        
+        // Number check (weight: 1)
+        if (/[0-9]/.test(password)) strength += 1;
+        
+        // Special character check (weight: 1)
+        if (/[^A-Za-z0-9]/.test(password)) strength += 1;
+        
+        // Update strength meter
+        let percent = (strength / 5) * 100;
+        strengthMeter.style.width = `${percent}%`;
+        
+        // Update strength meter color and text
+        if (strength === 0) {
+          strengthMeter.style.backgroundColor = '#dc3545';
+          strengthText.textContent = 'Very Weak';
+          strengthText.style.color = '#dc3545';
+          return 'Very Weak';
+        } else if (strength === 1) {
+          strengthMeter.style.backgroundColor = '#ffc107';
+          strengthText.textContent = 'Weak';
+          strengthText.style.color = '#ffc107';
+          return 'Weak';
+        } else if (strength === 2) {
+          strengthMeter.style.backgroundColor = '#fd7e14';
+          strengthText.textContent = 'Fair';
+          strengthText.style.color = '#fd7e14';
+          return 'Fair';
+        } else if (strength === 3) {
+          strengthMeter.style.backgroundColor = '#20c997';
+          strengthText.textContent = 'Good';
+          strengthText.style.color = '#20c997';
+          return 'Good';
+        } else if (strength >= 4) {
+          strengthMeter.style.backgroundColor = '#28a745';
+          strengthText.textContent = 'Strong';
+          strengthText.style.color = '#28a745';
+          return 'Strong';
+        }
+      }
+      
+      // Real-time validation for name field
+      nameInput.addEventListener('blur', function() {
+        if (nameInput.value.trim() === '') {
+          showError(nameInput, 'Name is required');
+        } else if (nameInput.value.trim().length < 3) {
+          showError(nameInput, 'Name must be at least 3 characters');
+        } else {
+          showSuccess(nameInput);
+        }
+      });
+      
+      // Real-time validation for email field
+      emailInput.addEventListener('blur', function() {
+        if (emailInput.value.trim() === '') {
+          showError(emailInput, 'Email is required');
+        } else if (!validateEmail(emailInput.value.trim())) {
+          showError(emailInput, 'Please enter a valid email address');
+        } else {
+          showSuccess(emailInput);
+        }
+      });
+      
+      // Real-time validation for password field
+      passwordInput.addEventListener('input', function() {
+        const strength = checkPasswordStrength(passwordInput.value);
+        
+        if (passwordInput.value.trim() === '') {
+          showError(passwordInput, 'Password is required');
+        } else if (passwordInput.value.length < 8) {
+          showError(passwordInput, 'Password must be at least 8 characters');
+        } else if (strength === 'Very Weak' || strength === 'Weak') {
+          showError(passwordInput, 'Password is too weak. Add uppercase, numbers, or special characters.');
+        } else {
+          showSuccess(passwordInput);
+        }
+        
+        // Re-validate confirm password field if it has a value
+        if (confirmPasswordInput.value.trim() !== '') {
+          if (confirmPasswordInput.value !== passwordInput.value) {
+            showError(confirmPasswordInput, 'Passwords do not match');
+          } else {
+            showSuccess(confirmPasswordInput);
+          }
+        }
+      });
+      
+      // Real-time validation for confirm password field
+      confirmPasswordInput.addEventListener('input', function() {
+        if (confirmPasswordInput.value.trim() === '') {
+          showError(confirmPasswordInput, 'Please confirm your password');
+        } else if (confirmPasswordInput.value !== passwordInput.value) {
+          showError(confirmPasswordInput, 'Passwords do not match');
+        } else {
+          showSuccess(confirmPasswordInput);
+        }
+      });
+      
+      // Pet selection validation
+      function validatePetSelection() {
+        const activePets = document.querySelectorAll('.pet-option.active');
+        if (activePets.length === 0) {
+          return false;
+        }
+        return true;
+      }
+      
+      // Form submission handling
+      signupForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Reset any previous error messages
+        errorMessage.style.display = 'none';
+        
+        // Validate all fields
+        let isValid = true;
+        
+        // Validate name
+        if (nameInput.value.trim() === '') {
+          showError(nameInput, 'Name is required');
+          isValid = false;
+        } else if (nameInput.value.trim().length < 3) {
+          showError(nameInput, 'Name must be at least 3 characters');
+          isValid = false;
+        } else {
+          showSuccess(nameInput);
+        }
+        
+        // Validate email
+        if (emailInput.value.trim() === '') {
+          showError(emailInput, 'Email is required');
+          isValid = false;
+        } else if (!validateEmail(emailInput.value.trim())) {
+          showError(emailInput, 'Please enter a valid email address');
+          isValid = false;
+        } else {
+          showSuccess(emailInput);
+        }
+        
+        // Validate password
+        const strength = checkPasswordStrength(passwordInput.value);
+        if (passwordInput.value.trim() === '') {
+          showError(passwordInput, 'Password is required');
+          isValid = false;
+        } else if (passwordInput.value.length < 8) {
+          showError(passwordInput, 'Password must be at least 8 characters');
+          isValid = false;
+        } else if (strength === 'Very Weak' || strength === 'Weak') {
+          showError(passwordInput, 'Password is too weak. Add uppercase, numbers, or special characters.');
+          isValid = false;
+        } else {
+          showSuccess(passwordInput);
+        }
+        
+        // Validate confirm password
+        if (confirmPasswordInput.value.trim() === '') {
+          showError(confirmPasswordInput, 'Please confirm your password');
+          isValid = false;
+        } else if (confirmPasswordInput.value !== passwordInput.value) {
+          showError(confirmPasswordInput, 'Passwords do not match');
+          isValid = false;
+        } else {
+          showSuccess(confirmPasswordInput);
+        }
+        
+        // Pet selection validation removed
+        
+        // If all validations pass, submit the form
+        if (isValid) {
+          // If there's a form validation function in client.js, call it first
+          if (typeof validateSignupForm === 'function') {
+            if (!validateSignupForm()) {
+              return;
+            }
+          }
+          
+          // Get selected pets
+          const selectedPets = [];
+          document.querySelectorAll('.pet-option.active').forEach(pet => {
+            selectedPets.push(pet.getAttribute('data-pet'));
+          });
+          
+          // Create user object
+          const userData = {
+            name: nameInput.value.trim(),
+            email: emailInput.value.trim(),
+            password: passwordInput.value,
+            pets: selectedPets
+          };
+          
+          // Call function from client.js if it exists, otherwise create mock user
+          if (typeof handleSignupSubmit === 'function') {
+            // Let client.js handle the form submission
+            console.log('Submitting through client.js');
+          } else {
+            // Create mock user for testing
+            console.log('Creating mock user:', userData);
+            const user = {
+              id: Date.now(),
+              name: userData.name,
+              email: userData.email,
+              role: 'user',
+              pets: userData.pets,
+              createdAt: new Date().toISOString()
+            };
+            
+            // Store user in localStorage
+            localStorage.setItem('user', JSON.stringify(user));
+            
+            // Show success notification
+            const notificationArea = document.getElementById('notificationArea');
+            if (notificationArea) {
+              notificationArea.innerHTML = `
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                  Account created successfully! Redirecting...
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              `;
+            } else {
+              alert('Account created successfully! Redirecting...');
+            }
+            
+            // Redirect after a short delay
+            setTimeout(() => {
+              window.location.href = 'index.html';
+            }, 1500);
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

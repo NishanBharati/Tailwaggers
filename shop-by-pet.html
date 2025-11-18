@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop by Pet - Tail Waggers</title>
+    <link rel="icon" type="image/png" href="images/heading.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .filter-sidebar {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            height: fit-content;
+        }
+        .filter-sidebar h5 {
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .product-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2) !important;
+        }
+        .sorting-options select {
+            width: 200px;
+        }
+        .pagination .page-link {
+            color: #007bff;
+        }
+        .pagination .page-link:hover {
+            background-color: #007bff;
+            color: white;
+        }
+        .quantity-input {
+            width: 80px;
+        }
+        .dashboard-card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .cart-btn {
+            position: relative;
+        }
+        .cart-btn .badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+        }
+        @media (max-width: 768px) {
+            .filter-sidebar {
+                margin-bottom: 20px;
+            }
+        }
+        
+        /* Notification styles */
+        #notificationArea {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+        }
+        
+        .alert {
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid;
+            animation: slideIn 0.3s ease-out forwards;
+        }
+        
+        .alert-success {
+            border-left-color: #28a745;
+        }
+        
+        .alert-danger {
+            border-left-color: #dc3545;
+        }
+        
+        .alert-warning {
+            border-left-color: #ffc107;
+        }
+        
+        .alert-info {
+            border-left-color: #17a2b8;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .alert.fade.show {
+            opacity: 1;
+        }
+        
+        .alert.fade {
+            transition: opacity 0.3s linear;
+        }
+        
+        /* Navigation styles */
+        :root {
+            --primary-color: #ff7e2e;
+            --secondary-color: #4a9d5c;
+            --dark-color: #333333;
+            --light-color: #f8f9fa;
+            --accent-color: #6547ff;
+            --bg-gradient: linear-gradient(135deg, #f9f9f9 0%, #f0f0f0 100%);
+            --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #333 0%, #222 100%);
+            padding: 0.5rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+        }
+        
+        .brand-text {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: white;
+            margin-left: 12px;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-link {
+            color: #e0e0e0 !important;
+            font-weight: 500;
+            padding: 0.8rem 1.2rem !important;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-link i {
+            font-size: 1.1rem;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary-color);
+            color: white !important;
+        }
+        
+        /* Button Styles */
+        .btn-outline-success {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-success:hover {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background: linear-gradient(135deg, #333 0%, #222 100%);
+            padding: 30px 0 20px; /* Reduced top padding from 70px to 30px */
+            position: relative;
+            margin-top: 0; /* Changed from 80px to remove the white space */
+        }
+        
+        .footer:before {
+            display: none; /* Hide the default wave to prevent visual conflicts with our transition */
+        }
+        
+        .footer-title {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .footer-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--primary-color);
+        }
+        
+        .footer p {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .footer-link {
+            display: block;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .footer-link:before {
+            content: '\f054';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 12px;
+            color: var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+        
+        .footer-link:hover {
+            padding-left: 25px;
+        }
+        
+        .footer-link:hover:before {
+            transform: translateX(5px);
+        }
+        
+        .animated-link {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .animated-link:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+        
+        .animated-link:hover:after {
+            width: 100%;
+        }
+        
+        .footer-logo {
+            width: 120px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+        
+        .footer-select {
+            background: rgba(255, 255, 255, 0.05);
+            margin-right: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 30px;
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 99;
+            display: none;
+            transition: all 0.3s ease;
+        }
+        
+        .back-to-top a {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .back-to-top a:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .back-to-top i {
+            font-size: 24px;
+        }
+        
+        .animated-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .animated-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+        <symbol id="home" viewBox="0 0 16 16">
+            <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/>
+        </symbol>
+        <symbol id="speedometer2" viewBox="0 0 16 16">
+            <path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4zM3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707zM2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10zm9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5zm.754-4.246a.389.389 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.389.389 0 0 0-.029-.518z"/>
+            <path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A7.988 7.988 0 0 1 0 10zm8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3z"/>
+        </symbol>
+        <symbol id="grid" viewBox="0 0 16 16">
+            <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3z"/>
+        </symbol>
+    </svg>
+
+    <header>
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">
+                    <img src="images/heading.png" alt="Tail Waggers Logo" width="100" height="80">
+                    <span class="brand-text">Tail Waggers</span>
+                </a>
+                
+                <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" href="index.html">
+                                <i class="bi bi-house-fill"></i>
+                                Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="about.html">
+                                <i class="bi bi-info-circle-fill"></i>
+                                About Us
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#contact">
+                                <i class="bi bi-envelope-fill"></i>
+                                Contact
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="shop-by-pet.html">
+                                <i class="bi bi-shop"></i>
+                                Shop by Pet
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="pet-essence.html">
+                                <i class="bi bi-droplet-fill"></i>
+                                PetEssence
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="user.html">
+                                <i class="bi bi-person-circle"></i>
+                                User
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="px-3 py-2 border-bottom mb-3 bg-light">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center">
+                <form class="col-12 col-lg-6 mb-2 mb-lg-0 me-lg-auto" role="search" id="searchForm">
+                    <div class="input-group">
+                        <input type="search" class="form-control" placeholder="Search Pets & Products..." aria-label="Search" id="searchInput">
+                        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+                        <button class="btn btn-outline-secondary" type="button" id="clearSearchBtn"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                </form>
+                <div class="text-end auth-buttons">
+                    <!-- Auth buttons will be dynamically populated by JavaScript -->
+                </div>
+            </div>
+            <div id="suggestions" class="suggestions"></div>
+        </div>
+    </header>
+
+    <section class="dashboard py-5" id="dashboard">
+        <div class="container">
+            <h2 class="section-title text-center fw-bold mb-4">Your Pet Shopping Dashboard</h2>
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-5">
+                    <div class="dashboard-card position-relative overflow-hidden">
+                        <div class="card-icon bg-primary text-white rounded-circle position-absolute d-flex align-items-center justify-content-center">
+                            <i class="bi bi-cart3"></i>
+                        </div>
+                        <div class="card-content ms-5">
+                            <h5 class="fw-bold mb-3">Cart Summary</h5>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Items in Cart:</span>
+                                <span class="fw-bold text-primary" id="cartCount">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="text-muted">Total:</span>
+                                <span class="fw-bold text-primary">Rs.<span id="cartTotal">0.00</span></span>
+                            </div>
+                            <a href="cart.html" class="btn btn-primary w-100 mt-2" id="viewCartBtn">
+                                <i class="bi bi-bag-check me-2"></i>View Cart
+                            </a>
+                        </div>
+                        <div class="card-decoration position-absolute"></div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="dashboard-card position-relative overflow-hidden">
+                        <div class="card-icon bg-danger text-white rounded-circle position-absolute d-flex align-items-center justify-content-center">
+                            <i class="bi bi-heart-fill"></i>
+                        </div>
+                        <div class="card-content ms-5">
+                            <h5 class="fw-bold mb-3">Wishlist</h5>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Saved Items:</span>
+                                <span class="fw-bold text-danger" id="wishlistCount">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="text-muted">Quick Add:</span>
+                                <span class="badge bg-danger rounded-pill" id="quickAddBadge">1-Click</span>
+                            </div>
+                            <a href="user.html#wishlist" class="btn btn-outline-danger w-100 mt-2" id="viewWishlistBtn">
+                                <i class="bi bi-heart me-2"></i>View Wishlist
+                            </a>
+                        </div>
+                        <div class="card-decoration position-absolute"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="shop-by-pet py-5 bg-light">
+        <div class="container">
+            <h2 class="section-title text-center fw-bold mb-5">Shop by Pet</h2>
+            
+            <!-- Pet Category Navigation -->
+            <div class="pet-categories mb-5">
+                <div class="row justify-content-center g-4">
+                    <div class="col-lg-2 col-md-3 col-sm-6">
+                        <div class="pet-category-card shadow-sm text-center p-3 rounded bg-white" data-pet="dog">
+                            <div class="pet-icon bg-primary bg-opacity-10 text-primary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center">
+                                <i class="bi bi-reddit"></i>
+                            </div>
+                            <h5 class="mb-0">Dogs</h5>
+                            <div class="form-check d-flex justify-content-center mt-2">
+                            <input class="form-check-input" type="checkbox" value="dog" id="filterDog" onchange="filterProducts()">
+                                <label class="form-check-label ms-2" for="filterDog">Filter</label>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-3 col-sm-6">
+                        <div class="pet-category-card shadow-sm text-center p-3 rounded bg-white" data-pet="cat">
+                            <div class="pet-icon bg-warning bg-opacity-10 text-warning rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center">
+                                <i class="bi bi-emoji-smile"></i>
+                            </div>
+                            <h5 class="mb-0">Cats</h5>
+                            <div class="form-check d-flex justify-content-center mt-2">
+                            <input class="form-check-input" type="checkbox" value="cat" id="filterCat" onchange="filterProducts()">
+                                <label class="form-check-label ms-2" for="filterCat">Filter</label>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-3 col-sm-6">
+                        <div class="pet-category-card shadow-sm text-center p-3 rounded bg-white" data-pet="bird">
+                            <div class="pet-icon bg-danger bg-opacity-10 text-danger rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center">
+                                <i class="bi bi-twitter"></i>
+                            </div>
+                            <h5 class="mb-0">Birds</h5>
+                            <div class="form-check d-flex justify-content-center mt-2">
+                            <input class="form-check-input" type="checkbox" value="bird" id="filterBird" onchange="filterProducts()">
+                                <label class="form-check-label ms-2" for="filterBird">Filter</label>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-3 col-sm-6">
+                        <div class="pet-category-card shadow-sm text-center p-3 rounded bg-white" data-pet="fish">
+                            <div class="pet-icon bg-info bg-opacity-10 text-info rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center">
+                                <i class="bi bi-droplet-fill"></i>
+                            </div>
+                            <h5 class="mb-0">Fish</h5>
+                            <div class="form-check d-flex justify-content-center mt-2">
+                            <input class="form-check-input" type="checkbox" value="fish" id="filterFish" onchange="filterProducts()">
+                                <label class="form-check-label ms-2" for="filterFish">Filter</label>
+                        </div>
+                        </div>
+                    </div>
+                    <!-- Reptiles and Small Pets categories removed -->
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-3 col-md-4">
+                    <div class="filter-sidebar rounded-3 shadow-sm sticky-top" style="top: 20px; z-index: 100;">
+                        <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-funnel me-2 text-primary"></i>Filters</h5>
+                        
+                        <div class="filter-section mb-4">
+                            <h6 class="fw-bold">Pet Type</h6>
+                            <div class="form-check d-flex align-items-center mb-2">
+                                <input class="form-check-input" type="checkbox" value="dog" id="sidebarFilterDog" onchange="syncFilters(this, 'filterDog')">
+                                <label class="form-check-label ms-2" for="sidebarFilterDog">
+                                    <i class="bi bi-reddit text-primary me-1"></i> Dogs
+                                </label>
+                            </div>
+                            <div class="form-check d-flex align-items-center mb-2">
+                                <input class="form-check-input" type="checkbox" value="cat" id="sidebarFilterCat" onchange="syncFilters(this, 'filterCat')">
+                                <label class="form-check-label ms-2" for="sidebarFilterCat">
+                                    <i class="bi bi-emoji-smile text-warning me-1"></i> Cats
+                                </label>
+                            </div>
+                            <div class="form-check d-flex align-items-center mb-2">
+                                <input class="form-check-input" type="checkbox" value="bird" id="sidebarFilterBird" onchange="syncFilters(this, 'filterBird')">
+                                <label class="form-check-label ms-2" for="sidebarFilterBird">
+                                    <i class="bi bi-twitter text-danger me-1"></i> Birds
+                                </label>
+                            </div>
+                            <div class="form-check d-flex align-items-center mb-2">
+                                <input class="form-check-input" type="checkbox" value="fish" id="sidebarFilterFish" onchange="syncFilters(this, 'filterFish')">
+                                <label class="form-check-label ms-2" for="sidebarFilterFish">
+                                    <i class="bi bi-droplet-fill text-info me-1"></i> Fish
+                                </label>
+                            </div>
+                            <!-- Reptiles and Small Pets options removed -->
+                        </div>
+                        
+                        <div class="filter-section mb-4">
+                            <h6 class="fw-bold">Price Range</h6>
+                            <div class="price-slider">
+                        <input type="range" class="form-range" min="0" max="1500" value="1500" id="priceRange" oninput="filterProducts()">
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <span class="badge bg-secondary">Rs.0</span>
+                                    <span class="price-display">Rs.<span id="priceValue">1500</span></span>
+                                    <span class="badge bg-secondary">Rs.1500</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="filter-section">
+                            <button class="btn btn-primary w-100 mb-2" onclick="filterProducts()">
+                                <i class="bi bi-filter-square me-2"></i>Apply Filters
+                            </button>
+                            <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+                                <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-9 col-md-8">
+                    <div class="products-header bg-white p-3 rounded-3 shadow-sm mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center">
+                            <div class="mb-2 mb-md-0">
+                                <h5 class="mb-0 d-inline-block me-2">Pet Collection</h5>
+                                <span class="badge bg-primary rounded-pill" id="productCount">12</span>
+                            </div>
+                            <div class="d-flex align-items-center sorting-options">
+                                <label class="me-2 text-muted d-none d-sm-inline">Sort:</label>
+                            <select class="form-select" id="sortOptions" onchange="sortProducts()">
+                                    <option value="name-asc">Name (A-Z)</option>
+                                    <option value="name-desc">Name (Z-A)</option>
+                                    <option value="price-asc">Price (Low to High)</option>
+                                    <option value="price-desc">Price (High to Low)</option>
+                            </select>
+                        </div>
+                    </div>
+                    </div>
+                    
+                    <!-- No Results Message -->
+                    <div id="noResultsMessage" class="alert alert-info text-center my-3" style="display: none;">
+                        <i class="bi bi-search me-2"></i> No pets found matching your search criteria. 
+                        <button class="btn btn-link" onclick="resetFilters()">Reset Filters</button>
+                    </div>
+                    
+                    <div class="row row-cols-1 row-cols-md-3 g-4" id="productList">
+                        <!-- LABRADOR RETRIEVER -->
+                        <div class="col" data-pet="dog" data-price="1000">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-primary text-white px-3 py-1 m-2 rounded-pill">Dog</div>
+                                <img src="petimage/LabradorRetrieverDog.jpg" class="product-img w-100" alt="Labrador Retriever" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Labrador Retriever</h5>
+                                    <p class="card-text text-muted mb-3">Friendly, energetic, and perfect for families. Available in black, yellow, and chocolate, they're loyal, love outdoor activities, and are easy to train.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.1000.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-rulers me-1"></i> 55–75 lbs</span>
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-clock me-1"></i> 10–12 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-activity me-1"></i> High Energy</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Labrador Retriever', 1000, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Labrador Retriever', 1000, 'petimage/LabradorRetrieverDog.jpg')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- GOLDEN RETRIEVER -->
+                        <div class="col" data-pet="dog" data-price="1200">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-primary text-white px-3 py-1 m-2 rounded-pill">Dog</div>
+                                <img src="petimage/GoldenRetriverDog.jpg" class="product-img w-100" alt="Golden Retriever" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Golden Retriever</h5>
+                                    <p class="card-text text-muted mb-3">Loyal, intelligent, and gentle. Ideal for active families, they excel in obedience, are great with kids, and love swimming.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.1200.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-rulers me-1"></i> 55–75 lbs</span>
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-clock me-1"></i> 10–12 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-activity me-1"></i> High Energy</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Golden Retriever', 1200, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Golden Retriever', 1200, 'petimage/GoldenRetriverDog.jpg')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- PUG DOG -->
+                        <div class="col" data-pet="dog" data-price="800">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-primary text-white px-3 py-1 m-2 rounded-pill">Dog</div>
+                                <img src="petimage/PugDog.jpg" class="product-img w-100" alt="Pug" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Pug</h5>
+                                    <p class="card-text text-muted mb-3">Charming, playful, and low-maintenance with a distinctive face. Great for apartments, they're affectionate, social, and love cuddling.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.800.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-rulers me-1"></i> 14–18 lbs</span>
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-clock me-1"></i> 12–15 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-activity me-1"></i> Low Energy</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Pug', 800, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Pug', 800, 'petimage/PugDog.jpg')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- PERSIAN CAT -->
+                        <div class="col" data-pet="cat" data-price="1500">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-warning text-white px-3 py-1 m-2 rounded-pill">Cat</div>
+                                <img src="petimage/PersianCat.jpg" class="product-img w-100" alt="Persian Cat" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Persian Cat</h5>
+                                    <p class="card-text text-muted mb-3">Elegant long-haired feline with a sweet, gentle temperament. Known for their luxurious coats and calm, docile nature.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.1500.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-rulers me-1"></i> 7–12 lbs</span>
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-clock me-1"></i> 12–17 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark feature-tag"><i class="bi bi-activity me-1"></i> Low Energy</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Persian Cat', 1500, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Persian Cat', 1500, 'petimage/PersianCat.jpg')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- SIAMESE CAT -->
+                        <div class="col" data-pet="cat" data-price="1300">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-warning text-white px-3 py-1 m-2 rounded-pill">Cat</div>
+                                <img src="petimage/SiameseCat.jpg" class="product-img w-100" alt="Siamese Cat" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Siamese Cat</h5>
+                                    <p class="card-text text-muted mb-3">Vocal and social cats with striking blue eyes and distinctive color points. Known for their intelligence and affectionate nature.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.1300.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 8–10 lbs</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 15–20 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-activity me-1"></i> High Energy</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Siamese Cat', 1300, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Siamese Cat', 1300, 'petimage/SiameseCat.jpg')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- LOVE BIRD -->
+                        <div class="col" data-pet="bird" data-price="600">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-danger text-white px-3 py-1 m-2 rounded-pill">Bird</div>
+                                <img src="petimage/Lovebird.avif" class="product-img w-100" alt="Lovebird" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Lovebird</h5>
+                                    <p class="card-text text-muted mb-3">Small, colorful parrots known for their strong pair bonds. Playful and affectionate with vibrant plumage in various color mutations.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.600.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 50-60g</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 10-15 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-activity me-1"></i> Medium Energy</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Lovebird', 600, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Lovebird', 600, 'petimage/Lovebird.avif')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- CANARY BIRD -->
+                        <div class="col" data-pet="bird" data-price="450">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-danger text-white px-3 py-1 m-2 rounded-pill">Bird</div>
+                                <img src="petimage/CanaryBird.avif" class="product-img w-100" alt="Canary Bird" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Canary Bird</h5>
+                                    <p class="card-text text-muted mb-3">Known for their beautiful singing and bright yellow plumage. Easy to care for and a joy to listen to.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.450.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 15-20g</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 10-15 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-activity me-1"></i> Medium Energy</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Canary Bird', 450, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Canary Bird', 450, 'petimage/CanaryBird.avif')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- ANGELFISH -->
+                        <div class="col" data-pet="fish" data-price="350">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-info text-white px-3 py-1 m-2 rounded-pill">Fish</div>
+                                <img src="petimage/Angelfish.avif" class="product-img w-100" alt="Angelfish" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Angelfish</h5>
+                                    <p class="card-text text-muted mb-3">Graceful freshwater fish with distinctive triangular shape and elegant finnage. Beautiful vertical stripes and peaceful temperament.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.350.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 6 inches</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 10-12 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-droplet me-1"></i> Freshwater</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Angelfish', 350, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Angelfish', 350, 'petimage/Angelfish.avif')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- GUPPY FISH -->
+                        <div class="col" data-pet="fish" data-price="200">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-info text-white px-3 py-1 m-2 rounded-pill">Fish</div>
+                                <img src="petimage/GuppyFish.avif" class="product-img w-100" alt="Guppy Fish" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Guppy Fish</h5>
+                                    <p class="card-text text-muted mb-3">Colorful, hardy freshwater fish perfect for beginners. Males display vibrant colors and patterns with flowing tails.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.200.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 2 inches</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 2-3 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-droplet me-1"></i> Freshwater</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Guppy Fish', 200, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Guppy Fish', 200, 'petimage/GuppyFish.avif')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- PITBULL DOG -->
+                        <div class="col" data-pet="dog" data-price="950">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-primary text-white px-3 py-1 m-2 rounded-pill">Dog</div>
+                                <img src="petimage/PitBullDog.jpg" class="product-img w-100" alt="Pit Bull" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Pit Bull</h5>
+                                    <p class="card-text text-muted mb-3">Strong, loyal, and intelligent dogs with a playful disposition. With proper training, they're gentle and affectionate family companions.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.950.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 30-60 lbs</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 12-16 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-activity me-1"></i> High Energy</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Pit Bull', 950, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Pit Bull', 950, 'petimage/PitBullDog.jpg')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- DALMATIAN DOG -->
+                        <div class="col" data-pet="dog" data-price="1100">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-primary text-white px-3 py-1 m-2 rounded-pill">Dog</div>
+                                <img src="petimage/DalmatianDog.jpg" class="product-img w-100" alt="Dalmatian" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Dalmatian</h5>
+                                    <p class="card-text text-muted mb-3">Distinctive spotted dogs with athletic builds and playful personalities. Intelligent, energetic, and make wonderful running companions.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.1100.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 45-70 lbs</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 10-13 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-activity me-1"></i> High Energy</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Dalmatian', 1100, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Dalmatian', 1100, 'petimage/DalmatianDog.jpg')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- RAGDOLL CAT -->
+                        <div class="col" data-pet="cat" data-price="1400">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-warning text-white px-3 py-1 m-2 rounded-pill">Cat</div>
+                                <img src="petimage/RagdollCat.jpg" class="product-img w-100" alt="Ragdoll Cat" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Ragdoll Cat</h5>
+                                    <p class="card-text text-muted mb-3">Large, gentle cats with striking blue eyes and semi-long fur. Known for going limp when held, they're affectionate and docile companions.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.1400.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 10–20 lbs</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 12–17 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-activity me-1"></i> Low Energy</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Ragdoll Cat', 1400, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Ragdoll Cat', 1400, 'petimage/RagdollCat.jpg')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- PLATY FISH -->
+                        <div class="col" data-pet="fish" data-price="180">
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-info text-white px-3 py-1 m-2 rounded-pill">Fish</div>
+                                <img src="petimage/PlatyFish.avif" class="product-img w-100" alt="Platy Fish" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold mb-1">Platy Fish</h5>
+                                    <p class="card-text text-muted mb-3">Peaceful, colorful freshwater fish available in various patterns. Hardy, easy to care for, and ideal for community tanks.</p>
+                                    <div class="product-price d-flex align-items-center mb-3 mt-auto">
+                                        <span class="price-tag fw-bold fs-5">Rs.180.00</span>
+                                        <span class="badge bg-success ms-2">Available</span>
+                                    </div>
+                                    <div class="product-features mb-3">
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-rulers me-1"></i> 2-3 inches</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-clock me-1"></i> 3-4 years</span>
+                                        <span class="badge rounded-pill bg-light text-dark"><i class="bi bi-droplet me-1"></i> Freshwater</span>
+                                    </div>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary flex-grow-1 me-2" onclick="addToCart('Platy Fish', 180, this)">
+                                            <i class="bi bi-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                        <button class="btn btn-outline-danger wishlist-btn" onclick="addToWishlist('Platy Fish', 180, 'petimage/PlatyFish.avif')">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- ... existing code ... -->
+                    </div>
+                    
+                    <nav aria-label="Page navigation" class="my-4">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true" id="prevPageBtn">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item active"><a class="page-link" href="#" onclick="changePage(1)">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#" onclick="changePage(2)">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#" onclick="changePage(3)">3</a></li>
+                            <li class="page-item">
+                                <a class="page-link" href="#" id="nextPageBtn">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Beautiful SVG Transition between Shop by Pet and Contact section -->
+    <div class="section-transition position-relative" style="height: 180px; overflow: hidden; margin-top: -1px; margin-bottom: -1px;">
+        <!-- Gradient background transition from light to dark -->
+        <div class="position-absolute w-100 h-100" style="background: linear-gradient(to bottom, #f5f7fa 0%, #6547FF 100%);"></div>
+        
+        <!-- Pet silhouette SVG pattern -->
+        <div class="position-absolute w-100 h-100" style="top: 0; left: 0; opacity: 0.05; overflow: hidden;">
+            <!-- Pet silhouettes -->
+            <i class="bi bi-github position-absolute" style="font-size: 42px; color: white; top: 15%; left: 8%; transform: rotate(15deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 36px; color: white; top: 40%; left: 22%; transform: rotate(-10deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 48px; color: white; top: 25%; left: 35%; transform: rotate(5deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 38px; color: white; top: 45%; left: 52%; transform: rotate(20deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 44px; color: white; top: 20%; left: 68%; transform: rotate(-8deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 40px; color: white; top: 50%; left: 85%; transform: rotate(12deg);"></i>
+        </div>
+        
+        <!-- Zigzag wave pattern -->
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position: absolute; bottom: 0; width: 100%; height: 60px; z-index: 1;">
+            <path d="M0,0 L48,20 L96,5 L144,25 L192,10 L240,30 L288,15 L336,35 L384,20 L432,40 L480,25 L528,45 L576,30 L624,50 L672,35 L720,55 L768,40 L816,60 L864,45 L912,65 L960,50 L1008,70 L1056,55 L1104,75 L1152,60 L1200,80 L1248,65 L1296,85 L1344,70 L1392,90 L1440,75 L1440,120 L0,120 Z" fill="#6547FF"></path>
+        </svg>
+        
+        <!-- Overlapping curved wave -->
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="position: absolute; bottom: 0; width: 100%; height: 80px; z-index: 2;">
+            <path d="M0,60 C240,100 480,0 720,60 C960,120 1200,20 1440,80 L1440,80 L0,80 Z" fill="#6547FF" opacity="0.6"></path>
+        </svg>
+        
+        <!-- Moving dots effect -->
+        <div class="position-absolute rounded-circle" style="width: 10px; height: 10px; background-color: rgba(255, 126, 46, 0.6); top: 20%; left: 15%; box-shadow: 0 0 10px rgba(255, 126, 46, 0.4); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 8px; height: 8px; background-color: rgba(255, 126, 46, 0.5); top: 35%; left: 30%; box-shadow: 0 0 8px rgba(255, 126, 46, 0.3); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 12px; height: 12px; background-color: rgba(255, 126, 46, 0.7); top: 25%; left: 50%; box-shadow: 0 0 12px rgba(255, 126, 46, 0.5); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 6px; height: 6px; background-color: rgba(255, 126, 46, 0.4); top: 40%; left: 75%; box-shadow: 0 0 6px rgba(255, 126, 46, 0.2); z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 9px; height: 9px; background-color: rgba(255, 126, 46, 0.6); top: 30%; left: 90%; box-shadow: 0 0 9px rgba(255, 126, 46, 0.4); z-index: 3;"></div>
+        
+        <!-- Pet-related icons -->
+        <div class="position-absolute" style="top: 25%; left: 10%; z-index: 3;">
+            <i class="bi bi-heart" style="font-size: 26px; color: rgba(255, 255, 255, 0.6); transform: rotate(-10deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 45%; left: 25%; z-index: 3;">
+            <i class="bi bi-balloon-heart" style="font-size: 24px; color: rgba(255, 255, 255, 0.5); transform: rotate(15deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 20%; left: 45%; z-index: 3;">
+            <i class="bi bi-house-heart" style="font-size: 28px; color: rgba(255, 255, 255, 0.7); transform: rotate(-5deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 50%; left: 65%; z-index: 3;">
+            <i class="bi bi-shield-check" style="font-size: 22px; color: rgba(255, 255, 255, 0.6); transform: rotate(10deg);"></i>
+        </div>
+        <div class="position-absolute" style="top: 35%; left: 85%; z-index: 3;">
+            <i class="bi bi-award" style="font-size: 26px; color: rgba(255, 255, 255, 0.5); transform: rotate(-15deg);"></i>
+        </div>
+        
+        <!-- Decorative geometric elements -->
+        <div class="position-absolute" style="width: 30px; height: 30px; border: 2px solid rgba(255, 255, 255, 0.3); transform: rotate(45deg); top: 20%; left: 40%; z-index: 3;"></div>
+        <div class="position-absolute" style="width: 20px; height: 20px; border: 2px solid rgba(255, 255, 255, 0.2); transform: rotate(45deg); top: 40%; left: 70%; z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 35px; height: 35px; border: 2px solid rgba(255, 255, 255, 0.3); top: 30%; left: 20%; z-index: 3;"></div>
+        <div class="position-absolute rounded-circle" style="width: 25px; height: 25px; border: 2px solid rgba(255, 255, 255, 0.2); top: 50%; left: 60%; z-index: 3;"></div>
+    </div>
+
+    <section class="contact py-5" id="contact" style="background: linear-gradient(135deg, #6547FF, #9C7CF6); color: white; position: relative; overflow: hidden;">
+        <!-- Decorative pet silhouettes -->
+        <div class="position-absolute" style="right: 5%; top: 15%; opacity: 0.1; transform: rotate(15deg);">
+            <i class="bi bi-reddit" style="font-size: 8rem;"></i>
+        </div>
+        <div class="position-absolute" style="left: 5%; bottom: 10%; opacity: 0.1; transform: rotate(-10deg);">
+            <i class="bi bi-twitter" style="font-size: 8rem;"></i>
+        </div>
+        
+        <div class="container position-relative">
+            <div class="text-center mb-5">
+                <h2 class="display-4 fw-bold">Let's Talk About Your Pets</h2>
+                <p class="lead">Have questions about our products or need help choosing the perfect one for your pet?</p>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                        <div class="row g-0">
+                            <div class="col-md-5 bg-dark d-none d-md-block">
+                                <div class="h-100 p-4 text-white d-flex flex-column justify-content-between" style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('images/pet-collage.jpg') center/cover no-repeat;">
+                                    <div>
+                                        <h3 class="mb-4 border-bottom pb-2">Contact Information</h3>
+                                        <div class="mb-4">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="rounded-circle bg-white p-2 me-3">
+                                                    <i class="bi bi-geo-alt text-primary"></i>
+                                                </div>
+                                                <div>Imadol, Lalitpur, Nepal</div>
+                                            </div>
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="rounded-circle bg-white p-2 me-3">
+                                                    <i class="bi bi-telephone text-primary"></i>
+                                                </div>
+                                                <div>+977 9843095670</div>
+                                            </div>
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="rounded-circle bg-white p-2 me-3">
+                                                    <i class="bi bi-envelope text-primary"></i>
+                                                </div>
+                                                <div>filesfooty@gmail.com</div>
+                                            </div>
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="rounded-circle bg-white p-2 me-3">
+                                                    <i class="bi bi-clock text-primary"></i>
+                                                </div>
+                                                <div>Mon-Sat: 9:00 AM - 6:00 PM</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-3">Connect With Us</h5>
+                                        <div class="d-flex gap-2">
+                                            <a href="https://www.facebook.com/profile.php?id=100093013092622" class="btn btn-outline-light rounded-circle" target="_blank">
+                                                <i class="bi bi-facebook"></i>
+                                            </a>
+                                            <a href="#" class="btn btn-outline-light rounded-circle">
+                                                <i class="bi bi-instagram"></i>
+                                            </a>
+                                            <a href="#" class="btn btn-outline-light rounded-circle">
+                                                <i class="bi bi-twitter"></i>
+                                            </a>
+                                            <a href="https://www.youtube.com/@footy--files" class="btn btn-outline-light rounded-circle" target="_blank">
+                                                <i class="bi bi-youtube"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="card-body p-4 p-lg-5">
+                                    <h3 class="card-title text-center text-primary mb-4">Send Us a Message</h3>
+            <form id="contactForm" class="contact-form" onsubmit="return false;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <input type="text" class="form-control border-0 bg-light" id="floatingName" name="name" placeholder="Your Name" required>
+                                                    <label for="floatingName">Your Name</label>
+                                                </div>
+                    </div>
+                    <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <input type="email" class="form-control border-0 bg-light" id="floatingEmail" name="email" placeholder="Your Email" required>
+                                                    <label for="floatingEmail">Your Email</label>
+                    </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <input type="tel" class="form-control border-0 bg-light" id="floatingPhone" name="phone" placeholder="Your Phone" pattern="[0-9]{10}">
+                                                    <label for="floatingPhone">Your Phone (Optional)</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    <select class="form-select border-0 bg-light" id="floatingPet" name="subject">
+                                                        <option selected disabled value="">Select</option>
+                                                        <option value="dog">Dog</option>
+                                                        <option value="cat">Cat</option>
+                                                        <option value="bird">Bird</option>
+                                                        <option value="fish">Fish</option>
+                                                        <option value="other">Other</option>
+                                                    </select>
+                                                    <label for="floatingPet">Your Pet Type</label>
+                                                </div>
+                    </div>
+                    <div class="col-12">
+                                                <div class="form-floating">
+                                                    <textarea class="form-control border-0 bg-light" placeholder="Your Message" id="floatingMessage" name="message" style="height: 150px" required></textarea>
+                                                    <label for="floatingMessage">Your Message</label>
+                    </div>
+                                            </div>
+                                            <div class="col-12 mt-4">
+                                                <div class="d-grid">
+                                                    <button type="button" id="sendMessageBtn" class="btn btn-primary btn-lg py-3">
+                                                        <i class="bi bi-send-fill me-2"></i>Send Message
+                                                    </button>
+                                                </div>
+                                                <div class="text-center mt-3 text-muted small">
+                                                    <i class="bi bi-shield-check me-1"></i>Your information is protected by our privacy policy
+                                                </div>
+                    </div>
+                </div>
+            </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Form Submission Script -->
+    <script>
+        // Use a unique submission ID to prevent duplicates
+        const shopByPetSubmissionId = Date.now() + '-' + Math.random().toString(36).substring(2, 15);
+        let hasSubmitted = false;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get the send message button
+            const sendMessageBtn = document.getElementById('sendMessageBtn');
+            const contactForm = document.getElementById('contactForm');
+            const nameInput = document.getElementById('floatingName');
+            const emailInput = document.getElementById('floatingEmail');
+            const phoneInput = document.getElementById('floatingPhone');
+            const messageInput = document.getElementById('floatingMessage');
+            
+            // Auto-fill form with user data if available
+            autoFillFormWithUserData();
+            
+            // Function to auto-fill form fields with user data
+            function autoFillFormWithUserData() {
+                try {
+                    const storedUserData = localStorage.getItem('user');
+                    if (storedUserData) {
+                        const userData = JSON.parse(storedUserData);
+                        console.log('Auto-filling form with user data:', userData);
+                        
+                        // Fill in the form fields with user data if they exist
+                        if (userData.name && nameInput) nameInput.value = userData.name;
+                        if (userData.email && emailInput) emailInput.value = userData.email;
+                        if (userData.phone && phoneInput) phoneInput.value = userData.phone;
+                    }
+                } catch (error) {
+                    console.error('Error auto-filling form with user data:', error);
+                }
+            }
+            
+            if (sendMessageBtn) {
+                // Add click event listener to the button
+                sendMessageBtn.addEventListener('click', function() {
+                    // Validate the form
+                    
+                    // Check required fields
+                    if (!nameInput.value || !emailInput.value || !messageInput.value) {
+                        alert('Please fill out all required fields (name, email, message)');
+                        return;
+                    }
+                    
+                    // Prevent multiple submissions
+                    if (hasSubmitted) {
+                        console.log('Form has already been submitted');
+                        alert('Your message has already been sent. Thank you!');
+                        return;
+                    }
+                    
+                    // Set the flag to indicate submission has happened
+                    hasSubmitted = true;
+                    
+                    // Disable the button
+                    sendMessageBtn.disabled = true;
+                    const originalButtonText = sendMessageBtn.innerHTML;
+                    sendMessageBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Sending...';
+                    
+                    // Get form data
+                    const formData = {
+                        name: nameInput.value,
+                        email: emailInput.value,
+                        phone: phoneInput.value,
+                        subject: document.getElementById('floatingPet').value || 'Pet Inquiry',
+                        message: messageInput.value,
+                        submissionId: shopByPetSubmissionId // Include the unique submission ID
+                    };
+                    
+                    // Use XMLHttpRequest instead of fetch to ensure only one request is sent
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', '/contact/submit', true);
+                    xhr.setRequestHeader('Content-Type', 'application/json');
+                    
+                    xhr.onload = function() {
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            try {
+                                const data = JSON.parse(xhr.responseText);
+                                if (data.success) {
+                                    // Show success message
+                                    alert(data.message || 'Your message has been sent successfully!');
+                                    
+                                    // Reset form
+                                    contactForm.reset();
+                                    // Re-fill with user data after reset
+                                    autoFillFormWithUserData();
+                                } else {
+                                    // Show error message
+                                    alert(data.message || 'There was an error sending your message. Please try again.');
+                                }
+                            } catch (e) {
+                                console.error('Error parsing response:', e);
+                                alert('There was an error processing the server response.');
+                            }
+                        } else {
+                            console.error('Server returned error status:', xhr.status);
+                            alert('There was an error sending your message. Please try again.');
+                        }
+                        
+                        // Reset button state but keep hasSubmitted flag true
+                        sendMessageBtn.disabled = false;
+                        sendMessageBtn.innerHTML = originalButtonText;
+                    };
+                    
+                    xhr.onerror = function() {
+                        console.error('Request failed');
+                        alert('There was a network error. Please try again later.');
+                        
+                        // Reset button state but keep hasSubmitted flag true
+                        sendMessageBtn.disabled = false;
+                        sendMessageBtn.innerHTML = originalButtonText;
+                    };
+                    
+                    // Send the request
+                    xhr.send(JSON.stringify(formData));
+                });
+            }
+        });
+    </script>
+
+    <!-- Paw print transition between contact and footer -->
+    <div class="paw-transition position-relative" style="height: 150px; overflow: hidden; margin-bottom: 0;">
+        <!-- Purple background with gradient that transitions to the footer color -->
+        <div class="position-absolute w-100 h-100" style="background: linear-gradient(135deg, #6547FF, #9C7CF6 70%, #333 100%);"></div>
+        
+        <!-- Dark diagonal transition area -->
+        <svg preserveAspectRatio="none" viewBox="0 0 1200 120" xmlns="http://www.w3.org/2000/svg" style="position: absolute; bottom: 0; width: 100%; height: 75px;">
+            <path d="M0,0 L1200,0 L1200,120 L0,60 Z" fill="#222"></path>
+        </svg>
+        
+        <!-- Paw print overlay -->
+        <div class="position-absolute w-100 h-100" style="top: 0; left: 0; opacity: 0.1; overflow: hidden;">
+            <!-- Paw prints using Bootstrap icons -->
+            <i class="bi bi-github position-absolute" style="font-size: 28px; color: white; top: 20%; left: 10%; transform: rotate(30deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 20px; color: white; top: 50%; left: 20%; transform: rotate(-15deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 32px; color: white; top: 15%; left: 30%; transform: rotate(10deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 24px; color: white; top: 40%; left: 45%; transform: rotate(20deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 28px; color: white; top: 20%; left: 60%; transform: rotate(-20deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 22px; color: white; top: 55%; left: 70%; transform: rotate(15deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 30px; color: white; top: 25%; left: 85%; transform: rotate(-10deg);"></i>
+            <i class="bi bi-github position-absolute" style="font-size: 26px; color: white; top: 45%; left: 95%; transform: rotate(25deg);"></i>
+        </div>
+        
+        <!-- Sparkles for decorative effect -->
+        <div class="position-absolute" style="width: 5px; height: 5px; background-color: white; opacity: 0.4; border-radius: 50%; top: 30%; left: 25%; box-shadow: 0 0 5px 1px white;"></div>
+        <div class="position-absolute" style="width: 4px; height: 4px; background-color: white; opacity: 0.3; border-radius: 50%; top: 45%; left: 40%; box-shadow: 0 0 4px 1px white;"></div>
+        <div class="position-absolute" style="width: 6px; height: 6px; background-color: white; opacity: 0.5; border-radius: 50%; top: 25%; left: 65%; box-shadow: 0 0 6px 1px white;"></div>
+        <div class="position-absolute" style="width: 3px; height: 3px; background-color: white; opacity: 0.4; border-radius: 50%; top: 50%; left: 80%; box-shadow: 0 0 3px 1px white;"></div>
+    </div>
+
+    <div class="back-to-top">
+        <a href="#top" class="btn animated-btn"><i class="bi bi-arrow-up-circle"></i></a>
+    </div>
+
+    <footer class="footer py-5 text-white">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <h3 class="footer-title">Our Story</h3>
+                    <p>Tail Waggers was founded in 2020 with a mission to connect pet lovers with healthy, happy pets and top-quality care products. Based in Nepal, we've grown into a trusted name in the pet industry, driven by our love for animals and commitment to customer satisfaction.</p>
+                    <a href="about.html" class="footer-link text-primary animated-link">Learn More</a>
+                </div>
+                <div class="col-md-3">
+                    <h3 class="footer-title">Shop with Us</h3>
+                    <a href="index.html#popular" class="footer-link text-primary animated-link">Popular Pets</a>
+                    <a href="index.html#rare" class="footer-link text-primary animated-link">Rare Pets</a>
+                    <a href="index.html#products" class="footer-link text-primary animated-link">Pet Products</a>
+                    <a href="#deals" class="footer-link text-primary animated-link">Special Offers</a>
+                </div>
+                <div class="col-md-3">
+                    <h3 class="footer-title">Customer Support</h3>
+                    <a href="index.html#contact" class="footer-link text-primary animated-link">Contact Us</a>
+                    <a href="faq.html" class="footer-link text-primary animated-link">FAQ</a>
+                    <a href="returns.html" class="footer-link text-primary animated-link">Returns & Refunds</a>
+                    <a href="shipping.html" class="footer-link text-primary animated-link">Shipping Info</a>
+                </div>
+                <div class="col-md-3">
+                    <h3 class="footer-title">Pet Care Tips</h3>
+                    <p>Learn how to care for your pets with our free guides on nutrition, grooming, training, and health. Visit our blog for expert advice!</p>
+                    <a href="tips.html" class="footer-link text-primary animated-link">View Tips</a>
+                </div>
+            </div>
+            <div class="footer-bottom py-3">
+                <div class="row justify-content-center">
+                    <div class="col-12 text-center mb-3">
+                        <img src="images/heading.png" alt="Tail Waggers Logo" class="footer-logo">
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <p>© 2025 Tail Waggers. All rights reserved.</p>
+                    <a href="terms.html" class="footer-link text-primary animated-link d-inline-block mx-2">Terms of Service</a> | 
+                    <a href="privacy.html" class="footer-link text-primary animated-link d-inline-block mx-2">Privacy Policy</a> | 
+                    <a href="cookies.html" class="footer-link text-primary animated-link d-inline-block mx-2">Cookie Preferences</a> | 
+                    <a href="legal.html" class="footer-link text-primary animated-link d-inline-block mx-2">Legal Notices</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Notification area for displaying messages -->
+    <div id="notificationArea" class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <!-- Add Socket.IO for real-time notifications -->
+    <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+    
+    <!-- Include client.js for consistent functionality across pages -->
+    <script src="client.js"></script>
+    <script>
+        // Initialize AppState on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded, initializing...');
+            
+            // Update dashboard when page loads
+            if (typeof AppState !== 'undefined') {
+                console.log('AppState found, initializing...');
+                
+                // Initialize AppState first
+                AppState.init();
+                
+                console.log('AppState initialized, refreshing displays');
+                
+                // Force a recalculation of cart totals
+                const { itemCount, subtotal } = AppState.getCartTotals();
+                console.log('Initial cart totals:', { itemCount, subtotal, cartLength: AppState.cart.length });
+                
+                // Update cart count in dashboard
+                const cartCount = document.getElementById('cartCount');
+                if (cartCount) {
+                    console.log('Setting initial cartCount to:', AppState.cart.length);
+                    cartCount.textContent = AppState.cart.length;
+                } else {
+                    console.error('cartCount element not found during initialization');
+                }
+                
+                // Update cart total in dashboard
+                const cartTotal = document.getElementById('cartTotal');
+                if (cartTotal) {
+                    console.log('Setting initial cartTotal to:', subtotal.toFixed(2));
+                    cartTotal.textContent = subtotal.toFixed(2);
+                } else {
+                    console.error('cartTotal element not found during initialization');
+                }
+                
+                // Update all cart badge counters
+                const cartCounters = document.querySelectorAll('.cart-count');
+                cartCounters.forEach(counter => {
+                    counter.textContent = AppState.cart.length;
+                    console.log('Updated cart counter badge during init');
+                });
+                
+                // Update wishlist count
+                const wishlistCount = document.getElementById('wishlistCount');
+                if (wishlistCount && AppState.wishlist) {
+                    wishlistCount.textContent = AppState.wishlist.length;
+                }
+                
+                // Setup wishlist button functionality
+                const viewWishlistBtn = document.getElementById('viewWishlistBtn');
+                if (viewWishlistBtn) {
+                    viewWishlistBtn.addEventListener('click', function(e) {
+                        if (AppState.wishlist.length === 0) {
+                            e.preventDefault();
+                            AppState.showNotification('Your wishlist is empty', 'info');
+                        }
+                    });
+                }
+                
+                // Setup cart button functionality
+                const viewCartBtn = document.getElementById('viewCartBtn');
+                if (viewCartBtn) {
+                    viewCartBtn.addEventListener('click', function(e) {
+                        if (AppState.cart.length === 0) {
+                            e.preventDefault();
+                            AppState.showNotification('Your cart is empty', 'info');
+                        }
+                    });
+                }
+            } else {
+                console.error('AppState not available during page initialization');
+            }
+        });
+        
+        // Back to Top Button Visibility
+        window.onscroll = function() {
+            const backToTop = document.querySelector('.back-to-top');
+            if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
+                backToTop.style.display = "block";
+            } else {
+                backToTop.style.display = "none";
+            }
+        };
+        
+        // IMPORTANT: Only define these variables if not already defined by client.js
+        // This ensures we don't override AppState functionality
+        if (typeof window.cart === 'undefined') {
+            window.cart = [];
+        }
+        if (typeof window.wishlist === 'undefined') {
+            window.wishlist = [];
+        }
+        
+        const items = [
+            "Premium Dog Food", "Interactive Cat Toys", "Comfort Dog Bed",
+            "Premium Bird Food", "Tropical Fish Food", "Cozy Cat Bed"
+        ];
+
+        function showSuggestions() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const suggestionsDiv = document.getElementById('suggestions');
+            suggestionsDiv.innerHTML = '';
+
+            if (searchTerm.length >= 1) {
+                const filteredItems = items.filter(item => 
+                    item.toLowerCase().startsWith(searchTerm)
+                ).sort();
+
+                if (filteredItems.length > 0) {
+                    filteredItems.forEach(item => {
+                        const suggestion = document.createElement('div');
+                        suggestion.className = 'suggestion-item bg-light text-dark p-2 rounded shadow-sm';
+                        suggestion.textContent = item;
+                        suggestion.onclick = () => {
+                            document.getElementById('searchInput').value = item;
+                            suggestionsDiv.innerHTML = '';
+                            filterProducts(item);
+                        };
+                        suggestionsDiv.appendChild(suggestion);
+                    });
+                } else {
+                    suggestionsDiv.innerHTML = '<div class="suggestion-item bg-light text-dark p-2 rounded shadow-sm">No matches found</div>';
+                }
+            }
+        }
+
+        function filterProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const selectedPets = Array.from(document.querySelectorAll('.form-check-input:checked')).map(input => input.value);
+            const maxPrice = parseInt(document.getElementById('priceRange').value);
+            document.getElementById('priceValue').textContent = maxPrice;
+
+            console.log('Filtering products with search term:', searchTerm);
+            
+            const products = document.querySelectorAll('#productList .col');
+            let visibleCount = 0;
+            
+            products.forEach(product => {
+                const petType = product.getAttribute('data-pet');
+                const price = parseInt(product.getAttribute('data-price'));
+                
+                // Get all searchable text from the product card
+                const title = product.querySelector('.card-title')?.textContent?.toLowerCase() || '';
+                const description = product.querySelector('.card-text')?.textContent?.toLowerCase() || '';
+                const features = Array.from(product.querySelectorAll('.badge'))
+                    .map(tag => tag.textContent.toLowerCase())
+                    .join(' ');
+                
+                // Combine all text for more comprehensive search
+                const allText = `${title} ${description} ${features} ${petType}`.toLowerCase();
+                
+                // Log for debugging
+                console.log(`Checking ${title} against "${searchTerm}"`);
+                console.log(`Text content: ${allText}`);
+
+                // Check if product matches the current filters
+                let matchesSearch = true;
+                if (searchTerm && searchTerm.trim() !== '') {
+                    matchesSearch = allText.includes(searchTerm);
+                    console.log(`Match result for "${searchTerm}": ${matchesSearch}`);
+                }
+                
+                const matchesPet = selectedPets.length === 0 || selectedPets.includes(petType);
+                const matchesPrice = price <= maxPrice;
+
+                // Determine if product should be visible
+                const isVisible = matchesSearch && matchesPet && matchesPrice;
+                
+                // Set display style directly for immediate feedback
+                product.style.display = isVisible ? 'block' : 'none';
+                product.setAttribute('data-filtered', isVisible ? 'true' : 'false');
+                
+                // Count visible products
+                if (isVisible) {
+                    visibleCount++;
+                }
+            });
+            
+            // Update product count in the header
+            document.getElementById('productCount').textContent = visibleCount;
+            
+            // Show "no results" message if needed
+            const noResultsMessage = document.getElementById('noResultsMessage');
+            if (noResultsMessage) {
+                noResultsMessage.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+            
+            // Reset to first page after filtering
+            changePage(1);
+        }
+
+        function sortProducts() {
+            const sortValue = document.getElementById('sortOptions').value;
+            const productList = document.getElementById('productList');
+            const products = Array.from(productList.children);
+
+            products.sort((a, b) => {
+                const titleA = a.querySelector('.card-title').textContent;
+                const titleB = b.querySelector('.card-title').textContent;
+                const priceA = parseInt(a.getAttribute('data-price'));
+                const priceB = parseInt(b.getAttribute('data-price'));
+
+                if (sortValue === 'name-asc') return titleA.localeCompare(titleB);
+                if (sortValue === 'name-desc') return titleB.localeCompare(titleA);
+                if (sortValue === 'price-asc') return priceA - priceB;
+                if (sortValue === 'price-desc') return priceB - priceA;
+            });
+
+            productList.innerHTML = '';
+            products.forEach(product => productList.appendChild(product));
+        }
+
+        function changePage(page) {
+            console.log(`Changing to page ${page}`);
+            
+            // Update pagination UI
+            document.querySelectorAll('.pagination .page-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Find the clicked page button and make it active
+            const pageLinks = document.querySelectorAll('.pagination .page-item');
+            pageLinks[page].classList.add('active');
+            
+            // Get all products
+            const allProducts = document.querySelectorAll('#productList .col');
+            
+            // Set products per page - increase to show more products
+            const productsPerPage = 12;
+            
+            // Hide all products first
+            allProducts.forEach(product => {
+                product.style.display = 'none';
+            });
+            
+            // Get filtered products - those that match the current search and filter criteria
+            const filteredProducts = Array.from(allProducts).filter(product => 
+                product.getAttribute('data-filtered') === 'true' || 
+                product.getAttribute('data-filtered') === null // Handle case for initial page load
+            );
+            
+            console.log(`Found ${filteredProducts.length} filtered products`);
+            
+            // Calculate start and end index for current page based on filtered products
+            const startIndex = (page - 1) * productsPerPage;
+            const endIndex = startIndex + productsPerPage;
+            
+            // Show only products for current page that match filters
+            let visibleCount = 0;
+            filteredProducts.forEach((product, index) => {
+                if (index >= startIndex && index < endIndex) {
+                    product.style.display = 'block';
+                    visibleCount++;
+                }
+            });
+            
+            console.log(`Showing ${visibleCount} products on page ${page}`);
+            
+            // Update product count in the header
+            const productCountElement = document.getElementById('productCount');
+            if (productCountElement) {
+                productCountElement.textContent = filteredProducts.length;
+            }
+            
+            // Update URL hash without refreshing the page
+            history.pushState(null, null, `#page-${page}`);
+            
+            // Update next/previous buttons
+            const prevButton = document.querySelector('.pagination .page-item:first-child');
+            const nextButton = document.querySelector('.pagination .page-item:last-child');
+            
+            if (page === 1) {
+                prevButton.classList.add('disabled');
+            } else {
+                prevButton.classList.remove('disabled');
+            }
+            
+            // Calculate max pages based on filtered products
+            const maxPages = Math.max(1, Math.ceil(filteredProducts.length / productsPerPage));
+            if (page >= maxPages) {
+                nextButton.classList.add('disabled');
+            } else {
+                nextButton.classList.remove('disabled');
+            }
+        }
+
+        // Fixed addToCart function
+        function addToCart(productName, price, button) {
+            try {
+                // Check if user is logged in
+                const isLoggedIn = localStorage.getItem('user') !== null;
+                
+                if (!isLoggedIn) {
+                    // Redirect to login page if not logged in
+                    window.location.href = 'login.html?redirect=shop-by-pet.html';
+                    return;
+                }
+                
+                // Debug output
+                console.log('Button:', button);
+                console.log('Button parent:', button.parentElement);
+                console.log('Previous element:', button.previousElementSibling);
+                
+                // Get quantity value
+                let quantity = 1; // Default quantity
+                const quantityWrapper = button.closest('.card-body').querySelector('.quantity-wrapper');
+                
+                if (quantityWrapper) {
+                    const quantityInput = quantityWrapper.querySelector('.quantity-input');
+                    if (quantityInput) {
+                        quantity = parseInt(quantityInput.value) || 1;
+                    }
+                }
+                
+                // Find the product image
+                const productCard = button.closest('.product-card');
+                const productImg = productCard ? productCard.querySelector('.product-img') : null;
+                const imagePath = productImg ? productImg.getAttribute('src') : 'images/placeholder.jpg';
+                
+                // Log for debugging
+                console.log('Adding to cart:', {
+                    productName,
+                    price,
+                    quantity,
+                    imagePath
+                });
+                
+                // Create product object
+                const product = {
+                    id: new Date().getTime().toString(),
+                    name: productName,
+                    price: price,
+                    image: imagePath
+                };
+                
+                // Add to cart using AppState
+                if (typeof AppState !== 'undefined') {
+                    // Add to cart
+                    AppState.addToCart(product, quantity);
+                    
+                    // Update all cart counters and get the updated cart data
+                    const cartItems = AppState.cart.length;
+                    const cartTotal = AppState.getCartTotals ? AppState.getCartTotals().subtotal : 
+                        AppState.cart.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
+                    
+                    console.log('Updated cart data:', {
+                        itemCount: cartItems,
+                        total: cartTotal
+                    });
+                    
+                    // Update dashboard cart counter DIRECTLY
+                    const cartCountElement = document.getElementById('cartCount');
+                    if (cartCountElement) {
+                        cartCountElement.textContent = cartItems;
+                        console.log('Updated cartCount to:', cartItems);
+            } else {
+                        console.error('cartCount element not found');
+                    }
+                    
+                    // Update dashboard cart total DIRECTLY
+                    const cartTotalElement = document.getElementById('cartTotal');
+                    if (cartTotalElement) {
+                        cartTotalElement.textContent = cartTotal.toFixed(2);
+                        console.log('Updated cartTotal to:', cartTotal.toFixed(2));
+                    }
+                    
+                    // Update navigation cart counters
+                    const navCartCounters = document.querySelectorAll('.cart-count');
+                    navCartCounters.forEach(counter => {
+                        counter.textContent = cartItems;
+                        console.log('Updated nav cart counter to:', cartItems);
+                    });
+                    
+                    // Show notification
+                    createNotification(`Added ${quantity} ${productName} to cart!`, 'success');
+                } else {
+                    console.error('AppState is not defined');
+                    createNotification('Error: AppState is not available.', 'danger');
+                }
+            } catch (error) {
+                console.error('Error in addToCart:', error);
+                createNotification('Error adding to cart: ' + error.message, 'danger');
+            }
+        }
+
+        function addToWishlist(productName, price, imagePath) {
+            const product = {
+                id: new Date().getTime(), // Generate a unique ID
+                name: productName,
+                price: price, // Now correctly passing the price
+                image: imagePath || 'images/placeholder.jpg' // Use provided image path
+            };
+            
+            // Use AppState method instead of our local wishlist
+            if (typeof AppState !== 'undefined') {
+                AppState.addToWishlist(product);
+                
+                // Update wishlist count directly
+                const wishlistCount = document.getElementById('wishlistCount');
+                if (wishlistCount && AppState.wishlist) {
+                    wishlistCount.textContent = AppState.wishlist.length;
+                }
+            }
+        }
+        
+        // Functions to handle quantity changes
+        function incrementQuantity(button) {
+            const input = button.parentElement.querySelector('.quantity-input');
+            const currentValue = parseInt(input.value);
+            const maxValue = parseInt(input.getAttribute('max') || 10);
+            
+            if (currentValue < maxValue) {
+                input.value = currentValue + 1;
+            }
+        }
+        
+        function decrementQuantity(button) {
+            const input = button.parentElement.querySelector('.quantity-input');
+            const currentValue = parseInt(input.value);
+            const minValue = parseInt(input.getAttribute('min') || 1);
+            
+            if (currentValue > minValue) {
+                input.value = currentValue - 1;
+            }
+        }
+
+        // Notification helper function
+        function createNotification(message, type = 'info') {
+            // Get or create notification area
+            let notificationArea = document.getElementById('notificationArea');
+            if (!notificationArea) {
+                notificationArea = document.createElement('div');
+                notificationArea.id = 'notificationArea';
+                notificationArea.className = 'position-fixed bottom-0 end-0 p-3';
+                notificationArea.style.zIndex = 9999;
+                document.body.appendChild(notificationArea);
+            }
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show`;
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            // Add to DOM
+            notificationArea.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Function to update user profile status
+        function updateUserProfileStatus() {
+            const userStatus = document.getElementById('userStatus');
+            
+            if (userStatus) {
+                console.log('Updating user profile status in dashboard');
+                
+                if (AppState.isAuthenticated && AppState.user) {
+                    console.log('User is authenticated:', AppState.user);
+                    
+                    // Update status to "Member" or user's role if available
+                    userStatus.textContent = AppState.user.role ? 
+                        AppState.user.role.charAt(0).toUpperCase() + AppState.user.role.slice(1) : 
+                        'Member';
+                    
+                    console.log('Updated profile status to:', userStatus.textContent);
+                } else {
+                    console.log('User is not authenticated, keeping as Guest');
+                    userStatus.textContent = 'Guest';
+                }
+            } else {
+                console.error('User status element not found');
+            }
+            
+            // Hide any pet points elements that might exist in the UI
+            const petPointsElements = document.querySelectorAll('#petPoints, .pet-points');
+            petPointsElements.forEach(element => {
+                if (element && element.parentElement) {
+                    element.parentElement.style.display = 'none';
+                }
+            });
+        }
+
+        // Event listener for login button
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginBtn = document.getElementById('loginBtn');
+            if (loginBtn) {
+                loginBtn.addEventListener('click', function() {
+                    console.log('Login button clicked');
+                    // This doesn't log in the user, but navigates to the login page
+                    // After successful login, the user will be redirected back
+                });
+            }
+        });
+
+        // Initialize wishlist button states
+        function initializeWishlistStatus() {
+            // Only show wishlist items if user is logged in
+            if (typeof AppState !== 'undefined' && AppState.isAuthenticated && AppState.user) {
+                const wishlistItems = AppState.wishlist;
+                
+                document.querySelectorAll('.wishlist-btn').forEach(button => {
+                    const productId = button.getAttribute('onclick').match(/'([^']+)'/)[1]; // Extract product name from onclick
+                    if (wishlistItems.some(item => item.name === productId)) {
+                        button.classList.add('active');
+                        button.innerHTML = '<i class="bi bi-heart-fill"></i>';
+                    }
+                });
+            } else {
+                // Reset all wishlist buttons if not logged in
+                document.querySelectorAll('.wishlist-btn').forEach(button => {
+                    button.classList.remove('active');
+                    button.innerHTML = '<i class="bi bi-heart"></i>';
+                });
+            }
+        }
+
+        // Update wishlist buttons when authentication state changes
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof AppState !== 'undefined') {
+                // Initialize wishlist status
+                initializeWishlistStatus();
+                
+                // Add event listener for authentication changes
+                document.addEventListener('authStateChanged', function() {
+                    initializeWishlistStatus();
+                });
+            }
+        });
+
+        // Function to reset filters
+        function resetFilters() {
+            console.log('Resetting all filters');
+            
+            // Reset only the valid pet type checkboxes
+            const validFilterIds = ['filterDog', 'filterCat', 'filterBird', 'filterFish', 
+                                   'sidebarFilterDog', 'sidebarFilterCat', 'sidebarFilterBird', 'sidebarFilterFish'];
+            
+            // Only reset checkboxes that exist in the DOM
+            validFilterIds.forEach(id => {
+                const checkbox = document.getElementById(id);
+                if (checkbox) {
+                    checkbox.checked = false;
+                }
+            });
+            
+            // Reset price range
+            document.getElementById('priceRange').value = 1500;
+            document.getElementById('priceValue').textContent = 1500;
+            
+            // Reset search input
+            document.getElementById('searchInput').value = '';
+            
+            // Reset data-filtered attributes
+            document.querySelectorAll('#productList .col').forEach(product => {
+                product.setAttribute('data-filtered', 'true');
+                product.style.display = 'block';
+            });
+            
+            // Hide no results message if visible
+            const noResultsMessage = document.getElementById('noResultsMessage');
+            if (noResultsMessage) {
+                noResultsMessage.style.display = 'none';
+            }
+            
+            // Update product count
+            const productCount = document.querySelectorAll('#productList .col').length;
+            document.getElementById('productCount').textContent = productCount;
+            
+            // Reset to page 1
+            changePage(1);
+            
+            // Focus back on the search input
+            document.getElementById('searchInput').focus();
+        }
+
+        // Function to synchronize filters between sidebar and category cards
+        function syncFilters(checkbox, targetId) {
+            // Only sync valid filters (dog, cat, bird, fish)
+            if (['filterDog', 'filterCat', 'filterBird', 'filterFish',
+                'sidebarFilterDog', 'sidebarFilterCat', 'sidebarFilterBird', 'sidebarFilterFish'].includes(targetId)) {
+                const target = document.getElementById(targetId);
+                if (target) {
+                    target.checked = checkbox.checked;
+                    filterProducts();
+                }
+            }
+        }
+
+        // Function to load pet products from localStorage
+        function loadPetsFromLocalStorage() {
+            try {
+                // Get pets from localStorage
+                const storedPets = localStorage.getItem('pets');
+                if (storedPets) {
+                    const pets = JSON.parse(storedPets);
+                    console.log('Loaded pets from localStorage:', pets);
+                    
+                    // Debug each pet's image data
+                    pets.forEach(pet => {
+                        console.log(`Pet: ${pet.name}, Image data type:`, typeof pet.image);
+                        if (pet.images) {
+                            console.log(`Pet: ${pet.name}, Images array:`, pet.images);
+                        }
+                    });
+                    
+                    // Get the product list container
+                    const productList = document.getElementById('productList');
+                    
+                    // Add each pet to the product list
+                    pets.forEach(pet => {
+                        // Create a new product card
+                        const petCol = document.createElement('div');
+                        petCol.className = 'col';
+                        petCol.setAttribute('data-pet', pet.category.toLowerCase());
+                        petCol.setAttribute('data-price', pet.price);
+                        
+                        // Get the image source - handle both URL and base64 data
+                        let imgSrc = pet.image;
+                        // If the image is stored in the 'images' array (from MongoDB)
+                        if (pet.images && pet.images.length > 0) {
+                            imgSrc = pet.images[0];
+                        }
+                        
+                        // Make sure we escape any quotes in the description
+                        const safeDescription = pet.description ? pet.description.replace(/"/g, '&quot;') : '';
+                        
+                        // Set the HTML content for the pet card
+                        petCol.innerHTML = `
+                            <div class="product-card shadow-sm h-100 rounded-3 position-relative bg-white overflow-hidden">
+                                <div class="product-badge position-absolute top-0 end-0 bg-primary text-white px-3 py-1 m-2 rounded-pill">${pet.category}</div>
+                                <img src="${imgSrc}" class="product-img w-100" alt="${pet.name}" loading="lazy" style="height: 250px; object-fit: cover;">
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title fw-bold">${pet.name}</h5>
+                                    <p class="card-text text-muted small mb-2">${safeDescription.substring(0, 100)}${safeDescription.length > 100 ? '...' : ''}</p>
+                                    <div class="d-flex justify-content-between align-items-center mt-auto">
+                                        <span class="price-tag fw-bold">Rs.${pet.price.toFixed(2)}</span>
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addToWishlist('${pet.name}', ${pet.price})">
+                                                <i class="bi bi-heart"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-primary" onclick="addToCart('${pet.name}', ${pet.price}, this)">
+                                                <i class="bi bi-cart-plus"></i> Add
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        // Add the pet card to the product list
+                        productList.appendChild(petCol);
+                    });
+                    
+                    // Update feature tags after adding new products
+                    updateFeatureTags();
+                    
+                    // Update product count
+                    document.getElementById('productCount').textContent = 
+                        document.querySelectorAll('#productList .col').length;
+                }
+            } catch (error) {
+                console.error('Error loading pets from localStorage:', error);
+            }
+        }
+        
+        // Initialize pagination when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load pets from localStorage first
+            loadPetsFromLocalStorage();
+            
+            // Make sure all products are displayed initially
+            document.querySelectorAll('#productList .col').forEach(product => {
+                product.style.display = 'block';
+            });
+            
+            // Add feature-tag class to all feature badges for better search
+            updateFeatureTags();
+            
+            // Update product count to show total
+            document.getElementById('productCount').textContent = 
+                document.querySelectorAll('#productList .col').length;
+            
+            // Check if URL has a page hash
+            const pageHash = window.location.hash;
+            if (pageHash && pageHash.startsWith('#page-')) {
+                const page = parseInt(pageHash.replace('#page-', ''));
+                if (!isNaN(page) && page > 0) {
+                    changePage(page);
+                } else {
+                    changePage(1);
+                }
+            } else {
+                changePage(1);
+            }
+            
+            // Set up next button
+            const nextPageBtn = document.getElementById('nextPageBtn');
+            if (nextPageBtn) {
+                nextPageBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const activePage = document.querySelector('.pagination .page-item.active');
+                    const pageIndex = Array.from(activePage.parentElement.children).indexOf(activePage);
+                    if (pageIndex < document.querySelectorAll('.pagination .page-item').length - 2) {
+                        changePage(pageIndex + 1);
+                    }
+                });
+            }
+            
+            // Set up previous button
+            const prevPageBtn = document.getElementById('prevPageBtn');
+            if (prevPageBtn) {
+                prevPageBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const activePage = document.querySelector('.pagination .page-item.active');
+                    const pageIndex = Array.from(activePage.parentElement.children).indexOf(activePage);
+                    if (pageIndex > 1) {
+                        changePage(pageIndex - 1);
+                    }
+                });
+            }
+            
+            // Set up search form functionality
+            const searchForm = document.getElementById('searchForm');
+            if (searchForm) {
+                searchForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    filterProducts();
+                });
+            }
+            
+            // Add input event for real-time filtering as user types
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    filterProducts();
+                });
+            }
+            
+            // Add direct click event for the search button
+            const searchButton = document.querySelector('#searchForm button[type="submit"]');
+            if (searchButton) {
+                searchButton.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    filterProducts();
+                    // Focus on search results area for better UX
+                    document.querySelector('#productList').scrollIntoView({behavior: 'smooth'});
+                })
+            }
+            
+            // Add clear search button event
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+            if (clearSearchBtn) {
+                clearSearchBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // Clear the search input
+                    document.getElementById('searchInput').value = '';
+                    // Re-filter the products
+                    filterProducts();
+                    // Focus back on the search input
+                    document.getElementById('searchInput').focus();
+                });
+            }
+        });
+        
+        function updateFeatureTags() {
+            // Get all badge elements that don't already have the feature-tag class
+            const badges = document.querySelectorAll('.badge.rounded-pill.bg-light.text-dark:not(.feature-tag)');
+            
+            // Add the feature-tag class to each badge
+            badges.forEach(badge => {
+                badge.classList.add('feature-tag');
+            });
+        }
+    </script>
+    <!-- Simplified helper functions without pet points references -->
+    <script>
+        // Helper function to simulate login for testing
+        function simulateLogin() {
+            // Create a mock user
+            const user = {
+                id: Date.now(),
+                name: "Test User",
+                email: "test@example.com",
+                role: "member",
+                createdAt: new Date().toISOString()
+            };
+            
+            // Store in localStorage
+            localStorage.setItem('user', JSON.stringify(user));
+            
+            // Update AppState
+            if (typeof AppState !== 'undefined') {
+                AppState.isAuthenticated = true;
+                AppState.user = user;
+                
+                // Update UI
+                AppState.updateAuthUI();
+                
+                // Show notification
+                AppState.showNotification('Test login successful!', 'success');
+            } else {
+                alert('AppState not available. Make sure client.js is loaded.');
+            }
+        }
+        
+        // Helper function to simulate logout for testing
+        function simulateLogout() {
+            // Clear localStorage
+            localStorage.removeItem('user');
+            
+            // Update AppState
+            if (typeof AppState !== 'undefined') {
+                AppState.isAuthenticated = false;
+                AppState.user = null;
+                
+                // Update UI
+                AppState.updateAuthUI();
+                
+                // Show notification
+                AppState.showNotification('Logged out successfully!', 'info');
+            } else {
+                alert('AppState not available. Make sure client.js is loaded.');
+            }
+        }
+        
+        // You can test by running these in the browser console:
+        // simulateLogin();
+        // simulateLogout();
+    </script>
+</body>
+</html>

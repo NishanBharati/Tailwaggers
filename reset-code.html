@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tail Waggers - Reset Password</title>
+  <link rel="icon" type="image/png" href="images/heading.png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(120deg, #a1c89f, #8bbdd9);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Paw print background elements */
+    .paw-prints {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
+    .paw {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 25px 15px 0 #fff, 
+                  0 30px 0 #fff, 
+                  25px 45px 0 #fff;
+    }
+
+    .paw:nth-child(1) {
+      top: 5%;
+      left: 20%;
+      transform: rotate(45deg) scale(0.6);
+    }
+
+    .paw:nth-child(2) {
+      top: 70%;
+      left: 80%;
+      transform: rotate(20deg) scale(0.8);
+    }
+
+    .paw:nth-child(3) {
+      top: 40%;
+      left: 10%;
+      transform: rotate(-30deg) scale(0.7);
+    }
+
+    .paw:nth-child(4) {
+      top: 80%;
+      left: 30%;
+      transform: rotate(10deg) scale(0.6);
+    }
+
+    .paw:nth-child(5) {
+      top: 10%;
+      left: 70%;
+      transform: rotate(-15deg) scale(0.7);
+    }
+
+    .container {
+      background-color: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #5d4037;
+      margin-bottom: 30px;
+    }
+
+    .verification-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+    }
+
+    .success-icon {
+      color: #28a745;
+    }
+
+    .error-icon {
+      color: #dc3545;
+    }
+
+    .loading-icon {
+      color: #17a2b8;
+      animation: spin 2s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .message {
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .sub-message {
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      color: #6c757d;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background-color: #ff8c00;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #e67e00;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+      margin-left: 10px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #5a6268;
+    }
+
+    .back-to-home {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+      z-index: 10;
+    }
+
+    .back-to-home i {
+      margin-right: 5px;
+    }
+
+    /* Verification code input styles */
+    .verification-code-container {
+      display: flex;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    .code-input {
+      width: 50px;
+      height: 60px;
+      margin: 0 5px;
+      font-size: 24px;
+      text-align: center;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .code-input:focus {
+      border-color: #ff8c00;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      border-color: #ff8c00;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
+    }
+
+    /* Password reset form styles */
+    .password-form {
+      text-align: left;
+    }
+
+    .password-strength {
+      height: 5px;
+      background: #e9ecef;
+      border-radius: 3px;
+      margin-top: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .password-strength-bar {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.3s, background-color 0.3s;
+    }
+    
+    .password-feedback {
+      font-size: 0.8rem;
+      margin-top: 5px;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <div class="paw-prints">
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+    <div class="paw"></div>
+  </div>
+
+  <a href="login.html" class="back-to-home">
+    <i class="fas fa-arrow-left"></i> Back to Login
+  </a>
+
+  <div class="container" id="verification-container">
+    <div class="logo">Tail Waggers</div>
+    
+    <!-- Email input state (initial) -->
+    <div id="email-input-state">
+      <div class="verification-icon">
+        <i class="fas fa-envelope"></i>
+      </div>
+      <div class="message">Enter your email address</div>
+      <div class="form-group">
+        <input type="email" id="email-input" class="form-control" placeholder="Your email address">
+      </div>
+      <button id="continue-btn" class="btn">Continue</button>
+    </div>
+    
+    <!-- Code input state (hidden initially) -->
+    <div id="code-input-state" style="display: none;">
+      <div class="verification-icon">
+        <i class="fas fa-key"></i>
+      </div>
+      <div class="message">Enter the 6-digit verification code</div>
+      <div class="sub-message">We've sent a verification code to <span id="display-email"></span></div>
+      
+      <div class="verification-code-container">
+        <input type="text" maxlength="1" class="code-input" id="code-1" autocomplete="off">
+        <input type="text" maxlength="1" class="code-input" id="code-2" autocomplete="off">
+        <input type="text" maxlength="1" class="code-input" id="code-3" autocomplete="off">
+        <input type="text" maxlength="1" class="code-input" id="code-4" autocomplete="off">
+        <input type="text" maxlength="1" class="code-input" id="code-5" autocomplete="off">
+        <input type="text" maxlength="1" class="code-input" id="code-6" autocomplete="off">
+      </div>
+      
+      <div>
+        <button id="verify-btn" class="btn">Verify</button>
+        <button id="resend-btn" class="btn btn-secondary">Resend Code</button>
+      </div>
+    </div>
+    
+    <!-- Password reset form (hidden initially) -->
+    <div id="password-reset-state" style="display: none;">
+      <div class="verification-icon success-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="message">Create a new password</div>
+      
+      <form id="password-reset-form" class="password-form">
+        <div class="form-group">
+          <label for="new-password" class="form-label">New Password</label>
+          <input type="password" id="new-password" class="form-control" required>
+          <div class="password-strength">
+            <div class="password-strength-bar" id="password-strength-bar"></div>
+          </div>
+          <div class="password-feedback" id="password-feedback"></div>
+        </div>
+        
+        <div class="form-group">
+          <label for="confirm-password" class="form-label">Confirm Password</label>
+          <input type="password" id="confirm-password" class="form-control" required>
+          <div class="password-feedback" id="password-match-feedback"></div>
+        </div>
+        
+        <button type="submit" class="btn" id="reset-password-btn">Reset Password</button>
+      </form>
+    </div>
+    
+    <!-- Loading state (hidden initially) -->
+    <div id="loading-state" style="display: none;">
+      <div class="verification-icon loading-icon">
+        <i class="fas fa-circle-notch"></i>
+      </div>
+      <div class="message">Processing your request...</div>
+    </div>
+    
+    <!-- Success state (hidden initially) -->
+    <div id="success-state" style="display: none;">
+      <div class="verification-icon success-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="message">Your password has been reset successfully!</div>
+      <a href="login.html" class="btn">Login with New Password</a>
+    </div>
+    
+    <!-- Error state (hidden initially) -->
+    <div id="error-state" style="display: none;">
+      <div class="verification-icon error-icon">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      <div class="message" id="error-message">An error occurred. Please try again.</div>
+      <div>
+        <button id="try-again-btn" class="btn">Try Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get email from URL parameters if available
+      const urlParams = new URLSearchParams(window.location.search);
+      const emailParam = urlParams.get('email');
+      
+      // Elements
+      const emailInputState = document.getElementById('email-input-state');
+      const codeInputState = document.getElementById('code-input-state');
+      const passwordResetState = document.getElementById('password-reset-state');
+      const loadingState = document.getElementById('loading-state');
+      const successState = document.getElementById('success-state');
+      const errorState = document.getElementById('error-state');
+      
+      const emailInput = document.getElementById('email-input');
+      const displayEmail = document.getElementById('display-email');
+      const errorMessage = document.getElementById('error-message');
+      
+      const continueBtn = document.getElementById('continue-btn');
+      const verifyBtn = document.getElementById('verify-btn');
+      const resendBtn = document.getElementById('resend-btn');
+      const tryAgainBtn = document.getElementById('try-again-btn');
+      
+      const newPasswordInput = document.getElementById('new-password');
+      const confirmPasswordInput = document.getElementById('confirm-password');
+      const passwordStrengthBar = document.getElementById('password-strength-bar');
+      const passwordFeedback = document.getElementById('password-feedback');
+      const passwordMatchFeedback = document.getElementById('password-match-feedback');
+      const passwordResetForm = document.getElementById('password-reset-form');
+      
+      // If email is provided in URL, pre-fill and go to code input
+      if (emailParam) {
+        emailInput.value = emailParam;
+        displayEmail.textContent = emailParam;
+        emailInputState.style.display = 'none';
+        codeInputState.style.display = 'block';
+      }
+      
+      // Set up code input fields for auto-tabbing
+      const codeInputs = document.querySelectorAll('.code-input');
+      codeInputs.forEach((input, index) => {
+        // Auto-focus the first input
+        if (index === 0 && codeInputState.style.display !== 'none') {
+          setTimeout(() => input.focus(), 100);
+        }
+        
+        // Auto-tab to next input
+        input.addEventListener('input', function() {
+          if (this.value.length === 1) {
+            if (index < codeInputs.length - 1) {
+              codeInputs[index + 1].focus();
+            }
+          }
+        });
+        
+        // Handle backspace to go back
+        input.addEventListener('keydown', function(e) {
+          if (e.key === 'Backspace' && this.value.length === 0) {
+            if (index > 0) {
+              codeInputs[index - 1].focus();
+            }
+          }
+        });
+      });
+      
+      // Continue button click handler
+      continueBtn.addEventListener('click', function() {
+        const email = emailInput.value.trim();
+        if (!email) {
+          alert('Please enter your email address');
+          return;
+        }
+        
+        if (!isValidEmail(email)) {
+          alert('Please enter a valid email address');
+          return;
+        }
+        
+        // Show loading state
+        emailInputState.style.display = 'none';
+        loadingState.style.display = 'block';
+        
+        // Send reset code
+        sendResetCode(email)
+          .then(response => {
+            loadingState.style.display = 'none';
+            
+            if (response.success) {
+              // Show code input state
+              displayEmail.textContent = email;
+              codeInputState.style.display = 'block';
+              
+              // Focus first code input
+              codeInputs[0].focus();
+            } else {
+              // Show error state
+              errorMessage.textContent = response.message || 'Failed to send verification code. Please try again.';
+              errorState.style.display = 'block';
+            }
+          })
+          .catch(error => {
+            console.error('Error sending reset code:', error);
+            loadingState.style.display = 'none';
+            errorMessage.textContent = 'An error occurred. Please try again later.';
+            errorState.style.display = 'block';
+          });
+      });
+      
+      // Verify button click handler
+      verifyBtn.addEventListener('click', function() {
+        const email = emailParam || emailInput.value.trim();
+        const code = getVerificationCode();
+        
+        if (!code || code.length !== 6) {
+          alert('Please enter the 6-digit verification code');
+          return;
+        }
+        
+        // Show loading state
+        codeInputState.style.display = 'none';
+        loadingState.style.display = 'block';
+        
+        // Verify the code
+        verifyResetCode(email, code)
+          .then(response => {
+            loadingState.style.display = 'none';
+            
+            if (response.verified) {
+              // Show password reset form
+              passwordResetState.style.display = 'block';
+              newPasswordInput.focus();
+            } else {
+              // Show error state
+              errorMessage.textContent = response.message || 'Invalid verification code. Please try again.';
+              errorState.style.display = 'block';
+            }
+          })
+          .catch(error => {
+            console.error('Error verifying code:', error);
+            loadingState.style.display = 'none';
+            errorMessage.textContent = 'An error occurred. Please try again later.';
+            errorState.style.display = 'block';
+          });
+      });
+      
+      // Resend button click handler
+      resendBtn.addEventListener('click', function() {
+        const email = emailParam || emailInput.value.trim();
+        
+        // Show loading state
+        codeInputState.style.display = 'none';
+        loadingState.style.display = 'block';
+        
+        // Resend code
+        sendResetCode(email)
+          .then(response => {
+            loadingState.style.display = 'none';
+            
+            if (response.success) {
+              // Show code input state with message
+              displayEmail.textContent = email;
+              codeInputState.style.display = 'block';
+              
+              // Clear code inputs
+              codeInputs.forEach(input => input.value = '');
+              codeInputs[0].focus();
+              
+              // Show alert
+              alert('A new verification code has been sent to your email');
+            } else {
+              // Show error state
+              errorMessage.textContent = response.message || 'Failed to send verification code. Please try again.';
+              errorState.style.display = 'block';
+            }
+          })
+          .catch(error => {
+            console.error('Error resending code:', error);
+            loadingState.style.display = 'none';
+            errorMessage.textContent = 'An error occurred. Please try again later.';
+            errorState.style.display = 'block';
+          });
+      });
+      
+      // Try again button click handler
+      tryAgainBtn.addEventListener('click', function() {
+        // Go back to email input
+        errorState.style.display = 'none';
+        emailInputState.style.display = 'block';
+      });
+      
+      // Password input event
+      newPasswordInput.addEventListener('input', function() {
+        const strength = checkPasswordStrength(this.value);
+        updatePasswordStrengthIndicator(strength);
+        
+        // Check password match if confirm has value
+        if (confirmPasswordInput.value) {
+          checkPasswordMatch();
+        }
+      });
+      
+      // Confirm password input event
+      confirmPasswordInput.addEventListener('input', function() {
+        checkPasswordMatch();
+      });
+      
+      // Password reset form submit handler
+      passwordResetForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const email = emailParam || emailInput.value.trim();
+        const newPassword = newPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        
+        // Validate passwords
+        if (!newPassword || !confirmPassword) {
+          alert('Please enter and confirm your new password');
+          return;
+        }
+        
+        if (newPassword !== confirmPassword) {
+          alert('Passwords do not match');
+          return;
+        }
+        
+        const strength = checkPasswordStrength(newPassword);
+        if (strength.score < 2) {
+          alert('Please choose a stronger password');
+          return;
+        }
+        
+        // Show loading state
+        passwordResetState.style.display = 'none';
+        loadingState.style.display = 'block';
+        
+        // Reset password
+        resetPassword(email, newPassword)
+          .then(response => {
+            loadingState.style.display = 'none';
+            
+            if (response.success) {
+              // Show success state
+              successState.style.display = 'block';
+              
+              // Redirect to login page after a delay
+              setTimeout(() => {
+                window.location.href = 'login.html';
+              }, 3000);
+            } else {
+              // Show error state
+              errorMessage.textContent = response.message || 'Failed to reset password. Please try again.';
+              errorState.style.display = 'block';
+            }
+          })
+          .catch(error => {
+            console.error('Error resetting password:', error);
+            loadingState.style.display = 'none';
+            errorMessage.textContent = 'An error occurred. Please try again later.';
+            errorState.style.display = 'block';
+          });
+      });
+      
+      /**
+       * Get verification code from input fields
+       */
+      function getVerificationCode() {
+        let code = '';
+        codeInputs.forEach(input => {
+          code += input.value;
+        });
+        return code;
+      }
+      
+      /**
+       * Send reset code to email
+       */
+      async function sendResetCode(email) {
+        try {
+          const response = await fetch('/api/auth/reset-password', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email })
+          });
+          
+          return await response.json();
+        } catch (error) {
+          console.error('Send reset code error:', error);
+          return { success: false, message: 'An error occurred. Please try again later.' };
+        }
+      }
+      
+      /**
+       * Verify reset code
+       */
+      async function verifyResetCode(email, code) {
+        try {
+          const response = await fetch('/api/auth/verify-reset-code', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, code })
+          });
+          
+          return await response.json();
+        } catch (error) {
+          console.error('Verify reset code error:', error);
+          return { verified: false, message: 'An error occurred. Please try again later.' };
+        }
+      }
+      
+      /**
+       * Reset password
+       */
+      async function resetPassword(email, newPassword) {
+        try {
+          const response = await fetch('/api/auth/reset-password-complete', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, newPassword })
+          });
+          
+          return await response.json();
+        } catch (error) {
+          console.error('Reset password error:', error);
+          return { success: false, message: 'An error occurred. Please try again later.' };
+        }
+      }
+      
+      /**
+       * Check password strength
+       */
+      function checkPasswordStrength(password) {
+        let score = 0;
+        let feedback = '';
+        
+        if (!password) {
+          return { score, feedback: '' };
+        }
+        
+        // Length check
+        if (password.length < 8) {
+          feedback = 'Password is too short (minimum 8 characters)';
+        } else {
+          score += 1;
+        }
+        
+        // Complexity checks
+        const hasUppercase = /[A-Z]/.test(password);
+        const hasLowercase = /[a-z]/.test(password);
+        const hasNumbers = /\d/.test(password);
+        const hasSpecialChars = /[^A-Za-z0-9]/.test(password);
+        
+        if (hasUppercase) score += 1;
+        if (hasLowercase) score += 1;
+        if (hasNumbers) score += 1;
+        if (hasSpecialChars) score += 1;
+        
+        // Provide feedback based on score
+        if (score < 2) {
+          feedback = 'Weak password. Try adding uppercase letters, numbers, or special characters.';
+        } else if (score < 4) {
+          feedback = 'Moderate password. Try adding more variety of characters.';
+        } else {
+          feedback = 'Strong password!';
+        }
+        
+        return { score, feedback };
+      }
+      
+      /**
+       * Update password strength indicator
+       */
+      function updatePasswordStrengthIndicator(strength) {
+        const { score, feedback } = strength;
+        
+        // Update strength bar
+        let width = '0%';
+        let color = '#dc3545'; // red
+        
+        if (score >= 4) {
+          width = '100%';
+          color = '#28a745'; // green
+        } else if (score >= 3) {
+          width = '75%';
+          color = '#28a745'; // green
+        } else if (score >= 2) {
+          width = '50%';
+          color = '#ffc107'; // yellow
+        } else if (score >= 1) {
+          width = '25%';
+          color = '#dc3545'; // red
+        }
+        
+        passwordStrengthBar.style.width = width;
+        passwordStrengthBar.style.backgroundColor = color;
+        
+        // Update feedback text
+        passwordFeedback.textContent = feedback;
+        passwordFeedback.style.color = color;
+      }
+      
+      /**
+       * Check if passwords match
+       */
+      function checkPasswordMatch() {
+        const password = newPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        
+        if (!confirmPassword) {
+          passwordMatchFeedback.textContent = '';
+          return;
+        }
+        
+        if (password === confirmPassword) {
+          passwordMatchFeedback.textContent = 'Passwords match';
+          passwordMatchFeedback.style.color = '#28a745';
+        } else {
+          passwordMatchFeedback.textContent = 'Passwords do not match';
+          passwordMatchFeedback.style.color = '#dc3545';
+        }
+      }
+      
+      /**
+       * Validate email format
+       */
+      function isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+      }
+    });
+  </script>
+</body>
+</html>
